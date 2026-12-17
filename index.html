@@ -849,7 +849,7 @@ function vEinstellungen(){
  <section><h3>Personen <small><button class="btn" data-act="mem-new">+ Person</button></small></h3><div class="list">${mems().map(([id,m])=>`<div class="row" data-act="mem-edit" data-id="${esc(id)}"><div class="main"><b><i class="dot" style="background:${okColor(m.color)}"></i>${esc(m.name)}</b></div></div>`).join('')}</div></section>
  <section><h3>Automatische Zuordnung <small><button class="btn" data-act="rule-new">+ Regel</button></small></h3><p class="mut" style="font-size:14px;margin-top:0">Enthält Empfänger oder Verwendungszweck den Suchtext, wird die Kategorie beim CSV-Import automatisch gesetzt. Ohne Regel nimmt die App die Kategorie der letzten Buchung beim gleichen Empfänger.</p><div class="list">${rules.map(([id,r])=>`<div class="row" data-act="rule-edit" data-id="${esc(id)}"><div class="main"><b>„${esc(r.k)}" → ${esc(catName(r.cat))}</b><small>${BOOKS[S.cats[r.cat]?.b]||''}${r.m?.length?' · '+r.m.map(memName).map(esc).join(', '):''}</small></div></div>`).join('')||'<p class="mut">Noch keine Regeln.</p>'}</div></section>
  ${(()=>{const h=window.HHB?.info()||{};return `<section><h3>Speicherort</h3>${h.local?`<p>Das Haushaltsbuch läuft gerade <b>nur auf diesem Gerät</b>. Verbindet es mit eurem OneDrive-Ordner, damit ihr beide dieselben Daten habt.</p><div class="filters"><button class="btn pri" data-act="hhb-change">Mit OneDrive verbinden</button></div>`:`<p style="margin:6px 0">Datei <b>${esc(h.file)}</b> im Ordner <b>${esc(h.folder||'?')}</b>${h.link?` · <a href="${esc(h.link)}" target="_blank" rel="noopener" class="pos">in OneDrive öffnen ↗</a>`:''}</p><p style="margin:6px 0">Angemeldet als <b>${esc(h.name||h.user||'?')}</b>${h.user&&h.name?` (${esc(h.user)})`:''}</p><p style="margin:6px 0">${h.pending?`<span class="neg">${h.pending} Änderungen noch nicht gespeichert</span>`:'Alles gespeichert'}${h.at?` · zuletzt geändert ${esc(new Date(h.at).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}))}${h.by?' von '+esc(h.by):''}`:''}</p>${h.err?`<p class="neg" style="margin:6px 0">${esc(h.err)}</p>`:''}<div class="filters"><button class="btn pri" data-act="hhb-sync">Jetzt synchronisieren</button><button class="btn" data-act="hhb-change">Ordner ändern</button><button class="btn" data-act="hhb-out">Abmelden</button></div>`}<div class="filters"><button class="btn" data-act="json">Kopie herunterladen (JSON)</button><button class="btn" data-act="restore">Sicherung einspielen</button></div><div class="note"><ol><li>OneDrive hebt jede Änderung im <b>Versionsverlauf</b> der Datei auf – ein älterer Stand lässt sich dort jederzeit wiederherstellen.</li><li>Ändern zwei Personen gleichzeitig, führt die App die Änderungen automatisch zusammen.</li><li>Ohne Internet wird auf dem Gerät weitergebucht und später gespeichert.</li></ol></div></section>`})()}
- <section><h3>Daten übernehmen &amp; exportieren</h3><div class="filters"><button class="btn" data-act="xlsx">Alle Buchungen als Excel</button><button class="btn" data-act="xls-import">Alte Excel-Buchhaltung übernehmen</button></div></section>
+ <section><h3>Daten übernehmen &amp; exportieren</h3><div class="filters"><button class="btn" data-act="xlsx">Alle Buchungen als Excel</button><button class="btn" data-act="fb-import">Aus finanzblick übernehmen</button><button class="btn" data-act="xls-import">Alte Excel-Buchhaltung übernehmen</button></div></section>
  <section><h3>Gemeinsam nutzen &amp; aufs Handy</h3><div class="note"><ol><li>Den OneDrive-Ordner für die Familie freigeben (Teilen › Personen hinzufügen › „Kann bearbeiten“) und den Link per Teilen › <b>Link kopieren</b> weitergeben.</li><li>Die Familie öffnet die Adresse dieses Haushaltsbuchs, meldet sich mit dem <b>eigenen</b> Microsoft-Konto an und trägt denselben Ordner-Link ein.</li><li>Auf dem Smartphone im Browser „Zum Home-Bildschirm“ wählen – dann startet das Haushaltsbuch wie eine App.</li></ol></div></section>
  </div>`;
 }
@@ -1078,7 +1078,7 @@ function renderIm(){
  const firstImport=!txAll.some(t=>t.acc===IM.acc||t.to===IM.acc);
  if(IM.fix==null)IM.fix=firstImport;
  const saldoHtml=IM.saldo?`<div class="note" style="margin-bottom:10px">Kontostand laut Bank am ${dShort(IM.saldo.d)}: <b>${eur(IM.saldo.v)}</b> · in der App nach dem Import: <b class="${Math.abs(after-IM.saldo.v)>0.005?'neg':''}">${eur(after)}</b>${Math.abs(after-IM.saldo.v)>0.005?`<label class="chk" style="margin:6px 0 0"><input type="checkbox" id="im-fix"${IM.fix?' checked':''}> Anfangssaldo von „${esc(A?.name||'')}" um ${eur(IM.saldo.v-after)} anpassen, damit der Stand stimmt</label>`:' ✓'}</div>`:'';
- $('#im-body').innerHTML=`${IM.found?`<p class="pos" style="font-size:15px;margin-top:0">Konto „${esc(A?.name||'')}" an der IBAN erkannt.</p>`:''}${saldoHtml}<details${IM.items.length?'':' open'}><summary class="mut" style="cursor:pointer;margin-bottom:8px">Spalten-Zuordnung (automatisch erkannt)</summary><div class="imap">${[['d','Datum'],['a','Betrag'],['soll','Soll (falls getrennt)'],['haben','Haben (falls getrennt)'],['p','Empfänger / Zahler'],['t','Verwendungszweck']].map(([k,l])=>`<label>${l}<select data-map="${k}">${opt(k)}</select></label>`).join('')}</div></details>
+ $('#im-body').innerHTML=`${IM.head.map(h=>h.toLowerCase()).includes('splitbuchung')?`<div class="banner"><span>Das ist eine <b>finanzblick</b>-Datei. Mit der finanzblick-Übernahme werden Kategorien, Splitbuchungen und mehrere Konten richtig übernommen.</span><button class="btn pri" data-act="fb-import">finanzblick-Übernahme öffnen</button></div>`:''}${IM.found?`<p class="pos" style="font-size:15px;margin-top:0">Konto „${esc(A?.name||'')}" an der IBAN erkannt.</p>`:''}${saldoHtml}<details${IM.items.length?'':' open'}><summary class="mut" style="cursor:pointer;margin-bottom:8px">Spalten-Zuordnung (automatisch erkannt)</summary><div class="imap">${[['d','Datum'],['a','Betrag'],['soll','Soll (falls getrennt)'],['haben','Haben (falls getrennt)'],['p','Empfänger / Zahler'],['t','Verwendungszweck']].map(([k,l])=>`<label>${l}<select data-map="${k}">${opt(k)}</select></label>`).join('')}</div></details>
  ${IM.items.length?`<p class="mut" style="font-size:14px">${IM.items.length} Umsätze in der Datei · <b>${IM.items.length-known}</b> neu${known?` · ${known} schon vorhanden ${IM.showDup?'':'(ausgeblendet, <a href="#" id="im-sd" class="pos">anzeigen</a>)'}`:''}${IM.items.some(x=>x.dup&&x.dup!=='bereits importiert')?' · mögliche Doppelte abgewählt':''}</p>
  <div class="ilist">${show.length?'':'<p class="mut" style="padding:12px">Alles aus dieser Datei ist schon im Haushaltsbuch.</p>'}${show.map(([x,i])=>`<div class="irow${x.dup?' dup':''}"><input type="checkbox" data-ii="${i}"${x.sel?' checked':''} aria-label="Importieren"><span class="d">${dShort(x.d)}</span><span class="t" title="${esc(x.p+' – '+x.t)}"><b>${esc(x.p||x.t)}</b>${x.dup?` <span class="tag">${x.dup}</span>`:''}<br><small class="mut">${esc(x.p?x.t:'')}</small></span><span class="amt ${x.a<0?'neg':'pos'}">${eur(x.a)}</span><select data-ic="${i}" aria-label="Kategorie">${co.replace(`value="${esc(x.cat)}"`,`value="${esc(x.cat)}" selected`)}</select></div>`).join('')}</div>
  <label class="chk" style="margin-top:12px"><input type="checkbox" id="im-learn" checked> Meine Kategorie-Auswahl als Regeln merken</label>`:`<div class="empty">Keine Umsätze erkannt – bitte die Spalten-Zuordnung prüfen.</div>`}
@@ -1208,6 +1208,174 @@ async function xiImport(){
  }catch(e){console.error(e);bt.disabled=false;bt.textContent='Erneut versuchen'}
 }
 
+/* ---------- import from finanzblick (Buchungsliste as CSV or Excel, several accounts at once) ---------- */
+const FB={rows:[],entries:[],accs:[],cats:[],map:{acc:{},cat:{}},files:[],enrich:true,warn:[]};
+const norm2=s=>String(s||'').toLowerCase().replace(/ß/g,'ss').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/[^a-z0-9]/g,'');
+const ibanLike=s=>/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/i.test(String(s||'').replace(/\s/g,''));
+const FB_SYN=[[/zins|dividend|erstattung|rückzahlung|rueckzahlung|gutschrift/,'sonstige einnahmen',1],[/gehalt|lohn|bezüge|bezuege/,'gehalt',1],[/kindergeld/,'kindergeld',1],[/elterngeld/,'elterngeld',1],[/nahrung|lebensmittel|getr(ae|ä)nk|essen|supermarkt/,'essen'],[/bekleidung|schuhe|kleidung/,'kleidung'],[/pflege|reinigung|drogerie|haushalt|lebenshalt/,'haushalt'],[/kinder|schule|kita|spielzeug/,'kinder'],[/auto|kfz|tank|mobilit|bahn|parken/,'auto'],[/telefon|internet|mobilfunk|handy/,'telefon'],[/rundfunk|gez/,'rundfunk'],[/versicherung/,'versicherungen'],[/gesundheit|apothek|arzt|medizin/,'gesundheit'],[/freizeit|urlaub|reise|restaurant|hobby|sport|kultur|musik|streaming|kino|buch|zeitschrift|unterhaltung/,'freizeit'],[/haustier|tierarzt|tierbedarf/,'haustiere'],[/spende|kirche|zehnt/,'zehnten'],[/spar/,'sparen'],[/invest|depot|wertpapier/,'investitionen'],[/miete|darlehen|kredit|tilgung|zins/,'miete'],[/renovierung|reparatur|hausbau|wohnen|garten|einrichtung/,'hausbau'],[/gehalt|lohn/,'gehalt'],[/kindergeld/,'kindergeld'],[/elterngeld/,'elterngeld'],[/geschenk/,'geschenke']];
+function fbGuessCat(name,sign,parent){
+ const l=low(name);if(!l)return '';
+ if(/umbuchung|transfer/.test(l))return '_tr';
+ const exact=Object.entries(S.cats).find(([,c])=>low(c.name)===l&&c.k===(sign>0?'in':'out'))||Object.entries(S.cats).find(([,c])=>low(c.name)===l);if(exact)return exact[0];
+ if(/gewerbe|basteln|bastel|etsy|verkauf|betrieb/.test(l)){const g=catsOf('gew',sign>0?'in':'out');const pick=g.find(([,c])=>sign>0?/umsatz/i.test(c.name):/material|waren/i.test(c.name))||g[0];if(pick)return pick[0]}
+ for(const t of [l,low(parent)])if(t)for(const [re,target,dir] of FB_SYN)if(re.test(t)&&(!dir||dir===(sign>0?1:-1))){const hit=catsOf('fam',sign>0?'in':'out').find(([,c])=>low(c.name)===target)||catsOf('fam').find(([,c])=>low(c.name)===target);if(hit)return hit[0]}
+ /* nothing fits: collect in "Sonstiges" / "Sonstige Einnahmen" instead of copying finanzblick's many categories */
+ const fall=catsOf('fam',sign>0?'in':'out').find(([,c])=>/^sonstig/i.test(c.name));return fall?fall[0]:'';
+}
+async function fbReadFile(f){
+ const buf=await f.arrayBuffer();let table=null;
+ if(/\.xlsx?$|\.xlsm$/i.test(f.name)){await loadX();const wb=XLSX.read(buf,{cellDates:true});
+  for(const n of wb.SheetNames){const r=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null});if(r.slice(0,15).some(x=>x.map(low).includes('buchungsdatum'))){table=r;break}}}
+ else{let txt;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(_){txt=new TextDecoder('windows-1252').decode(buf)}
+  txt=txt.replace(/^\uFEFF/,'');const first=txt.split(/\r?\n/)[0];const del=[';','\t',','].sort((a,b)=>first.split(b).length-first.split(a).length)[0];table=parseCSV(txt,del)}
+ if(!table)throw new Error(f.name+': keine finanzblick-Buchungsliste (Spalte „Buchungsdatum" fehlt)');
+ const hi=table.findIndex(x=>x.map(low).includes('buchungsdatum'));if(hi<0)throw new Error(f.name+': Spalte „Buchungsdatum" fehlt');
+ const H=table[hi].map(low),c=k=>H.indexOf(k);
+ const ix={d:c('buchungsdatum'),a:c('betrag'),p:c('empfaenger'),t:c('verwendungszweck'),cat:c('kategorie'),pcat:c('parentkategorie'),acc:c('konto'),um:c('umbuchung'),note:c('notiz'),tags:c('schlagworte'),alt:c('abweichenderempfaenger'),split:c('splitbuchung')};
+ if(ix.a<0||ix.acc<0)throw new Error(f.name+': Spalten „Betrag" oder „Konto" fehlen');
+ const g=(r,k)=>ix[k]>-1?r[ix[k]]:null,str=v=>v==null?'':String(v).trim();
+ const out=[];
+ for(const r of table.slice(hi+1)){
+  const d=xDate(g(r,'d'));const av=g(r,'a');let a=typeof av==='number'?av:parseAmount(av);
+  if(!d||isNaN(a))continue;a=r2(a);
+  out.push({file:f.name,d,a,p:str(g(r,'p')),alt:str(g(r,'alt')),t:str(g(r,'t')).replace(/\s+/g,' '),cat:str(g(r,'cat')),pcat:str(g(r,'pcat')),acc:str(g(r,'acc')).replace(/\s/g,'')||'(ohne Konto)',um:str(g(r,'um')),note:str(g(r,'note')),tags:str(g(r,'tags')),split:/^(true|wahr|ja|1)$/i.test(str(g(r,'split')))});
+ }
+ return out;
+}
+function fbGroup(rows){
+ // a split booking = one parent row (Splitbuchung false) plus the rows (true) that add up to it, just after or just before it
+ const out=[];let splitN=0,orphans=0;
+ for(let i=0;i<rows.length;i++){const r=rows[i];
+  if(r.split){let j=i;const run=[];while(j<rows.length&&rows[j].split&&rows[j].acc===r.acc){run.push(rows[j]);j++}
+   const next=rows[j],s=r2(run.reduce((x,y)=>x+y.a,0));
+   if(next&&!next.split&&next.acc===r.acc&&Math.abs(r2(next.a)-s)<0.011){out.push({...next,parts:run});splitN++;i=j}else{orphans+=run.length;i=j-1}
+   continue}
+  let j=i+1;const run=[];while(j<rows.length&&rows[j].split&&rows[j].acc===r.acc){run.push(rows[j]);j++}
+  const s=r2(run.reduce((x,y)=>x+y.a,0));
+  if(run.length&&Math.abs(s-r.a)<0.011){out.push({...r,parts:run});splitN++;i=j-1}else out.push(r);
+ }
+ return {out,splitN,orphans};
+}
+const fbPayee=e=>{let p=e.p||e.alt;if(!p&&e.t)p=e.t.split(/\s{2,}|\s(?=\d{2}\.\d{2}\.)|\s(?=DEU\s)/)[0].slice(0,40);return p||''};
+const fbCatKey=(e,mixed)=>{const n=e.cat||e.pcat||'(ohne Kategorie)';return mixed.has(n)?n+(e.a>0?' · Einnahmen':' · Ausgaben'):n};
+function fbAnalyse(){
+ const all=[];let splitN=0,orphans=0;
+ for(const f of FB.files){const g=fbGroup(f.rows);all.push(...g.out);splitN+=g.splitN;orphans+=g.orphans}
+ FB.entries=all;FB.splitN=splitN;FB.orphans=orphans;
+ // categories of all regular rows and split parts
+ const flat=[];for(const e of all){if(e.parts)flat.push(...e.parts.map(x=>({...x,cat:x.cat||e.cat,pcat:x.pcat||e.pcat})));else flat.push(e)}
+ const signs={};for(const x of flat){const n=x.cat||x.pcat||'(ohne Kategorie)';(signs[n]??=new Set()).add(x.a>0?1:-1)}
+ FB.mixed=new Set(Object.keys(signs).filter(n=>signs[n].size>1&&!/umbuchung|transfer/i.test(n)));
+ const keys={};for(const x of flat){if(x.um&&!/^(false|falsch|nein|0)$/i.test(x.um)&&!x.parts)continue;const k=fbCatKey(x,FB.mixed);(keys[k]??={n:0,sum:0,sign:x.a>0?1:-1,name:x.cat||x.pcat,parent:x.pcat});keys[k].n++;keys[k].sum+=x.a}
+ FB.catInfo=keys;FB.cats=Object.keys(keys).sort((a,b)=>a.localeCompare(b,'de'));
+ for(const k of FB.cats)if(!(k in FB.map.cat))FB.map.cat[k]=fbGuessCat(keys[k].name,keys[k].sign,keys[k].parent);
+ FB.accs=[...new Set(all.map(e=>e.acc))].sort();
+ for(const a of FB.accs)if(!(a in FB.map.acc)){const hit=Object.entries(S.accounts).find(([,x])=>x.iban&&String(x.iban).replace(/\s/g,'').toUpperCase()===a.toUpperCase())||Object.entries(S.accounts).find(([,x])=>low(x.name)===low(a));FB.map.acc[a]=hit?hit[0]:/paypal|@/i.test(a)?'resolve':'new'}
+}
+function fbPlan(){
+ // returns bookings to write, using the current mapping; account ids for "new" are resolved at import time
+ const tr=[],reg=[];
+ for(const [i,e] of FB.entries.entries()){const um=e.um&&!/^(false|falsch|nein|0)$/i.test(e.um);const isTr=!e.parts&&(um||FB.map.cat[fbCatKey(e,FB.mixed)]==='_tr');(isTr?tr:reg).push({...e,i})}
+ const used=new Set(),pairs=[],single=[];
+ for(const x of tr){if(used.has(x.i))continue;
+  const y=tr.find(z=>!used.has(z.i)&&z.i!==x.i&&z.acc!==x.acc&&r2(z.a+x.a)===0&&dd(z.d,x.d)<=3);
+  if(y){used.add(x.i);used.add(y.i);const neg=x.a<0?x:y,pos=x.a<0?y:x;pairs.push({d:neg.d,a:pos.a,from:neg.acc,to:pos.acc,t:neg.t||pos.t,p:fbPayee(neg),nt:neg.t,pt:pos.t,np:fbPayee(neg),pp:fbPayee(pos)})}
+  else{used.add(x.i);single.push(x)}}
+ /* accounts set to "auflösen" (e.g. PayPal): their purchases are booked as income/expense on the bank account that paid them */
+ const RS=new Set(FB.accs.filter(a=>FB.map.acc[a]==='resolve'));let resolved=0,unresolved=0;
+ if(RS.size){
+  const toR=pairs.filter(q=>RS.has(q.to)||RS.has(q.from)),other=q=>RS.has(q.to)?q.from:q.to;
+  const rest=pairs.filter(q=>!toR.includes(q));pairs.length=0;pairs.push(...rest);
+  const purch=reg.filter(e=>RS.has(e.acc));const keep=reg.filter(e=>!RS.has(e.acc));reg.length=0;reg.push(...keep);
+  const cnt={};for(const q of toR)cnt[other(q)]=(cnt[other(q)]||0)+1;const main=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  for(const e of purch){
+   const q=toR.find(q=>!q.used&&dd(q.d,e.d)<=4&&(RS.has(q.to)?r2(-q.a)===e.a:r2(q.a)===e.a));
+   if(q){q.used=true;resolved++;const gside=RS.has(q.to)?{p:q.np,t:q.nt}:{p:q.pp,t:q.pt};reg.push({...e,acc:other(q),d:q.d,via:e.acc,gp:gside.p,gt:gside.t})}
+   else if(main){unresolved++;reg.push({...e,acc:main,via:e.acc,note:[e.note,'vom '+e.acc+'-Guthaben'].filter(Boolean).join(' · ')})}
+  }
+  for(const q of toR)if(!q.used)reg.push({d:q.d,a:RS.has(q.to)?-q.a:q.a,acc:other(q),p:RS.has(q.to)?q.np:q.pp,t:RS.has(q.to)?q.nt:q.pt,cat:'',pcat:'',note:'',tags:'',i:'r'+q.d+q.a,via:RS.has(q.to)?q.to:q.from});
+  for(let k=single.length-1;k>=0;k--)if(RS.has(single[k].acc))single.splice(k,1); /* top-ups etc. inside the resolved account */
+ }
+ return {reg,pairs,single,resolved,unresolved};
+}
+function fbDupCheck(P,A){
+ // existing bookings per target account: imported finanzblick hashes, plus bank-CSV/manual bookings matched by amount, date ±4 days and text
+ const have=new Set(txAll.filter(t=>t.h).map(t=>t.h.replace(/\/\d+$/,'')));
+ const pools={};const pool=acc=>pools[acc]??=txAll.filter(t=>t.acc===acc||t.to===acc).map(t=>({t,a:t.to?(t.acc===acc?-t.a:t.a):t.a,k:norm2(t.p+t.t).slice(0,14),used:false}));
+ const occ={};const key=k=>{occ[k]=(occ[k]||0)+1;return k+'#'+occ[k]};
+ let dup=0,enrich=[];
+ const check=(acc,e,h)=>{if(have.has(h)){dup++;return 'dup'}
+  if(!acc)return '';const k=norm2(fbPayee(e)+e.t).slice(0,14),k2=norm2(e.t).slice(0,14);
+  const hit=pool(acc).find(q=>!q.used&&q.a===e.a&&dd(q.t.d,e.d)<=4&&(!q.t.h||q.k===k||norm2(q.t.t).slice(0,14)===k2||!k));
+  if(hit){hit.used=true;dup++;return hit}return ''};
+ for(const e of P.reg){const side=e.via?{...e,p:e.gp||e.p,t:e.gt??e.t}:e;e.h=key('fb|'+[e.acc,e.d,e.a,norm2(side.p+side.t).slice(0,40)].join('|'));const r=check(A[e.acc],side,e.h);e.dup=!!r;if(r&&r!=='dup'&&!r.t.cat&&!r.t.to)enrich.push({tx:r.t,e})}
+ for(const e of P.single){e.h=key('fb|'+[e.acc,e.d,e.a,'tr',norm2(e.t).slice(0,40)].join('|'));e.dup=!!check(A[e.acc],e,e.h)}
+ for(const e of P.pairs){e.h=key('fb|'+[e.from,e.to,e.d,e.a].join('|'));const r=check(A[e.from],{...e,a:-e.a},e.h);e.dup=!!r}
+ return {dup,enrich};
+}
+function fbImportDlg(){
+ FB.files=[];FB.map={acc:{},cat:{}};FB.enrich=true;
+ openDlg(`<h2>Aus finanzblick übernehmen</h2><p class="mut" style="margin-top:0;font-size:15px">In finanzblick die <b>Buchungsliste</b> je Konto exportieren (CSV oder Excel) und hier <b>alle Dateien auf einmal</b> auswählen. Splitbuchungen werden in ihre Teile mit eigener Kategorie zerlegt, Umbuchungen zwischen euren Konten zusammengefasst. Was schon im Haushaltsbuch steht – auch aus dem Kontoauszug-Import –, wird erkannt und nicht doppelt gebucht.</p><label>finanzblick-Dateien<input type="file" id="fb-file" multiple accept=".csv,.txt,.xlsx,.xls"></label><div id="fb-body"></div>`,true);
+ $('#fb-file').onchange=async e=>{const files=[...e.target.files];if(!files.length)return;$('#fb-body').innerHTML='<p class="mut">Lese Dateien …</p>';
+  const errs=[];FB.files=[];
+  for(const f of files){try{FB.files.push({name:f.name,rows:await fbReadFile(f)})}catch(x){errs.push(x.message||String(x))}}
+  FB.warn=errs;if(!FB.files.length){$('#fb-body').innerHTML=`<p class="neg">${errs.map(esc).join('<br>')}</p>`;return}
+  fbAnalyse();fbRender()};
+}
+function fbRender(){
+ const P=fbPlan(),A={};for(const a of FB.accs)A[a]=FB.map.acc[a]==='new'||FB.map.acc[a]==='resolve'?'':FB.map.acc[a];
+ const D=fbDupCheck(P,A);
+ const nNew=P.reg.filter(e=>!e.dup).reduce((s,e)=>s+(e.parts?e.parts.length:1),0)+P.pairs.filter(e=>!e.dup).length+P.single.filter(e=>!e.dup).length;
+ FB.nNew=nNew;
+ const accLabel=a=>ibanLike(a)?a.slice(0,4)+' … '+a.slice(-4):a;
+ const accSel=a=>`<select data-fm="acc" data-n="${esc(a)}"><option value="new"${FB.map.acc[a]==='new'?' selected':''}>neu anlegen</option><option value="resolve"${FB.map.acc[a]==='resolve'?' selected':''}>auflösen – als Ausgaben vom Bankkonto buchen</option>${accOpts(FB.map.acc[a])}</select>`;
+ const catSel=k=>{const v=FB.map.cat[k];return `<select data-fm="cat" data-n="${esc(k)}"><option value=""${v===''?' selected':''}>– ohne Kategorie –</option><option value="_tr"${v==='_tr'?' selected':''}>↔ Umbuchung zwischen Konten</option><option value="new:out"${v==='new:out'?' selected':''}>neu anlegen als Ausgabe (Familie)</option><option value="new:in"${v==='new:in'?' selected':''}>neu anlegen als Einnahme (Familie)</option>${catOptsAll(v,'').replace('<option value=""></option>','').replace(`value="${esc(v)}">`,`value="${esc(v)}" selected>`)}</select>`};
+ const accCnt=a=>FB.entries.filter(e=>e.acc===a).length;
+ const ci=FB.catInfo;
+ $('#fb-body').innerHTML=`${FB.warn.length?`<p class="neg">${FB.warn.map(esc).join('<br>')}</p>`:''}
+ <p style="font-size:15px">${FB.files.length} Datei(en), ${FB.entries.length} Buchungen${FB.splitN?`, davon <b>${FB.splitN} Splitbuchungen</b> (werden in ihre Teile zerlegt)`:''}${P.pairs.length?`, <b>${P.pairs.length}</b> Umbuchungen`:''}${P.resolved||P.unresolved?`, <b>${P.resolved+P.unresolved}</b> Zahlungen aus aufgelösten Konten (z.&nbsp;B. PayPal) werden als Einnahme/Ausgabe beim Bankkonto gebucht${P.unresolved?` – ${P.unresolved} davon ohne passende Abbuchung, sie landen beim meistgenutzten Bankkonto`:''}`:''}. <b>${nNew}</b> werden neu gebucht${D.dup?`, <b>${D.dup}</b> sind schon im Haushaltsbuch und werden übersprungen`:''}.${FB.orphans?` <span class="neg">${FB.orphans} Split-Teile ohne passende Hauptbuchung werden ignoriert.</span>`:''}${P.single.length?` <span class="neg">${P.single.length} Umbuchungen ohne Gegenbuchung werden als Buchung ohne Kategorie übernommen.</span>`:''}</p>
+ ${D.enrich.length?`<label class="chk"><input type="checkbox" id="fb-enrich"${FB.enrich?' checked':''}> Bei ${D.enrich.length} schon vorhandenen Buchungen ohne Kategorie die finanzblick-Kategorie eintragen${D.enrich.some(x=>x.e.parts)?' und Splitbuchungen aufteilen':''}</label>`:''}
+ <div class="set" style="gap:16px;margin-top:10px">
+  <section style="margin:0"><h3 style="font-size:16px">Konten</h3><div class="ilist" style="max-height:34vh">${FB.accs.map(a=>`<div class="irow" style="grid-template-columns:minmax(0,1fr) 50px minmax(0,200px)"><span class="t"><b title="${esc(a)}">${esc(accLabel(a))}</b></span><span class="mut">${accCnt(a)}×</span>${accSel(a)}</div>`).join('')}</div></section>
+  <section style="margin:0;grid-column:span 2"><h3 style="font-size:16px">Kategorien (finanzblick → Haushaltsbuch)</h3><div class="ilist" style="max-height:34vh">${FB.cats.map(k=>`<div class="irow" style="grid-template-columns:minmax(0,1fr) 92px minmax(0,240px)"><span class="t"><b>${esc(k)}</b> <span class="mut">${ci[k].n}×</span></span><span class="amt ${ci[k].sum<0?'neg':'pos'}">${eur0(ci[k].sum)}</span>${catSel(k)}</div>`).join('')}</div></section>
+ </div>
+ <div class="acts"><button class="btn pri" id="fb-go"${nNew||D.enrich.length?'':' disabled'}>${nNew} Buchungen übernehmen</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div>`;
+ $('#fb-body').querySelectorAll('[data-fm]').forEach(el=>el.onchange=()=>{FB.map[el.dataset.fm][el.dataset.n]=el.value;fbRender()});
+ const en=$('#fb-enrich');if(en)en.onchange=()=>{FB.enrich=en.checked};
+ $('#fb-go').onclick=fbImport;
+}
+async function fbImport(){
+ const bt=$('#fb-go');bt.disabled=true;bt.textContent='Übernehme …';
+ try{
+  const A={},C={};let ord=Object.keys(S.accounts).length;
+  for(const a of FB.accs){const v=FB.map.acc[a];
+   if(v==='resolve'){A[a]='';continue}
+   if(v==='new'){const id=uid();const iban=ibanLike(a)?a.toUpperCase():'';await setDoc('accounts',id,{name:iban?'Konto … '+iban.slice(-4):a,kind:'giro',open:0,ord:ord++,...(iban?{iban}:{})});A[a]=id}
+   else{A[a]=v;const x=S.accounts[v];if(x&&!x.iban&&ibanLike(a))await setDoc('accounts',v,{...x,iban:a.toUpperCase()})}}
+  for(const k of FB.cats){const v=FB.map.cat[k];if(v.startsWith('new:')){const id=uid();await setDoc('cats',id,{name:FB.catInfo[k].name||k,b:'fam',k:v.slice(4),ord:99});C[k]=id}else C[k]=v}
+  const P=fbPlan(),D=fbDupCheck(P,A),g={};let n=0;
+  const memOf=tags=>{const t=low(tags);return t?mems().filter(([,m])=>t.split(/[,;]\s*/).includes(low(m.name))).map(([id])=>id):[]};
+  const add=t=>{(g[t.d.slice(0,7)]??={})[uid()]=clean(t);n++};
+  const catOf=x=>{const c=C[fbCatKey(x,FB.mixed)];return c&&c!=='_tr'?c:null};
+  const noteOf=x=>[x.t,x.note,x.tags].filter(Boolean).join(' · ');
+  for(const e of P.reg){if(e.dup)continue;const acc=A[e.acc],p=fbPayee(e);
+   if(e.parts)e.parts.forEach((x,k)=>{const xx={...x,cat:x.cat||e.cat,pcat:x.pcat||e.pcat};const cat=catOf(xx);add({d:e.d,a:x.a,acc,cat,m:memOf(x.tags||e.tags),p,t:noteOf(x)||e.t,b:bookOfCat(cat,'fam'),h:e.h+'/'+k})});
+   else{const cat=catOf(e);add({d:e.d,a:e.a,acc,cat,m:memOf(e.tags),p,t:noteOf(e),b:bookOfCat(cat,'fam'),h:e.h})}}
+  for(const e of P.single){if(e.dup)continue;const acc=A[e.acc],to=e.um&&!/^(true|wahr|ja|1)$/i.test(e.um)&&(A[e.um]||Object.entries(S.accounts).find(([,x])=>String(x.iban||'').toUpperCase()===e.um.replace(/\s/g,'').toUpperCase()||low(x.name)===low(e.um))?.[0]);
+   if(to&&to!==acc)add(e.a<0?{d:e.d,a:-e.a,acc,to,p:fbPayee(e),t:noteOf(e),b:'fam',h:e.h}:{d:e.d,a:e.a,acc:to,to:acc,p:fbPayee(e),t:noteOf(e),b:'fam',h:e.h});
+   else add({d:e.d,a:e.a,acc,cat:null,m:[],p:fbPayee(e),t:noteOf(e)||'Umbuchung (ohne Gegenbuchung)',b:'fam',h:e.h})}
+  for(const e of P.pairs){if(e.dup)continue;add({d:e.d,a:e.a,acc:A[e.from],to:A[e.to],p:e.p,t:e.t,b:'fam',h:e.h})}
+  if(FB.enrich)for(const {tx,e} of D.enrich){
+   if(e.parts){(g[tx.d.slice(0,7)]??={})[tx.id]=null;const p=tx.p||fbPayee(e);
+    e.parts.forEach((x,k)=>{const xx={...x,cat:x.cat||e.cat,pcat:x.pcat||e.pcat};const cat=catOf(xx);add({d:tx.d,a:x.a,acc:tx.acc,cat,m:memOf(x.tags||e.tags),p,t:noteOf(x)||tx.t,b:bookOfCat(cat,'fam'),h:e.h+'/'+k})});n-=e.parts.length}
+   else{const cat=catOf(e);if(cat)(g[tx.d.slice(0,7)]??={})[tx.id]={cat,b:bookOfCat(cat,'fam'),...(e.via&&fbPayee(e)?{p:fbPayee(e),t:[tx.t,'über '+e.via].filter(Boolean).join(' · ')}:{})}}}
+  const months=Object.keys(g).sort();
+  for(const [i,ym] of months.entries()){bt.textContent=`Übernehme ${ymLabel(ym)} (${i+1}/${months.length}) …`;await writeItems(ym,g[ym])}
+  closeDlg();toast(`${n} Buchungen aus finanzblick übernommen${D.dup?`, ${D.dup} waren schon da`:''}`);
+  ui.f={q:'',acc:'',cat:'',mem:'',per:'all'};go('buchungen');
+ }catch(e){console.error(e);bt.disabled=false;bt.textContent='Erneut versuchen'}
+}
+
 /* ---------- export ---------- */
 const serial=d=>{const[y,m,dd]=d.split('-').map(Number);return (Date.UTC(y,m-1,dd)-Date.UTC(1899,11,30))/864e5};
 async function loadX(){if(window.XLSX)return;await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
@@ -1301,7 +1469,7 @@ const A={
  import:()=>{if(!Object.keys(S.accounts).length)return toast('Bitte zuerst ein Konto anlegen');importDlg()},
  xlsx:()=>exportXlsx(),restore:()=>restoreDlg(),
  'hhb-sync':async()=>{await window.HHB.sync();render();toast(window.HHB.info().err||'Synchronisiert')},'hhb-change':()=>window.HHB.change(),'hhb-out':()=>window.HHB.signOut(),
- 'folder-save':async()=>{const v=($('#set-folder')?.value||'').trim();if(v&&!/^https:\/\/[^\s"'<>]+$/i.test(v))return toast('Bitte einen Link beginnend mit https:// eintragen');try{await S.db.doc('meta/settings').set({...(S.settings||{}),folder:v});S.folderDraft=null;toast(v?'Ordner-Link gespeichert – gilt für alle':'Ordner-Link entfernt')}catch(e){werr(e)}},'xls-import':()=>xlsImportDlg(),json:()=>exportJson(),close:closeDlg,seed:()=>seed(),
+ 'folder-save':async()=>{const v=($('#set-folder')?.value||'').trim();if(v&&!/^https:\/\/[^\s"'<>]+$/i.test(v))return toast('Bitte einen Link beginnend mit https:// eintragen');try{await S.db.doc('meta/settings').set({...(S.settings||{}),folder:v});S.folderDraft=null;toast(v?'Ordner-Link gespeichert – gilt für alle':'Ordner-Link entfernt')}catch(e){werr(e)}},'xls-import':()=>xlsImportDlg(),'fb-import':()=>fbImportDlg(),json:()=>exportJson(),close:closeDlg,seed:()=>seed(),
  'bud-new':el=>budDlg(null,!!el.dataset.mem,!!el.dataset.inc),bud:el=>budDlg(el.dataset.id),
  'acc-new':()=>accDlg(),'acc-edit':el=>accDlg(el.dataset.id),'cat-new':()=>catDlg(),'cat-edit':el=>catDlg(el.dataset.id),
  'mem-new':()=>memDlg(),'mem-edit':el=>memDlg(el.dataset.id),'rule-new':()=>ruleDlg(),'rule-edit':el=>ruleDlg(el.dataset.id),
