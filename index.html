@@ -715,7 +715,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.13 · 18.12.2026 08:39';
+const APP_VERSION='1.14 · 18.12.2026 08:51';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -989,6 +989,19 @@ function findPairs(list){
  for(const n of neg){const p=pos.filter(p=>!used.has(p.id)&&p.acc!==n.acc&&r2(p.a+n.a)===0&&dd(p.d,n.d)<=4).sort((a,b)=>dd(a.d,n.d)-dd(b.d,n.d))[0];if(p){used.add(p.id);pairs.push([n,p])}}
  return pairs;
 }
+/* a plain booking that repeats one side of an existing transfer (same account, same amount and direction, ±4 days) is a duplicate */
+function findTrDups(list,transfers){
+ const used=new Set(),out=[];
+ for(const t of list){if(t.to)continue;
+  const tr=transfers.find(x=>x.to&&!used.has(x.id)&&dd(x.d,t.d)<=4&&((x.acc===t.acc&&r2(-x.a)===t.a)||(x.to===t.acc&&r2(x.a)===t.a)));
+  if(tr){used.add(tr.id);out.push([t,tr])}}
+ return out;
+}
+async function removeTrDups(dups){
+ const g={};
+ for(const [t,tr] of dups){(g[t.d.slice(0,7)]??={})[t.id]=null;if(!tr.h&&t.h)(g[tr.d.slice(0,7)]??={})[tr.id]={h:t.h}}
+ for(const ym of Object.keys(g).sort())await writeItems(ym,g[ym]);
+}
 async function mergePairs(pairs){
  const g={};
  for(const [n,p] of pairs){(g[n.d.slice(0,7)]??={})[n.id]=null;(g[p.d.slice(0,7)]??={})[p.id]=null;
@@ -1016,6 +1029,7 @@ function vAufraeumen(){
   <div class="cl-a"><select data-clsel="${esc(g.k)}" aria-label="Kategorie für alle">${catOptsAll(cats.length===1?main:'','Alle zuordnen zu …')}</select><label class="chk sm"><input type="checkbox" data-clrule="${esc(g.k)}" checked> Regel</label><button type="button" class="btn pri sm" data-act="cl-apply" data-k="${esc(g.k)}">OK</button></div></div>
   ${open?`<div class="cl-l"><label class="chk sm cl-all"><input type="checkbox" data-act="cl-selg" data-k="${esc(g.k)}"${g.ids.slice(0,200).every(id=>S.sel.has(id))?' checked':''}> alle ${Math.min(200,g.ids.length)} dieser Gruppe auswählen</label>${g.ids.slice(0,200).map(id=>txRow(txAll.find(t=>t.id===id),true)).join('')}${g.ids.length>200?`<p class="mut" style="padding:6px 12px">… und ${g.ids.length-200} weitere</p>`:''}</div>`:''}</div>`};
  return `<div class="top"><h2>Aufräumen</h2>${c.per==='all'?'':`<div class="mnav"><button data-act="cl-yr" data-n="-1" aria-label="Vorjahr">‹</button><b>${c.year||ui.year}</b><button data-act="cl-yr" data-n="1" aria-label="Nächstes Jahr">›</button></div>`}</div>
+ ${(()=>{const D=findTrDups(txAll.filter(t=>!t.to&&(!t.cat||!S.cats[t.cat])),txAll.filter(t=>t.to));return D.length?`<div class="banner"><span><b>${D.length} doppelte Buchungen</b>: Sie wiederholen eine Seite einer schon vorhandenen Umbuchung, z.&nbsp;B. ${esc(D[0][0].p||D[0][0].t||'')} ${eur(D[0][0].a)} am ${dShort(D[0][0].d)} (${esc(accName(D[0][1].acc))} → ${esc(accName(D[0][1].to))}).</span><button class="btn pri" data-act="cl-trdups">Doppelte entfernen</button></div>`:''})()}
  ${(()=>{const P=findPairs(txAll.filter(t=>!t.to&&(!t.cat||!S.cats[t.cat])));return P.length?`<div class="banner"><span><b>${P.length} mögliche Umbuchungen</b> gefunden: Buchungen ohne Kategorie mit gleichem Betrag (+/−) auf zwei eurer Konten, z.&nbsp;B. ${esc(P[0][0].p||P[0][0].t||'')} ${eur(P[0][1].a)} am ${dShort(P[0][0].d)} (${esc(accName(P[0][0].acc))} → ${esc(accName(P[0][1].acc))}).</span><button class="btn pri" data-act="cl-pairs">Alle zusammenfassen</button></div>`:''})()}
  ${S.sel.size?`<div class="bulk clbar"><b>${S.sel.size} ausgewählt</b><select id="cl-bulk-cat" aria-label="Kategorie">${catOptsAll('','Kategorie wählen …')}</select><button class="btn" data-act="cl-bulk">Zuordnen</button><button class="btn" data-act="bulk-tr">↔ Umbuchung</button><button class="btn" data-act="bulk-none">Aufheben</button></div>`:''}
  <p class="mut" style="margin:-4px 0 12px">Buchungen sind nach Empfänger gruppiert. Aufklappen (Name antippen) zeigt die einzelnen Buchungen zum Auswählen. Wähle eine Kategorie und tippe <b>OK</b> – alle Buchungen der Gruppe werden umgestellt, und mit „Regel“ künftige Importe auch.</p>
@@ -1795,9 +1809,14 @@ const A={
  sel:el=>{el.checked?S.sel.add(el.dataset.id):S.sel.delete(el.dataset.id);render()},
  'sel-all':el=>{const L=filtered().slice(0,ui.limit);if(el.checked)L.forEach(t=>S.sel.add(t.id));else S.sel.clear();render()},
  'bulk-none':()=>{S.sel.clear();render()},
- 'bulk-tr':async()=>{const L=txAll.filter(t=>S.sel.has(t.id));const P=findPairs(L);
-  if(!P.length)return toast('Keine Paare gefunden: Eine Umbuchung braucht zwei Buchungen mit gleichem Betrag (einmal +, einmal −) auf verschiedenen Konten, höchstens 4 Tage auseinander.');
-  await mergePairs(P);const rest=L.filter(t=>!t.to).length-P.length*2;S.sel.clear();toast(`${P.length} Umbuchung${P.length>1?'en':''} zusammengefasst${rest>0?` · ${rest} ohne passendes Gegenstück`:''}`);render()},
+ 'bulk-tr':async()=>{const L=txAll.filter(t=>S.sel.has(t.id));
+  const D=findTrDups(L,L.filter(t=>t.to));const dupIds=new Set(D.map(([t])=>t.id));
+  const P=findPairs(L.filter(t=>!dupIds.has(t.id)));
+  if(!P.length&&!D.length)return toast(L.some(t=>t.to)?'Die markierte Umbuchung hat kein passendes Doppel: gleicher Betrag, gleiches Konto, höchstens 4 Tage auseinander.':'Keine Paare gefunden: Eine Umbuchung braucht zwei Buchungen mit gleichem Betrag (einmal +, einmal −) auf verschiedenen Konten, höchstens 4 Tage auseinander.');
+  if(D.length)await removeTrDups(D);if(P.length)await mergePairs(P);
+  const rest=L.filter(t=>!t.to&&!dupIds.has(t.id)).length-P.length*2;S.sel.clear();
+  toast([P.length?`${P.length} Umbuchung${P.length>1?'en':''} zusammengefasst`:'',D.length?`${D.length} doppelte Buchung${D.length>1?'en':''} entfernt – die Umbuchung war schon da`:'',rest>0?`${rest} ohne passendes Gegenstück`:''].filter(Boolean).join(' · '));render()},
+ 'cl-trdups':async el=>{const D=findTrDups(txAll.filter(t=>!t.to&&(!t.cat||!S.cats[t.cat])),txAll.filter(t=>t.to));if(!D.length)return;el.disabled=true;el.textContent='…';await removeTrDups(D);toast(`${D.length} doppelte Buchungen entfernt`)},
  'cl-pairs':async el=>{const P=findPairs(txAll.filter(t=>!t.to&&(!t.cat||!S.cats[t.cat])));if(!P.length)return;el.disabled=true;el.textContent='…';await mergePairs(P);toast(`${P.length} Umbuchungen zusammengefasst`)},
  'bulk-del':async el=>{if(!el.dataset.c){el.dataset.c=1;el.textContent=`Wirklich ${S.sel.size} löschen?`;return}await delTxs([...S.sel]);toast(S.sel.size+' Buchungen gelöscht');S.sel.clear();render()},
  'bulk-cat':()=>{formDlg({title:`Kategorie für ${S.sel.size} Buchungen`,fields:[{k:'cat',label:'Kategorie',type:'select',opts:catOptsAll('')}],onSave:async v=>{const g={};for(const id of S.sel){const t=txAll.find(x=>x.id===id);if(t&&!t.to)(g[t.d.slice(0,7)]??={})[id]={cat:v.cat||null,b:v.cat?bookOfCat(v.cat):t.b}}for(const ym in g)await writeItems(ym,g[ym]);S.sel.clear();schedule()}})},
