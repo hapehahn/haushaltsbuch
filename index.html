@@ -966,13 +966,25 @@ function vBuchungen(){
   <select id="f-mem" data-f="mem" aria-label="Person">${memOpts(f.mem,'Alle Personen')}</select>
  </div>
  <div class="filters acts2"><button class="btn pri dk" data-act="new-tx">+ Buchung</button><button class="btn" data-act="new-tr">↔ Umbuchung</button><button class="btn" data-act="import">Import</button><button class="btn" data-act="nav" data-v="aufraeumen">Aufräumen</button><button class="btn dk" data-act="xlsx">Excel-Export</button></div>
- ${S.sel.size?`<div class="bulk"><b>${S.sel.size} ausgewählt</b><button class="btn" data-act="bulk-cat">Kategorie</button><button class="btn" data-act="bulk-mem">Personen</button><button class="btn" data-act="bulk-del" id="bulkdel">Löschen</button><button class="btn" data-act="bulk-none">Aufheben</button></div>`:''}
+ ${S.sel.size?`<div class="bulk"><b>${S.sel.size} ausgewählt</b><button class="btn" data-act="bulk-cat">Kategorie</button><button class="btn" data-act="bulk-mem">Personen</button><button class="btn" data-act="bulk-tr" title="Gegenbuchungen auf zwei Konten zu einer Umbuchung zusammenfassen">↔ Umbuchung</button><button class="btn" data-act="bulk-del" id="bulkdel">Löschen</button><button class="btn" data-act="bulk-none">Aufheben</button></div>`:''}
  <div class="sum"><span class="st"><small>Buchungen</small><b>${L.length}</b></span><span class="st"><small>Einnahmen</small><b class="pos">${eur(inc)}</b></span><span class="st"><small>Ausgaben</small><b class="neg">${eur(-out)}</b></span><span class="st"><small>Saldo</small><b class="${inc+out<0?'neg':'pos'}">${eur(inc+out)}</b></span>${f.acc?`<span class="st"><small>Kontostand heute</small><b>${eur(balance(f.acc))}</b></span>`:''}<label class="chk" style="margin-left:auto"><input type="checkbox" data-act="sel-all"${L.length&&L.every(t=>S.sel.has(t.id))?' checked':''}> alle auswählen</label></div>
  <p class="sumline"><b>${L.length}</b> Buchungen · <span class="pos">+${eur(inc).replace('-','')}</span> · <span class="neg">${eur(out)}</span> · Saldo <b class="${inc+out<0?'neg':'pos'}">${eur(inc+out)}</b>${f.acc?` · Stand ${eur(balance(f.acc))}`:''}</p>
  <div class="list" id="txlist">${html||'<div class="empty">Keine Buchungen in diesem Zeitraum.</div>'}</div>
  ${L.length>ui.limit?`<p><button class="btn" data-act="more">Weitere ${Math.min(200,L.length-ui.limit)} anzeigen</button></p>`:''}`;
 }
 
+/* ---------- turn two opposite bookings on different accounts into one transfer ---------- */
+function findPairs(list){
+ const neg=list.filter(t=>!t.to&&t.a<0).sort((a,b)=>a.d.localeCompare(b.d)),pos=list.filter(t=>!t.to&&t.a>0),used=new Set(),pairs=[];
+ for(const n of neg){const p=pos.filter(p=>!used.has(p.id)&&p.acc!==n.acc&&r2(p.a+n.a)===0&&dd(p.d,n.d)<=4).sort((a,b)=>dd(a.d,n.d)-dd(b.d,n.d))[0];if(p){used.add(p.id);pairs.push([n,p])}}
+ return pairs;
+}
+async function mergePairs(pairs){
+ const g={};
+ for(const [n,p] of pairs){(g[n.d.slice(0,7)]??={})[n.id]=null;(g[p.d.slice(0,7)]??={})[p.id]=null;
+  (g[n.d.slice(0,7)]??={})[uid()]=clean({d:n.d,a:p.a,acc:n.acc,to:p.acc,cat:null,m:[],p:n.p||p.p,t:n.t||p.t||'',b:n.b||'fam',h:n.h||p.h||null})}
+ for(const ym of Object.keys(g).sort())await writeItems(ym,g[ym]);
+}
 /* ---------- clean-up: bookings grouped by payee ---------- */
 function clGroups(){
  const c=ui.cl,L=txAll.filter(t=>!t.to&&(c.per==='all'||t.d.startsWith(String(c.year||ui.year))));
@@ -994,6 +1006,7 @@ function vAufraeumen(){
   <div class="cl-a"><select data-clsel="${esc(g.k)}" aria-label="Kategorie für alle">${catOptsAll(cats.length===1?main:'','Alle zuordnen zu …')}</select><label class="chk sm"><input type="checkbox" data-clrule="${esc(g.k)}" checked> Regel</label><button type="button" class="btn pri sm" data-act="cl-apply" data-k="${esc(g.k)}">OK</button></div></div>
   ${open?`<div class="cl-l">${g.ids.slice(0,40).map(id=>txRow(txAll.find(t=>t.id===id),false)).join('')}${g.ids.length>40?`<p class="mut" style="padding:6px 12px">… und ${g.ids.length-40} weitere</p>`:''}</div>`:''}</div>`};
  return `<div class="top"><h2>Aufräumen</h2>${c.per==='all'?'':`<div class="mnav"><button data-act="cl-yr" data-n="-1" aria-label="Vorjahr">‹</button><b>${c.year||ui.year}</b><button data-act="cl-yr" data-n="1" aria-label="Nächstes Jahr">›</button></div>`}</div>
+ ${(()=>{const P=findPairs(txAll.filter(t=>!t.to&&(!t.cat||!S.cats[t.cat])));return P.length?`<div class="banner"><span><b>${P.length} mögliche Umbuchungen</b> gefunden: Buchungen ohne Kategorie mit gleichem Betrag (+/−) auf zwei eurer Konten, z.&nbsp;B. ${esc(P[0][0].p||P[0][0].t||'')} ${eur(P[0][1].a)} am ${dShort(P[0][0].d)} (${esc(accName(P[0][0].acc))} → ${esc(accName(P[0][1].acc))}).</span><button class="btn pri" data-act="cl-pairs">Alle zusammenfassen</button></div>`:''})()}
  <p class="mut" style="margin:-4px 0 12px">Buchungen sind nach Empfänger gruppiert. Wähle eine Kategorie und tippe <b>OK</b> – alle Buchungen der Gruppe werden umgestellt, und mit „Regel“ künftige Importe auch.</p>
  <div class="filters"><div class="segc"><button data-act="cl-mode" data-v="none" aria-pressed="${c.mode==='none'}">Ohne Kategorie · ${noCat}</button><button data-act="cl-mode" data-v="mixed" aria-pressed="${c.mode==='mixed'}">Uneinheitlich · ${mixed}</button><button data-act="cl-mode" data-v="all" aria-pressed="${c.mode==='all'}">Alle Empfänger</button><button data-act="cl-mode" data-v="cats" aria-pressed="${c.mode==='cats'}">Nach Kategorie</button></div><div class="segc"><button data-act="cl-per" data-v="year" aria-pressed="${c.per!=='all'}">Jahr</button><button data-act="cl-per" data-v="all" aria-pressed="${c.per==='all'}">Alle Jahre</button></div><input type="search" id="cl-q" data-clq="1" placeholder="Empfänger oder Kategorie suchen …" value="${esc(c.q||'')}"></div>
  ${c.mode==='cats'?`<div class="card"><h3>Was steckt in welcher Kategorie? <small>Tippe auf einen Empfänger, um ihn umzustellen</small></h3>${catStat.map(x=>`<div class="cs"><span class="pill" style="--c:${catColor(x.id)}" title="${esc(catPath(x.id))}"><i></i>${esc(catName(x.id))}</span><span class="mut">${x.n}× · ${eur0(x.sum)}</span><span class="cs-t">${x.top.map(([p,n])=>`<button type="button" class="mem" style="--c:#7a8094" data-act="cl-find" data-q="${esc(p)}">${esc(p.slice(0,26))} · ${n}</button>`).join('')}</span><button type="button" class="btn ghost sm" data-act="drillcat" data-cat="${esc(x.id)}">Buchungen</button></div>`).join('')||'<p class="mut">Keine Buchungen.</p>'}</div>`
@@ -1767,6 +1780,10 @@ const A={
  sel:el=>{el.checked?S.sel.add(el.dataset.id):S.sel.delete(el.dataset.id);render()},
  'sel-all':el=>{const L=filtered().slice(0,ui.limit);if(el.checked)L.forEach(t=>S.sel.add(t.id));else S.sel.clear();render()},
  'bulk-none':()=>{S.sel.clear();render()},
+ 'bulk-tr':async()=>{const L=txAll.filter(t=>S.sel.has(t.id));const P=findPairs(L);
+  if(!P.length)return toast('Keine Paare gefunden: Eine Umbuchung braucht zwei Buchungen mit gleichem Betrag (einmal +, einmal −) auf verschiedenen Konten, höchstens 4 Tage auseinander.');
+  await mergePairs(P);const rest=L.filter(t=>!t.to).length-P.length*2;S.sel.clear();toast(`${P.length} Umbuchung${P.length>1?'en':''} zusammengefasst${rest>0?` · ${rest} ohne passendes Gegenstück`:''}`);render()},
+ 'cl-pairs':async el=>{const P=findPairs(txAll.filter(t=>!t.to&&(!t.cat||!S.cats[t.cat])));if(!P.length)return;el.disabled=true;el.textContent='…';await mergePairs(P);toast(`${P.length} Umbuchungen zusammengefasst`)},
  'bulk-del':async el=>{if(!el.dataset.c){el.dataset.c=1;el.textContent=`Wirklich ${S.sel.size} löschen?`;return}await delTxs([...S.sel]);toast(S.sel.size+' Buchungen gelöscht');S.sel.clear();render()},
  'bulk-cat':()=>{formDlg({title:`Kategorie für ${S.sel.size} Buchungen`,fields:[{k:'cat',label:'Kategorie',type:'select',opts:catOptsAll('')}],onSave:async v=>{const g={};for(const id of S.sel){const t=txAll.find(x=>x.id===id);if(t&&!t.to)(g[t.d.slice(0,7)]??={})[id]={cat:v.cat||null,b:v.cat?bookOfCat(v.cat):t.b}}for(const ym in g)await writeItems(ym,g[ym]);S.sel.clear();schedule()}})},
  'bulk-mem':()=>{formDlg({title:`Personen für ${S.sel.size} Buchungen`,fields:[{k:'m',label:'Personen (ersetzt bisherige Markierung)',type:'chips',opts:mems().map(([i,m])=>[i,m.name])}],onSave:async v=>{const g={};for(const id of S.sel){const t=txAll.find(x=>x.id===id);if(t&&!t.to)(g[t.d.slice(0,7)]??={})[id]={m:v.m}}for(const ym in g)await writeItems(ym,g[ym]);S.sel.clear();schedule()}})},
