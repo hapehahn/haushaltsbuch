@@ -715,7 +715,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.15 · 18.12.2026 08:56';
+const APP_VERSION='1.16 · 18.12.2026 12:20';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1758,13 +1758,15 @@ function restoreDlg(){
   try{j=JSON.parse(await f.text())}catch(_){$('#rs-body').innerHTML='<p class="neg">Die Datei ist keine gültige Sicherung.</p>';return}
   if(!j||typeof j!=='object'||!j.tx||!j.accounts){$('#rs-body').innerHTML='<p class="neg">Die Datei ist keine Haushaltsbuch-Sicherung.</p>';return}
   let n=0;for(const m of Object.values(j.tx))n+=Object.values(m.items||{}).filter(Boolean).length;
-  $('#rs-body').innerHTML=`<p>Sicherung vom <b>${esc(j.exportiert?new Date(j.exportiert).toLocaleString('de-DE'):'?')}</b> mit <b>${n}</b> Buchungen, ${Object.keys(j.accounts).length} Konten, ${Object.keys(j.loans||{}).length} Darlehen.</p><div class="acts"><button class="btn pri" id="rs-go">Zurückspielen</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div>`;
+  $('#rs-body').innerHTML=`<p>Sicherung vom <b>${esc(j.exportiert?new Date(j.exportiert).toLocaleString('de-DE'):'?')}</b> mit <b>${n}</b> Buchungen, ${Object.keys(j.accounts).length} Konten, ${Object.keys(j.loans||{}).length} Darlehen, ${Object.keys(j.cats||{}).length} Kategorien.</p><label class="chk" style="margin:8px 0"><input type="checkbox" id="rs-rep"${j.ersetzen?' checked':''}> <span><b>Alles ersetzen</b> – bisherige Buchungen, Kategorien, Budgets und Regeln, die nicht in der Sicherung stehen, werden gelöscht</span></label><p class="mut" style="font-size:13.5px;margin:0 0 6px">Tipp: Vorher unter „Kopie herunterladen“ den aktuellen Stand sichern.</p><div class="acts"><button class="btn pri" id="rs-go">Zurückspielen</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div>`;
   $('#rs-go').onclick=async()=>{const bt=$('#rs-go');bt.disabled=true;
-   try{const okId=id=>/^[A-Za-z0-9_.~:@+-]{1,200}$/.test(id)&&id!=='.'&&id!=='..';
+   try{const okId=id=>/^[A-Za-z0-9_.~:@+-]{1,200}$/.test(id)&&id!=='.'&&id!=='..';const rep=$('#rs-rep')?.checked;
+    if(rep){for(const c of ['accounts','cats','members','budgets','rules','loans'])for(const id of Object.keys(S[c]||{}))if(!(j[c]||{})[id]){bt.textContent='Räume auf …';await S.db.doc(c+'/'+id).delete()}
+     for(const ym of Object.keys(S.months)){const keep=j.tx[ym]?.items||{},it={};for(const [id,t] of Object.entries(S.months[ym].items||{}))if(t&&!keep[id])it[id]=null;if(Object.keys(it).length){bt.textContent=`Entferne alte Buchungen ${ym} …`;await writeItems(ym,it)}}}
     for(const c of ['accounts','cats','members','budgets','rules','loans'])for(const [id,v] of Object.entries(j[c]||{}))if(okId(id)&&v&&typeof v==='object'){bt.textContent='Stelle '+c+' wieder her …';await S.db.doc(c+'/'+id).set(v)}
     const months=Object.keys(j.tx).filter(k=>/^\d{4}-\d{2}$/.test(k)).sort();
     for(const [i,ym] of months.entries()){const it={};for(const [id,t] of Object.entries(j.tx[ym].items||{}))if(t&&t.d&&okId(id))it[id]=clean({...t,m:Array.isArray(t.m)?t.m:[]});bt.textContent=`Buchungen ${i+1}/${months.length} …`;if(Object.keys(it).length)await writeItems(ym,it)}
-    closeDlg();toast('Sicherung zurückgespielt')}catch(e){console.error(e);bt.disabled=false;bt.textContent='Erneut versuchen'}};
+    closeDlg();toast(rep?'Haushaltsbuch ersetzt':'Sicherung zurückgespielt')}catch(e){console.error(e);bt.disabled=false;bt.textContent='Erneut versuchen'}};
  };
 }
 
