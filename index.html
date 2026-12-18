@@ -267,6 +267,8 @@ table.hm tr.prow td{color:var(--mut)}table.hm tr.prow td.f{font-style:italic;opa
 table.hm tr.plk td:first-child{padding-left:40px}table.hm tr.drow td.pos{color:var(--teal,#0f8b8d)}table.hm tr.drow{border-bottom:1px solid var(--line)}
 .vd{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;line-height:1.35}
 .vd.ok{background:light-dark(#dcf3e8,#173b2e);color:light-dark(#11704f,#7fd3b0)}.vd.bad{background:light-dark(#fde4e1,#4a2020);color:light-dark(#b42318,#ff9b8f)}
+.rmt{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;background:light-dark(#efe7f3,#3a2b3d);color:var(--p);font-size:11px;font-weight:600}
+.linkbtn{border:0;background:none;color:var(--p);font:inherit;font-size:13.5px;padding:2px 0;cursor:pointer;text-align:left}.linkbtn:hover{text-decoration:underline}
 .okline{display:block;width:100%;text-align:left;border:1px solid light-dark(#b7e0cf,#2b5a48);background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0);border-radius:8px;padding:9px 14px;margin-bottom:18px;font:inherit;font-weight:500;cursor:pointer}
 .ckhead{border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:16px}.ckhead.ok{background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0)}.ckhead.open{background:light-dark(#f1f4f8,#232a33)}.ckhead.bad{background:light-dark(#fff4e5,#3d3120)}
 .ckl{padding:4px 0}.ck{display:flex;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid var(--line,#e6e8ee)}.ck:first-child{border-top:0}
@@ -741,7 +743,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.40 · 18.12.2026 15:41';
+const APP_VERSION='1.41 · 18.12.2026 15:47';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -861,7 +863,7 @@ function writeItems(ym,items){
   }catch(e){werr(e)}
  });
 }
-const clean=t=>({d:t.d,a:r2(+t.a),acc:t.acc,to:t.to||null,cat:t.cat||null,m:t.m||[],p:t.p||'',t:t.t||'',b:t.b,h:t.h||null});
+const clean=t=>({d:t.d,a:r2(+t.a),acc:t.acc,to:t.to||null,cat:t.cat||null,m:t.m||[],p:t.p||'',t:t.t||'',b:t.b,h:t.h||null,...(t.rm?{rm:t.rm}:{})});
 async function saveTx(id,t,old){
  const ym=t.d.slice(0,7);
  if(old&&old.d.slice(0,7)!==ym)await writeItems(old.d.slice(0,7),{[id]:null});
@@ -905,14 +907,18 @@ const memOpts=(sel,none)=>`<option value="">${none}</option>`+mems().map(([id,m]
 
 /* ---------- budgets ---------- */
 /* budgets belong to a year (field y); older budgets without y count as 2026, the first year */
+/* report month: a booking can count in another month than its bank date (field rm = 'YYYY-MM') */
+const rmOf=t=>t.rm||t.d.slice(0,7);
+const normRm=v=>{v=String(v||'').trim();let m=v.match(/^(\d{4})-(\d{1,2})$/);if(m)return m[1]+'-'+p2(+m[2]);m=v.match(/^(\d{1,2})[./ ](\d{4})$/);return m&&+m[1]>=1&&+m[1]<=12?m[2]+'-'+p2(+m[1]):''};
+const rmLabel=ym=>MON[+ym.slice(5,7)-1]+' '+ym.slice(2,4);
 const BUD_Y0=2026,budY=x=>+x.y||BUD_Y0,curPY=()=>+ui.ym.slice(0,4);
 const budsY=(b,y)=>Object.entries(S.budgets).filter(([,x])=>x.b===b&&budY(x)===y);
 const budAmt=(bu,m)=>bu.per==='v'?+(bu.vals||[])[m-1]||0:bu.per==='x'?((bu.mons||[]).map(Number).includes(m)?+bu.amt||0:0):+bu.amt||0;
 const budVec=bu=>Array.from({length:12},(_,i)=>budAmt(bu,i+1));
 const monsTxt=bu=>(bu.mons||[]).map(Number).sort((a,b)=>a-b).map(m=>MON[m-1]).join(', ');
 function budgetRows(b,ym){
- const tx=txAll.filter(t=>t.b===b&&!t.to&&t.d.startsWith(ym));
- const yr=ym.slice(0,4),txY=txAll.filter(t=>t.b===b&&!t.to&&t.d.startsWith(yr)&&t.d.slice(0,7)<=ym);
+ const tx=txAll.filter(t=>t.b===b&&!t.to&&rmOf(t)===ym);
+ const yr=ym.slice(0,4),txY=txAll.filter(t=>t.b===b&&!t.to&&rmOf(t).startsWith(yr)&&rmOf(t)<=ym);
  const spent=(bu,inc,L)=>(inc?1:-1)*L.reduce((s,t)=>{if(bu.cat?!inCat(t.cat,bu.cat):t.a>=0)return s;if(bu.mem){if(!t.m.includes(bu.mem))return s;return s+t.a/t.m.length}return s+t.a},0);
  return budsY(b,+yr).map(([id,bu])=>{
   const inc=S.cats[bu.cat]?.k==='in',s=spent(bu,inc,tx),months=+ym.slice(5,7),amt=budAmt(bu,months);
@@ -930,7 +936,7 @@ function budHtml(r){
 /* ---------- views ---------- */
 function vUebersicht(){
  const b=ui.book,ym=ui.ym;
- const m=txAll.filter(t=>t.b===b&&!t.to&&t.d.startsWith(ym));
+ const m=txAll.filter(t=>t.b===b&&!t.to&&rmOf(t)===ym);
  const inc=sum(m.filter(t=>t.a>0)),out=-sum(m.filter(t=>t.a<0));
  const w=wealth();const bud=budgetRows(b,ym).filter(r=>!r.inc&&(!r.off||r.s>0.005));
  const bt=bud.filter(r=>!r.mem&&!(r.bu.cat&&parentOf(r.bu.cat)&&bud.some(x=>!x.mem&&x.bu.cat===parentOf(r.bu.cat))));const bs=bt.reduce((s,r)=>s+r.s,0),ba=bt.reduce((s,r)=>s+r.amt,0);
@@ -974,7 +980,7 @@ function txRow(t,check){
  if(tr){if(ui.f.acc&&ui.f.acc===t.to)a=t.a;else if(ui.f.acc===t.acc)a=-t.a;cls='trn'}
  const col=tr?'#98a2b3':t.cat&&S.cats[t.cat]?catColor(t.cat):'#c0c6d0';
  const ini=tr?'⇄':(String(title).trim()[0]||'?').toUpperCase();
- return `<div class="tx${check?'':' nock'}${S.sel.has(t.id)?' on':''}" data-act="tx" data-id="${esc(t.id)}">${check?`<input type="checkbox" data-act="sel" data-id="${esc(t.id)}" aria-label="Auswählen"${S.sel.has(t.id)?' checked':''}>`:''}<span class="av" style="--c:${col}" aria-hidden="true">${esc(ini)}</span><div class="tx-m"><b>${esc(title)}${!tr&&t.b==='gew'?' <span class="tag">Gewerbe</span>':''}</b><small>${esc([txt,where].filter(Boolean).join(' · '))}</small></div><div class="tx-c">${pill(t)}${t.m.length?`<span class="mems">${t.m.map(id=>`<span class="mem" title="${esc(memName(id))}" style="--c:${okColor(S.members[id]?.color)}">${esc(memName(id))}</span>`).join('')}</span>`:''}</div><div class="tx-r"><b class="amt ${cls}">${eur(a)}</b><small>${dDay(t.d)}</small></div></div>`;
+ return `<div class="tx${check?'':' nock'}${S.sel.has(t.id)?' on':''}" data-act="tx" data-id="${esc(t.id)}">${check?`<input type="checkbox" data-act="sel" data-id="${esc(t.id)}" aria-label="Auswählen"${S.sel.has(t.id)?' checked':''}>`:''}<span class="av" style="--c:${col}" aria-hidden="true">${esc(ini)}</span><div class="tx-m"><b>${esc(title)}${!tr&&t.b==='gew'?' <span class="tag">Gewerbe</span>':''}</b><small>${esc([txt,where].filter(Boolean).join(' · '))}</small></div><div class="tx-c">${pill(t)}${t.m.length?`<span class="mems">${t.m.map(id=>`<span class="mem" title="${esc(memName(id))}" style="--c:${okColor(S.members[id]?.color)}">${esc(memName(id))}</span>`).join('')}</span>`:''}</div><div class="tx-r"><b class="amt ${cls}">${eur(a)}</b><small>${dDay(t.d)}${t.rm&&!tr&&t.rm!==t.d.slice(0,7)?`<span class="rmt" title="Zählt im Bericht und Budget für ${MONL[+t.rm.slice(5,7)-1]} ${t.rm.slice(0,4)}">→ ${rmLabel(t.rm)}</span>`:''}</small></div></div>`;
 }
 function pillDlg(id){
  const t=txAll.find(x=>x.id===id);if(!t)return;
@@ -986,8 +992,8 @@ function filtered(){
  const f=ui.f,b=ui.book,q=f.q.trim().toLowerCase();
  return txAll.filter(t=>{
   if(f.acc){if(t.acc!==f.acc&&t.to!==f.acc)return false}else if(!inBook(t,b))return false;
-  if(f.per==='month'&&!t.d.startsWith(ui.ym))return false;
-  if(f.per==='year'&&!t.d.startsWith(String(ui.year)))return false;
+  if(f.per==='month'&&!t.d.startsWith(ui.ym)&&t.rm!==ui.ym)return false;
+  if(f.per==='year'&&!t.d.startsWith(String(ui.year))&&!(t.rm||'').startsWith(String(ui.year)))return false;
   if(f.cat==='_none'){if(t.cat||t.to)return false}else if(f.cat==='_tr'){if(!t.to)return false}else if(f.cat&&!inCat(t.cat,f.cat))return false;
   if(f.mem&&!t.m.includes(f.mem))return false;
   if(q){const s=(t.p+' '+t.t+' '+catPath(t.cat)+' '+accName(t.acc)+' '+String(t.a).replace('.',',')).toLowerCase();if(!s.includes(q))return false}
@@ -1009,7 +1015,7 @@ function vBuchungen(){
   <select id="f-mem" data-f="mem" aria-label="Person">${memOpts(f.mem,'Alle Personen')}</select>
  </div>
  <div class="filters acts2"><button class="btn pri dk" data-act="new-tx">+ Buchung</button><button class="btn" data-act="new-tr">↔ Umbuchung</button><button class="btn" data-act="import">Import</button><button class="btn" data-act="nav" data-v="aufraeumen">Aufräumen</button><button class="btn dk" data-act="xlsx">Excel-Export</button></div>
- ${S.sel.size?`<div class="bulk"><b>${S.sel.size} ausgewählt</b><button class="btn" data-act="bulk-cat">Kategorie</button><button class="btn" data-act="bulk-mem">Personen</button><button class="btn" data-act="bulk-tr" title="Gegenbuchungen auf zwei Konten zu einer Umbuchung zusammenfassen">↔ Umbuchung</button><button class="btn" data-act="bulk-del" id="bulkdel">Löschen</button><button class="btn" data-act="bulk-none">Aufheben</button></div>`:''}
+ ${S.sel.size?`<div class="bulk"><b>${S.sel.size} ausgewählt</b><button class="btn" data-act="bulk-cat">Kategorie</button><button class="btn" data-act="bulk-mem">Personen</button><button class="btn" data-act="bulk-rm" title="In einem anderen Monat auswerten">Berichtsmonat</button><button class="btn" data-act="bulk-tr" title="Gegenbuchungen auf zwei Konten zu einer Umbuchung zusammenfassen">↔ Umbuchung</button><button class="btn" data-act="bulk-del" id="bulkdel">Löschen</button><button class="btn" data-act="bulk-none">Aufheben</button></div>`:''}
  <div class="sum"><span class="st"><small>Buchungen</small><b>${L.length}</b></span><span class="st"><small>Einnahmen</small><b class="pos">${eur(inc)}</b></span><span class="st"><small>Ausgaben</small><b class="neg">${eur(-out)}</b></span><span class="st"><small>Saldo</small><b class="${inc+out<0?'neg':'pos'}">${eur(inc+out)}</b></span>${(()=>{const T=L.filter(t=>t.to);return T.length?`<span class="st"><small>Umbuchungen (je 1 Buchung für beide Konten)</small><b>${T.length} · ${eur(T.reduce((x,t)=>x+t.a,0))}</b></span>`:''})()}${f.acc?`<span class="st"><small>Kontostand heute</small><b>${eur(balance(f.acc))}</b></span>`:''}<label class="chk" style="margin-left:auto"><input type="checkbox" data-act="sel-all"${L.length&&L.every(t=>S.sel.has(t.id))?' checked':''}> alle auswählen</label></div>
  <p class="sumline"><b>${L.length}</b> Buchungen · <span class="pos">+${eur(inc).replace('-','')}</span> · <span class="neg">${eur(out)}</span> · Saldo <b class="${inc+out<0?'neg':'pos'}">${eur(inc+out)}</b>${L.some(t=>t.to)?` · ${L.filter(t=>t.to).length} Umbuchungen`:''}${f.acc?` · Stand ${eur(balance(f.acc))}`:''}</p>
  <div class="list" id="txlist">${html||'<div class="empty">Keine Buchungen in diesem Zeitraum.</div>'}</div>
@@ -1207,9 +1213,9 @@ const verdict=(d,kind)=>{if(Math.abs(d)<0.5)return '<span class="vd ok" title="g
 function matrix(b,year,mem){
  const res={},resM={};const y=String(year);
  for(const t of txAll){
-  if(t.b!==b||t.to||!t.d.startsWith(y))continue;
+  if(t.b!==b||t.to||!rmOf(t).startsWith(y))continue;
   let v=t.a;if(mem){if(!t.m.includes(mem))continue;v=t.a/t.m.length}
-  const k=t.cat&&S.cats[t.cat]?t.cat:(t.a>0?'_in':'_out'),mi=+t.d.slice(5,7)-1;
+  const k=t.cat&&S.cats[t.cat]?t.cat:(t.a>0?'_in':'_out'),mi=+rmOf(t).slice(5,7)-1;
   (res[k]??=Array(12).fill(0))[mi]+=v;
   if(!mem){const o=resM[k]??={};if(t.m.length)for(const m of t.m)(o[m]??=Array(12).fill(0))[mi]+=t.a/t.m.length;else (o._all??=Array(12).fill(0))[mi]+=t.a}
  }
@@ -1362,12 +1368,14 @@ function txDlg(id,type){
  <div class="two"><label id="tf-accl">Konto<select id="tf-acc">${accOpts(t?.acc||defAcc)}</select></label><label id="tf-tol">Auf Konto<select id="tf-to">${accOpts(t?.to||'')}</select></label><label id="tf-catl">Kategorie <b id="tf-bk" class="pos"></b><select id="tf-cat"></select></label></div>
  <label>Empfänger / Zahler<input id="tf-p" value="${esc(t?.p||'')}" autocomplete="off" list="tf-pl"></label><datalist id="tf-pl">${[...new Set(txAll.slice(0,400).map(x=>x.p).filter(Boolean))].slice(0,80).map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
  <label>Verwendungszweck / Notiz<input id="tf-t" value="${esc(t?.t||'')}" autocomplete="off"></label>
+ <div id="tf-rmw">${t?.rm?'':`<button type="button" class="linkbtn" id="tf-rmb">+ In einem anderen Monat auswerten …</button>`}<label id="tf-rml"${t?.rm?'':' hidden'}>Im Bericht und Budget zählen für Monat <small class="mut">(Kontoauszug bleibt beim Datum)</small><input id="tf-rm" type="month" placeholder="MM.JJJJ" value="${esc(t?.rm||'')}"></label></div>
  <label id="tf-meml">Für Person(en) – optional<div class="chips" id="tf-m">${mems().map(([mid,m])=>`<button type="button" data-v="${esc(mid)}" aria-pressed="${st.m.includes(mid)}"><i class="dot" style="background:${okColor(m.color)}"></i>${esc(m.name)}</button>`).join('')}</div></label>
  <label class="chk" id="tf-rl"><input type="checkbox" id="tf-rule"> Diese Kategorie künftig automatisch für diesen Empfänger setzen</label>
  <div class="acts">${t?'<button type="button" class="btn ghost danger" id="tf-del">Löschen</button>':''}<span class="sp"></span><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button class="btn pri">Speichern</button></div></form>`);
  const fillCats=()=>{const cur=$('#tf-cat').value||t?.cat||'';$('#tf-cat').innerHTML=catOptsAll(cur,'– ohne Kategorie –',t?.b||ui.book);showBook()};
  const showBook=()=>{const c=$('#tf-cat').value;$('#tf-bk').textContent=c?'→ '+BOOKS[bookOfCat(c)]:'→ '+BOOKS[t?.b||ui.book]};
- const setTy=v=>{ty=v;document.querySelectorAll('#tf-typ button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===v));$('#tf-tol').hidden=v!=='tr';$('#tf-catl').hidden=v==='tr';$('#tf-meml').hidden=v==='tr';$('#tf-rl').hidden=v==='tr';$('#tf-accl').firstChild.textContent=v==='tr'?'Von Konto':'Konto'};
+ const rmb=$('#tf-rmb');if(rmb)rmb.onclick=()=>{rmb.remove();$('#tf-rml').hidden=false;const i=$('#tf-rm');if(!i.value)i.value=($('#tf-d').value||today()).slice(0,7);i.focus()};
+ const setTy=v=>{ty=v;$('#tf-rmw').hidden=v==='tr';document.querySelectorAll('#tf-typ button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===v));$('#tf-tol').hidden=v!=='tr';$('#tf-catl').hidden=v==='tr';$('#tf-meml').hidden=v==='tr';$('#tf-rl').hidden=v==='tr';$('#tf-accl').firstChild.textContent=v==='tr'?'Von Konto':'Konto'};
  fillCats();setTy(ty);
  $('#tf-typ').onclick=e=>{const b=e.target.closest('button');if(b)setTy(b.dataset.t)};
  $('#tf-cat').onchange=showBook;
@@ -1382,7 +1390,8 @@ function txDlg(id,type){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return toast('Bitte ein Datum wählen');
   if(ty==='tr'&&(!to||to===acc))return toast('Bitte ein anderes Zielkonto wählen');
   const cat=ty==='tr'?null:($('#tf-cat').value||null);
-  const n={d,a:ty==='out'?-a:a,acc,to:ty==='tr'?to:null,cat,m:ty==='tr'?[]:st.m,p:$('#tf-p').value.trim(),t:$('#tf-t').value.trim(),b:ty==='tr'?(t?.b||ui.book):bookOfCat(cat,t?.b),h:t?.h||null};
+  const rmv=normRm($('#tf-rm')?.value),rm=ty!=='tr'&&rmv&&rmv!==d.slice(0,7)?rmv:null;
+  const n={d,rm,a:ty==='out'?-a:a,acc,to:ty==='tr'?to:null,cat,m:ty==='tr'?[]:st.m,p:$('#tf-p').value.trim(),t:$('#tf-t').value.trim(),b:ty==='tr'?(t?.b||ui.book):bookOfCat(cat,t?.b),h:t?.h||null};
   try{await saveTx(id||uid(),n,t);
    if($('#tf-rule')?.checked&&n.p&&cat)await setDoc('rules',uid(),{k:n.p.toLowerCase(),cat,m:n.m});
    closeDlg();toast(t?'Gespeichert':'Buchung erfasst')}catch(e){}
@@ -1888,9 +1897,9 @@ async function exportXlsx(){
  try{await loadX()}catch(e){return toast('Excel-Bibliothek konnte nicht geladen werden')}
  const X=window.XLSX,wb=X.utils.book_new(),EUR='#,##0.00 "€";[Red]-#,##0.00 "€"';
  const fmt=(ws,cols,dateCols,moneyCols)=>{const R=X.utils.decode_range(ws['!ref']);for(let r=1;r<=R.e.r;r++){for(const c of dateCols){const a=ws[X.utils.encode_cell({r,c})];if(a&&a.t==='n')a.z='dd.mm.yyyy'}for(const c of moneyCols){const a=ws[X.utils.encode_cell({r,c})];if(a&&a.t==='n')a.z=EUR}}ws['!cols']=cols.map(w=>({wch:w}))};
- const rows=[['Datum','Buchhaltung','Konto','Gegenkonto','Art','Kategorie','Personen','Empfänger / Zahler','Verwendungszweck','Betrag']];
- for(const t of [...txAll].reverse())rows.push([serial(t.d),BOOKS[t.b]||'',accName(t.acc),t.to?accName(t.to):'',t.to?'Umbuchung':t.a>=0?'Einnahme':'Ausgabe',t.to?'':catName(t.cat),t.m.map(memName).join(', '),t.p,t.t,t.a]);
- let ws=X.utils.aoa_to_sheet(rows);fmt(ws,[11,14,18,18,11,22,16,28,40,13],[0],[9]);ws['!autofilter']={ref:ws['!ref']};X.utils.book_append_sheet(wb,ws,'Buchungen');
+ const rows=[['Datum','Buchhaltung','Konto','Gegenkonto','Art','Kategorie','Personen','Empfänger / Zahler','Verwendungszweck','Betrag','Berichtsmonat']];
+ for(const t of [...txAll].reverse())rows.push([serial(t.d),BOOKS[t.b]||'',accName(t.acc),t.to?accName(t.to):'',t.to?'Umbuchung':t.a>=0?'Einnahme':'Ausgabe',t.to?'':catName(t.cat),t.m.map(memName).join(', '),t.p,t.t,t.a,t.rm?t.rm.slice(5,7)+'.'+t.rm.slice(0,4):'']);
+ let ws=X.utils.aoa_to_sheet(rows);fmt(ws,[11,14,18,18,11,22,16,28,40,13,13],[0],[9]);ws['!autofilter']={ref:ws['!ref']};X.utils.book_append_sheet(wb,ws,'Buchungen');
  for(const b of Object.keys(BOOKS)){const M=matrix(b,ui.year,'');const s=a=>a.reduce((x,v)=>x+v,0);
   const R=[['Kategorie',...MON,'Summe','Plan'],['Einnahmen'],...M.ins.flatMap(r=>[[r.name,...r.v.map(r2),r2(s(r.v)),r2(r.plan)],...r.kids.map(k=>['   '+k.name,...k.v.map(r2),r2(s(k.v)),r2(k.plan)])]),['Summe Einnahmen',...M.ti.map(r2),r2(s(M.ti)),r2(M.pi)],[],['Ausgaben'],...M.outs.flatMap(r=>[[r.name,...r.v.map(r2),r2(s(r.v)),r2(r.plan)],...r.kids.map(k=>['   '+k.name,...k.v.map(r2),r2(s(k.v)),r2(k.plan)])]),['Summe Ausgaben',...M.to.map(r2),r2(s(M.to)),r2(M.po)],[],['Ergebnis',...M.res.map(r2),r2(s(M.res)),r2(M.pi-M.po)]];
   ws=X.utils.aoa_to_sheet(R);fmt(ws,[26,...Array(14).fill(12)],[],[1,2,3,4,5,6,7,8,9,10,11,12,13,14]);X.utils.book_append_sheet(wb,ws,('EÜR '+BOOKS[b]+' '+ui.year).slice(0,31))}
@@ -1997,6 +2006,8 @@ const A={
  'cl-pairs':async el=>{const P=findPairs(txAll.filter(t=>!t.to&&(!t.cat||!S.cats[t.cat])));if(!P.length)return;el.disabled=true;el.textContent='…';await mergePairs(P);toast(`${P.length} Umbuchungen zusammengefasst`)},
  'bulk-del':async el=>{if(!el.dataset.c){el.dataset.c=1;el.textContent=`Wirklich ${S.sel.size} löschen?`;return}await delTxs([...S.sel]);toast(S.sel.size+' Buchungen gelöscht');S.sel.clear();render()},
  'bulk-cat':()=>{formDlg({title:`Kategorie für ${S.sel.size} Buchungen`,fields:[{k:'cat',label:'Kategorie',type:'select',opts:catOptsAll('')}],onSave:async v=>{const g={};for(const id of S.sel){const t=txAll.find(x=>x.id===id);if(t&&!t.to)(g[t.d.slice(0,7)]??={})[id]={cat:v.cat||null,b:v.cat?bookOfCat(v.cat):t.b}}for(const ym in g)await writeItems(ym,g[ym]);S.sel.clear();schedule()}})},
+ 'bulk-rm':()=>{const first=txAll.find(x=>S.sel.has(x.id));formDlg({title:`Berichtsmonat für ${S.sel.size} Buchungen`,val:{rm:first?.rm||(first?.d||today()).slice(0,7)},fields:[{k:'rm',label:'Im Bericht und Budget zählen für Monat (leer = Monat des Buchungsdatums)',type:'month'}],
+  onSave:async v=>{v.rm=normRm(v.rm);const W={};for(const id of S.sel){const t=txAll.find(x=>x.id===id);if(!t||t.to)continue;const rm=v.rm&&v.rm!==t.d.slice(0,7)?v.rm:null;(W[t.d.slice(0,7)]??={})[id]={rm}}for(const ym in W)await writeItems(ym,W[ym]);S.sel.clear();toast(v.rm?'Berichtsmonat gesetzt':'Berichtsmonat entfernt')}})},
  'bulk-mem':()=>{formDlg({title:`Personen für ${S.sel.size} Buchungen`,fields:[{k:'m',label:'Personen (ersetzt bisherige Markierung)',type:'chips',opts:mems().map(([i,m])=>[i,m.name])}],onSave:async v=>{const g={};for(const id of S.sel){const t=txAll.find(x=>x.id===id);if(t&&!t.to)(g[t.d.slice(0,7)]??={})[id]={m:v.m}}for(const ym in g)await writeItems(ym,g[ym]);S.sel.clear();schedule()}})},
  more:()=>{ui.limit+=200;render()},
  acc:el=>{ui.f={...ui.f,acc:el.dataset.id,cat:'',mem:'',q:'',per:'all'};go('buchungen')},
