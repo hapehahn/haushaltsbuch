@@ -248,6 +248,19 @@ section{background:var(--sheet);border:1px solid var(--line);border-radius:4px;p
 .note{background:light-dark(#e6f2f3,#1f3d3f);border-left:4px solid var(--teal);border-radius:4px}
 .banner{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:light-dark(#fff4e5,#3d3120);border:1px solid light-dark(#f0c36d,#7a5d22);border-radius:4px;padding:10px 14px;margin-bottom:18px}
 .banner span{flex:1 1 260px}
+@media(min-width:761px){.nock .tx{grid-template-columns:40px minmax(0,1fr) auto 128px}}
+.dragh{flex:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mut);font-size:18px;line-height:1;padding:8px 6px;margin:-8px 0 -8px -6px;opacity:.55}.dragh:hover{opacity:1}
+.dragh-i{opacity:.7}body.dg,body.dg *{user-select:none;-webkit-user-select:none;cursor:grabbing!important}
+.catl .row.dragging{opacity:.35}.catl .row.drop-before{box-shadow:inset 0 3px 0 var(--p)}.catl .row.drop-after{box-shadow:inset 0 -3px 0 var(--p)}
+.catl .row.drop-into{background:color-mix(in srgb,var(--p) 12%,transparent);box-shadow:inset 0 0 0 2px var(--p);border-radius:8px}.catl .row.drop-no{background:color-mix(in srgb,#c1121f 8%,transparent)}
+.dglab{position:fixed;left:0;top:0;z-index:999;pointer-events:none;background:var(--p);color:#fff;padding:7px 12px;border-radius:8px;font-size:14px;box-shadow:0 6px 20px rgb(0 0 0/.25);max-width:250px}
+.okline{display:block;width:100%;text-align:left;border:1px solid light-dark(#b7e0cf,#2b5a48);background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0);border-radius:8px;padding:9px 14px;margin-bottom:18px;font:inherit;font-weight:500;cursor:pointer}
+.ckhead{border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:16px}.ckhead.ok{background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0)}.ckhead.open{background:light-dark(#f1f4f8,#232a33)}.ckhead.bad{background:light-dark(#fff4e5,#3d3120)}
+.ckl{padding:4px 0}.ck{display:flex;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid var(--line,#e6e8ee)}.ck:first-child{border-top:0}
+.ck>div{flex:1}.ck b{display:block;font-weight:600}.ck small{color:var(--mut,#6b7280)}
+.ck-i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px}
+.ck.ok .ck-i{background:#dcf3e8;color:#11704f}.ck.bad .ck-i{background:#ffe1cc;color:#b45309}.ck.open .ck-i{background:#e8ecf2;color:#64748b}
+.pct input{width:100%;min-width:110px;padding:6px 8px;font:inherit;border:1px solid var(--line,#d5d9e0);border-radius:6px;background:transparent;color:inherit}.pct td{vertical-align:middle}.pct .r{text-align:right;white-space:nowrap}
 .filters input,.filters select{border-radius:4px;background:var(--sheet);font-size:15px;min-height:38px;padding:6px 10px}
 .filters input[type=search]{border-color:var(--line)}
 .filters input:focus,.filters select:focus,dialog input:focus,dialog select:focus{outline:0;border-color:var(--teal);box-shadow:0 0 0 2px light-dark(#cce5e6,#1f3d3f)}
@@ -715,7 +728,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.17 · 18.12.2026 12:36';
+const APP_VERSION='1.25 · 18.12.2026 12:52';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -732,7 +745,7 @@ const BOOKS={fam:'Familie',gew:'Kleinstgewerbe'};
 const AKIND={giro:'Girokonto',spar:'Tagesgeld / Sparkonto',bar:'Bargeld',kredit:'Kreditkarte',depot:'Depot'};
 const LKIND={bank:'Bankdarlehen',privat:'Privatdarlehen',bauspar:'Bausparvertrag'};
 const COLORS=['#0b4f8a','#c1121f','#2a7d4f','#b5651d','#6b3fa0','#127a8a','#a3326b','#55606e'];
-const VIEWS=['uebersicht','buchungen','budget','auswertung','darlehen','einstellungen','aufraeumen'];
+const VIEWS=['uebersicht','buchungen','budget','auswertung','darlehen','einstellungen','aufraeumen','pruefen'];
 const ymAdd=(ym,n)=>{let[y,m]=ym.split('-').map(Number);m+=n;y+=Math.floor((m-1)/12);m=((m-1)%12+12)%12+1;return y+'-'+p2(m)};
 const ymLabel=ym=>MONL[+ym.slice(5,7)-1]+' '+ym.slice(0,4);
 const dLabel=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short',year:'numeric'})};
@@ -740,7 +753,7 @@ const dShort=d=>d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'';
 const okColor=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#55606e';
 
 const S={backup:null,settings:{},accounts:{},cats:{},members:{},budgets:{},rules:{},loans:{},months:{},db:null,dl:null,loaded:new Set(),status:'loading',sel:new Set(),bal:{}};
-let ui={cl:{mode:'none',per:'year',q:'',open:''},view:'uebersicht',book:'fam',ym:today().slice(0,7),year:+today().slice(0,4),f:{q:'',acc:'',cat:'',mem:'',per:'month'},repMem:'',limit:200,openLoan:''};
+let ui={pr:{open:''},cl:{mode:'none',per:'year',q:'',open:''},view:'uebersicht',book:'fam',ym:today().slice(0,7),year:+today().slice(0,4),f:{q:'',acc:'',cat:'',mem:'',per:'month'},repMem:'',limit:200,openLoan:''};
 let txAll=[];
 
 /* ---------- helpers on data ---------- */
@@ -903,7 +916,7 @@ function vUebersicht(){
  const bt=bud.filter(r=>!r.mem);const bs=bt.reduce((s,r)=>s+r.s,0),ba=bt.reduce((s,r)=>s+r.amt,0);
  const accs=accsOf();const recent=txAll.filter(t=>inBook(t,b)).slice(0,8);
  const nNo=txAll.filter(t=>!t.to&&(!t.cat||!S.cats[t.cat]||!isLeaf(t.cat))&&t.d.startsWith(ym.slice(0,4))).length;
- return `<div class="top"><h2>${BOOKS[b]}</h2>${mnav(ym)}<button class="btn pri dk" data-act="new-tx">Neue Buchung</button></div>${backupNote()}${nNo?`<div class="banner"><span><b>${nNo}</b> Buchungen in ${ym.slice(0,4)} haben noch keine passende Kategorie.</span><button class="btn pri" data-act="nav" data-v="aufraeumen">Aufräumen</button></div>`:''}
+ return `<div class="top"><h2>${BOOKS[b]}</h2>${mnav(ym)}<button class="btn pri dk" data-act="new-tx">Neue Buchung</button></div>${backupNote()}${(()=>{const C=checks();return C.problems?`<div class="banner"><span><b>${C.problems} ${C.problems===1?'Punkt':'Punkte'} zu klären</b>${nNo?` – u.&nbsp;a. ${nNo} Buchungen in ${ym.slice(0,4)} ohne passende Kategorie`:''}.</span><button class="btn pri" data-act="nav" data-v="pruefen">Prüfen</button></div>`:`<button type="button" class="okline" data-act="nav" data-v="pruefen">${C.unchecked?`✓ Keine Fehler gefunden · ${C.unchecked} ${C.unchecked===1?'Konto':'Konten'} noch nicht mit der Bank abgeglichen ›`:'✓ Alles in Ordnung · Kontostände stimmen mit der Bank ›'}</button>`})()}
  <div class="kpis">
   <div class="kpi hero"><span>Überschuss ${MONL[+ym.slice(5,7)-1]}</span><b>${eur(inc-out)}</b></div>
   <div class="kpi"><span>Einnahmen</span><b class="pos">${eur(inc)}</b></div>
@@ -1008,6 +1021,52 @@ async function mergePairs(pairs){
   (g[n.d.slice(0,7)]??={})[uid()]=clean({d:n.d,a:p.a,acc:n.acc,to:p.acc,cat:null,m:[],p:n.p||p.p,t:n.t||p.t||'',b:n.b||'fam',h:n.h||p.h||null})}
  for(const ym of Object.keys(g).sort())await writeItems(ym,g[ym]);
 }
+/* ---------- health check ---------- */
+function balAt(id,d){let s=+S.accounts[id]?.open||0;for(const t of txAll){if(t.d>d)continue;if(t.to){if(t.acc===id)s-=t.a;if(t.to===id)s+=t.a}else if(t.acc===id)s+=t.a}return r2(s)}
+function checks(){
+ const y=String(ui.year),Y=txAll.filter(t=>t.d.startsWith(y));
+ const unc=txAll.filter(t=>!t.to&&(!t.cat||!S.cats[t.cat]));
+ const accs=Object.entries(S.accounts).filter(([,a])=>!a.arch);
+ const chk=accs.map(([id,a])=>{const c=a.chk;if(!c||!c.d)return {id,st:'open'};const app=balAt(id,c.d),diff=r2(app-(+c.v||0));return {id,st:Math.abs(diff)<0.005?'ok':'diff',diff,app,c}});
+ const r={noCat:Y.filter(t=>!t.to&&(!t.cat||!S.cats[t.cat])).length,parentCat:Y.filter(t=>!t.to&&t.cat&&S.cats[t.cat]&&!isLeaf(t.cat)).length,
+  pairs:findPairs(unc),dups:findTrDups(unc,txAll.filter(t=>t.to)),badTr:txAll.filter(t=>t.to&&(t.to===t.acc||!S.accounts[t.to]||!S.accounts[t.acc]||!(t.a>0))),
+  cashNeg:accs.filter(([id,a])=>a.kind==='bar'&&balance(id)<-0.005).map(([id])=>id),chk};
+ r.problems=(r.noCat+r.parentCat?1:0)+(r.pairs.length?1:0)+(r.dups.length?1:0)+(r.badTr.length?1:0)+(r.cashNeg.length?1:0)+(chk.some(x=>x.st==='diff')?1:0);
+ r.unchecked=chk.filter(x=>x.st==='open').length;
+ return r;
+}
+function vPruefen(){
+ const y=ui.year,C=checks();
+ const item=(ok,title,txt,btn)=>`<div class="ck ${ok===true?'ok':ok==='open'?'open':'bad'}"><span class="ck-i">${ok===true?'✓':ok==='open'?'○':'!'}</span><div><b>${title}</b><small>${txt}</small></div>${btn||''}</div>`;
+ const nc=C.noCat+C.parentCat;
+ const ok=C.chk.filter(x=>x.st==='ok').length;
+ const items=[
+  item(!nc,nc?`${nc} Buchungen in ${y} ohne passende Kategorie`:`Alle Buchungen in ${y} haben eine Kategorie`,nc?(C.parentCat?`davon ${C.parentCat} nur auf einer Oberkategorie gebucht`:'Ordnet sie im Aufräumen zu.'):'Auch keine Buchungen auf Oberkategorien.',nc?`<button class="btn sm" data-act="pr-go" data-v="none">Aufräumen</button>`:''),
+  item(!C.pairs.length,C.pairs.length?`${C.pairs.length} mögliche Umbuchungen nicht verbunden`:'Keine offenen Gegenbuchungen','Gesucht wird: gleicher Betrag als Abgang auf einem und Zugang auf einem anderen eurer Konten (±4 Tage), beide ohne Kategorie.',C.pairs.length?`<button class="btn sm" data-act="pr-go" data-v="none">Ansehen</button>`:''),
+  item(!C.dups.length,C.dups.length?`${C.dups.length} doppelte Buchungen neben einer Umbuchung`:'Keine doppelten Umbuchungs-Seiten','Eine einfache Buchung, die eine Seite einer vorhandenen Umbuchung wiederholt, würde den Kontostand verfälschen.',C.dups.length?`<button class="btn sm" data-act="pr-go" data-v="none">Ansehen</button>`:''),
+  item(!C.badTr.length,C.badTr.length?`${C.badTr.length} fehlerhafte Umbuchungen`:'Alle Umbuchungen haben zwei gültige Konten','Quell- und Zielkonto vorhanden und verschieden, Betrag größer 0.',''),
+  item(!C.cashNeg.length,C.cashNeg.length?`Bargeld im Minus: ${C.cashNeg.map(id=>`${esc(accName(id))} ${eur(balance(id))}`).join(', ')}`:'Kein Bargeldkonto im Minus',C.cashNeg.length?'Es wurde mehr bar ausgegeben als abgehoben – meist fehlt eine Abhebung, oder sie ist auf das andere Bargeldkonto gebucht.':'Barausgaben sind durch Abhebungen gedeckt.',C.cashNeg.length?`<button class="btn sm" data-act="acc" data-id="${esc(C.cashNeg[0])}">Buchungen</button>`:''),
+  item(C.chk.some(x=>x.st==='diff')?false:ok===C.chk.length?true:'open',C.chk.some(x=>x.st==='diff')?`Kontostand weicht ab: ${C.chk.filter(x=>x.st==='diff').map(x=>esc(accName(x.id))).join(', ')}`:`${ok} von ${C.chk.length} Kontoständen mit der Bank abgeglichen`,'Tragt unten den Stand laut Kontoauszug, Banking-App oder Geldbeutel ein – stimmt er mit der App überein, ist das Konto vollständig.','')];
+ /* account check */
+ const accRows=C.chk.map(x=>{const a=S.accounts[x.id],c=a.chk||{};
+  return `<tr><td><b>${esc(a.name)}</b><small class="mut" style="display:block">${AKIND[a.kind]||''}</small></td><td class="r">${eur(balance(x.id))}</td>
+  <td><input type="date" id="pc-d-${esc(x.id)}" value="${esc(c.d||today())}"></td><td><input inputmode="decimal" id="pc-v-${esc(x.id)}" placeholder="${a.kind==='bar'?'im Geldbeutel':'laut Bank'}" value="${c.v!=null&&c.d?esc(String(c.v).replace('.',',')):''}"></td>
+  <td><button class="btn sm" data-act="pr-chk" data-id="${esc(x.id)}">Abgleichen</button></td>
+  <td>${x.st==='ok'?`<span class="pos">✓ stimmt am ${dShort(x.c.d)}</span>`:x.st==='diff'?`<span class="neg">App ${eur(x.app)} · Differenz ${eur(x.diff)}</span> <button class="btn ghost sm" data-act="pr-fix" data-id="${esc(x.id)}" title="Anfangssaldo so ändern, dass der Stand passt – nur sinnvoll, wenn alle Buchungen vollständig sind">Anfangssaldo anpassen</button>`:'<span class="mut">noch nicht geprüft</span>'}</td></tr>`}).join('');
+ /* transfers per month */
+ const T=txAll.filter(t=>t.to&&t.d.startsWith(String(y))),G={};
+ for(const t of T){const k=t.acc+'>'+t.to,g=G[k]??={k,from:t.acc,to:t.to,v:Array(12).fill(0),n:0,ids:[]};g.v[+t.d.slice(5,7)-1]+=t.a;g.n++;g.ids.push(t.id)}
+ const rows=Object.values(G).sort((a,b)=>accName(a.from).localeCompare(accName(b.from))||b.n-a.n);
+ const trTbl=rows.length?`<div class="card tblc"><div class="scroll"><table class="hm"><thead><tr><th>Von → nach</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>Summe</th><th>Anzahl</th></tr></thead><tbody>${rows.map(g=>`<tr class="prr" data-act="pr-open" data-k="${esc(g.k)}" style="cursor:pointer"><td title="${esc(accName(g.from))} → ${esc(accName(g.to))}">${ui.pr.open===g.k?'▾':'▸'} ${esc(accName(g.from))} → ${esc(accName(g.to))}</td>${g.v.map(v=>`<td class="${v?'':'z'}">${v?eur0(v).replace(/\s*€/,''):'·'}</td>`).join('')}<td class="tt">${eur0(g.v.reduce((a,b)=>a+b,0))}</td><td class="mut">${g.n}</td></tr>`).join('')}</tbody></table></div></div>${(()=>{const g=G[ui.pr.open];return g?`<h3>${esc(accName(g.from))} → ${esc(accName(g.to))} <small>${g.n} Umbuchungen</small></h3><div class="list nock" id="txlist">${g.ids.map(id=>txRow(txAll.find(t=>t.id===id))).join('')}</div>`:''})()}`:'<p class="mut">Keine Umbuchungen in diesem Jahr.</p>';
+ return `<div class="top"><h2>Prüfen</h2><div class="mnav"><button data-act="pr-yr" data-n="-1" aria-label="Vorjahr">‹</button><b>${y}</b><button data-act="pr-yr" data-n="1" aria-label="Nächstes Jahr">›</button></div></div>
+ <div class="segc" style="margin-bottom:14px;display:inline-flex"><button data-act="nav" data-v="aufraeumen">Aufräumen</button><button aria-pressed="true">Prüfen</button></div>
+ <div class="ckhead ${C.problems?'bad':C.unchecked?'open':'ok'}">${C.problems?`<b>${C.problems} ${C.problems===1?'Punkt':'Punkte'} zu klären</b>`:C.unchecked?`<b>Keine Fehler gefunden</b> – ${C.unchecked} ${C.unchecked===1?'Konto ist':'Konten sind'} noch nicht mit der Bank abgeglichen`:'<b>✓ Alles in Ordnung</b> – alle Kontostände stimmen mit der Bank überein'}</div>
+ <div class="card ckl">${items.join('')}</div>
+ <h3 style="margin-top:26px">Kontostände abgleichen</h3><p class="mut">Datum und Stand vom Kontoauszug eintragen. Die App rechnet ihren Stand zu genau diesem Tag aus. Stimmt er, sind alle Buchungen bis dahin vollständig – auch die Umbuchungen. Ist die Differenz an jedem Datum gleich groß, fehlt nur der Anfangssaldo (Stand vor der ersten Buchung): dann „Anfangssaldo anpassen“.</p>
+ <div class="card tblc"><div class="scroll"><table class="plan pct"><thead><tr><th>Konto</th><th class="r">Stand heute (App)</th><th>Datum</th><th>Stand laut Bank</th><th></th><th>Ergebnis</th></tr></thead><tbody>${accRows}</tbody></table></div></div>
+ <h3 style="margin-top:26px">Umbuchungen ${y} <small>Jede Umbuchung ist eine Buchung für beide Konten. Zeile antippen zeigt die einzelnen Umbuchungen.</small></h3>${trTbl}`;
+}
+
 /* ---------- clean-up: bookings grouped by payee ---------- */
 function clGroups(){
  const c=ui.cl,L=txAll.filter(t=>!t.to&&(c.per==='all'||t.d.startsWith(String(c.year||ui.year))));
@@ -1030,6 +1089,7 @@ function vAufraeumen(){
   <div class="cl-a">${multi&&c.mode==='mixed'?`<button type="button" class="btn sm" data-act="cl-ok" data-k="${esc(g.k)}" title="Dieser Empfänger hat zu Recht mehrere Kategorien">✓ Passt so</button>`:''}<select data-clsel="${esc(g.k)}" aria-label="Kategorie">${catOptsAll(cats.length===1?main:'',multi?(g.noCat?`${g.noCat} ohne Kategorie zuordnen …`:'Alle auf eine Kategorie …'):'Alle zuordnen zu …')}</select><label class="chk sm"><input type="checkbox" data-clrule="${esc(g.k)}"${multi?'':' checked'}> Regel</label><button type="button" class="btn pri sm" data-act="cl-apply" data-k="${esc(g.k)}">OK</button></div></div>
   ${open?`<div class="cl-l"><label class="chk sm cl-all"><input type="checkbox" data-act="cl-selg" data-k="${esc(g.k)}"${g.ids.slice(0,200).every(id=>S.sel.has(id))?' checked':''}> alle ${Math.min(200,g.ids.length)} dieser Gruppe auswählen</label>${g.ids.slice(0,200).map(id=>txRow(txAll.find(t=>t.id===id),true)).join('')}${g.ids.length>200?`<p class="mut" style="padding:6px 12px">… und ${g.ids.length-200} weitere</p>`:''}</div>`:''}</div>`};
  return `<div class="top"><h2>Aufräumen</h2>${c.per==='all'?'':`<div class="mnav"><button data-act="cl-yr" data-n="-1" aria-label="Vorjahr">‹</button><b>${c.year||ui.year}</b><button data-act="cl-yr" data-n="1" aria-label="Nächstes Jahr">›</button></div>`}</div>
+ <div class="segc" style="margin-bottom:14px;display:inline-flex"><button aria-pressed="true">Aufräumen</button><button data-act="nav" data-v="pruefen">Prüfen</button></div>
  ${(()=>{const D=findTrDups(txAll.filter(t=>!t.to&&(!t.cat||!S.cats[t.cat])),txAll.filter(t=>t.to));return D.length?`<div class="banner"><span><b>${D.length} doppelte Buchungen</b>: Sie wiederholen eine Seite einer schon vorhandenen Umbuchung, z.&nbsp;B. ${esc(D[0][0].p||D[0][0].t||'')} ${eur(D[0][0].a)} am ${dShort(D[0][0].d)} (${esc(accName(D[0][1].acc))} → ${esc(accName(D[0][1].to))}).</span><button class="btn pri" data-act="cl-trdups">Doppelte entfernen</button></div>`:''})()}
  ${(()=>{const P=findPairs(txAll.filter(t=>!t.to&&(!t.cat||!S.cats[t.cat])));return P.length?`<div class="banner"><span><b>${P.length} mögliche Umbuchungen</b> gefunden: Buchungen ohne Kategorie mit gleichem Betrag (+/−) auf zwei eurer Konten, z.&nbsp;B. ${esc(P[0][0].p||P[0][0].t||'')} ${eur(P[0][1].a)} am ${dShort(P[0][0].d)} (${esc(accName(P[0][0].acc))} → ${esc(accName(P[0][1].acc))}).</span><button class="btn pri" data-act="cl-pairs">Alle zusammenfassen</button></div>`:''})()}
  ${S.sel.size?`<div class="bulk clbar"><b>${S.sel.size} ausgewählt</b><select id="cl-bulk-cat" aria-label="Kategorie">${catOptsAll('','Kategorie wählen …')}</select><button class="btn" data-act="cl-bulk">Zuordnen</button><button class="btn" data-act="bulk-tr">↔ Umbuchung</button><button class="btn" data-act="bulk-none">Aufheben</button></div>`:''}
@@ -1165,8 +1225,8 @@ function vEinstellungen(){
  ${empty?`<div class="empty" style="margin-bottom:24px">Noch nichts eingerichtet.<br><button class="btn pri" data-act="seed">Standard-Konten, Kategorien und Personen anlegen</button></div>`:''}
  <div class="set">
  <section><h3>Konten <small><button class="btn" data-act="acc-new">+ Konto</button></small></h3><div class="list">${Object.entries(S.accounts).sort(byOrd).map(([id,a])=>`<div class="row" data-act="acc-edit" data-id="${esc(id)}"><div class="main"><b>${esc(a.name)}${a.arch?' <span class="tag">archiviert</span>':''}</b><small>${AKIND[a.kind]||''}${a.iban?' · '+esc(a.iban):''}</small></div><div class="amt">${eur(balance(id))}</div></div>`).join('')}</div></section>
- <section><h3>Kategorien · ${BOOKS[b]} <small><button class="btn" data-act="cat-new">+ Kategorie</button></small></h3><p class="mut" style="font-size:13.5px;margin:0 0 6px">Gebucht wird auf Kategorien ohne Unterkategorien. Budgets und Berichte gehen auch auf Oberkategorien.</p><div class="list">${['out','in'].map(k=>`<div class="dhead">${k==='in'?'Einnahmen':'Ausgaben'}</div>`+tops(b,k).map(([id,c])=>{const ch=kidsOf(id),direct=ch.length?txAll.filter(t=>t.cat===id).length:0;
-  return `<div class="row" data-act="cat-edit" data-id="${esc(id)}"><div class="main"><b><i class="dot" style="background:${catColor(id)}"></i>${esc(c.name)}${direct?` <span class="tag" style="background:#fdecea;color:#c1121f">${direct} direkt gebucht</span>`:''}</b>${ch.length?`<small>${ch.length} Unterkategorien</small>`:''}</div><button type="button" class="btn ghost sm" data-act="cat-new" data-parent="${esc(id)}" title="Unterkategorie anlegen">+ Unter</button></div>`+ch.map(([cid,cc])=>`<div class="row sub" data-act="cat-edit" data-id="${esc(cid)}"><div class="main"><b><i class="dot" style="background:${catColor(cid)}"></i>${esc(cc.name)}</b></div></div>`).join('')}).join('')).join('')}</div><p class="mut" style="font-size:14px">Oben zwischen Familie und Gewerbe wechseln, um die anderen Kategorien zu sehen.</p></section>
+ <section><h3>Kategorien · ${BOOKS[b]} <small><button class="btn ghost" data-act="cat-fold">${ui.catFold?'Unterkategorien zeigen':'Nur Hauptkategorien'}</button><button class="btn" data-act="cat-new">+ Kategorie</button></small></h3><p class="mut" style="font-size:13.5px;margin:0 0 6px">Gebucht wird auf Kategorien ohne Unterkategorien. Budgets und Berichte gehen auch auf Oberkategorien. <b>Sortieren:</b> am Griff <span class="dragh-i">⠿</span> ziehen – zwischen zwei Zeilen loslassen ordnet um, auf der Mitte einer Hauptkategorie loslassen macht sie zur Unterkategorie.</p><div class="list catl">${['out','in'].map(k=>`<div class="dhead">${k==='in'?'Einnahmen':'Ausgaben'}</div>`+tops(b,k).map(([id,c])=>{const ch=kidsOf(id),direct=ch.length?txAll.filter(t=>t.cat===id).length:0;
+  return `<div class="row" data-act="cat-edit" data-id="${esc(id)}" data-cid="${esc(id)}"><span class="dragh" data-act="drag" title="Ziehen zum Sortieren" aria-hidden="true">⠿</span><div class="main"><b><i class="dot" style="background:${catColor(id)}"></i>${esc(c.name)}${direct?` <span class="tag" style="background:#fdecea;color:#c1121f">${direct} direkt gebucht</span>`:''}</b>${ch.length?`<small>${ch.length} Unterkategorien</small>`:''}</div><button type="button" class="btn ghost sm" data-act="cat-new" data-parent="${esc(id)}" title="Unterkategorie anlegen">+ Unter</button></div>`+(ui.catFold?'':ch.map(([cid,cc])=>`<div class="row sub" data-act="cat-edit" data-id="${esc(cid)}" data-cid="${esc(cid)}"><span class="dragh" data-act="drag" title="Ziehen zum Sortieren" aria-hidden="true">⠿</span><div class="main"><b><i class="dot" style="background:${catColor(cid)}"></i>${esc(cc.name)}</b></div></div>`).join(''))}).join('')).join('')}</div><p class="mut" style="font-size:14px">Oben zwischen Familie und Gewerbe wechseln, um die anderen Kategorien zu sehen.</p></section>
  <section><h3>Personen <small><button class="btn" data-act="mem-new">+ Person</button></small></h3><div class="list">${mems().map(([id,m])=>`<div class="row" data-act="mem-edit" data-id="${esc(id)}"><div class="main"><b><i class="dot" style="background:${okColor(m.color)}"></i>${esc(m.name)}</b></div></div>`).join('')}</div></section>
  <section><h3>Automatische Zuordnung <small><button class="btn" data-act="rule-new">+ Regel</button></small></h3><p class="mut" style="font-size:14px;margin-top:0">Enthält Empfänger oder Verwendungszweck den Suchtext, wird die Kategorie beim CSV-Import automatisch gesetzt. Ohne Regel nimmt die App die Kategorie der letzten Buchung beim gleichen Empfänger.</p><div class="list">${rules.map(([id,r])=>`<div class="row" data-act="rule-edit" data-id="${esc(id)}"><div class="main"><b>„${esc(r.k)}" → ${esc(catPath(r.cat))}</b><small>${BOOKS[S.cats[r.cat]?.b]||''}${r.m?.length?' · '+r.m.map(memName).map(esc).join(', '):''}</small></div></div>`).join('')||'<p class="mut">Noch keine Regeln.</p>'}</div></section>
  ${(()=>{const h=window.HHB?.info()||{};return `<section><h3>Speicherort</h3>${h.local?`<p>Das Haushaltsbuch läuft gerade <b>nur auf diesem Gerät</b>. Verbindet es mit eurem OneDrive-Ordner, damit ihr beide dieselben Daten habt.</p><div class="filters"><button class="btn pri" data-act="hhb-change">Mit OneDrive verbinden</button></div>`:`<p style="margin:6px 0">Datei <b>${esc(h.file)}</b> im Ordner <b>${esc(h.folder||'?')}</b>${h.link?` · <a href="${esc(h.link)}" target="_blank" rel="noopener" class="pos">in OneDrive öffnen ↗</a>`:''}</p><p style="margin:6px 0">Angemeldet als <b>${esc(h.name||h.user||'?')}</b>${h.user&&h.name?` (${esc(h.user)})`:''}</p><p style="margin:6px 0">${h.pending?`<span class="neg">${h.pending} Änderungen noch nicht gespeichert</span>`:'Alles gespeichert'}${h.at?` · zuletzt geändert ${esc(new Date(h.at).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}))}${h.by?' von '+esc(h.by):''}`:''}</p>${h.err?`<p class="neg" style="margin:6px 0">${esc(h.err)}</p>`:''}<div class="filters"><button class="btn pri" data-act="hhb-sync">Jetzt synchronisieren</button><button class="btn" data-act="hhb-change">Ordner ändern</button><button class="btn" data-act="hhb-out">Abmelden</button></div>`}<div class="filters"><button class="btn" data-act="json">Kopie herunterladen (JSON)</button><button class="btn" data-act="restore">Sicherung einspielen</button></div><div class="note"><ol><li>OneDrive hebt jede Änderung im <b>Versionsverlauf</b> der Datei auf – ein älterer Stand lässt sich dort jederzeit wiederherstellen.</li><li>Ändern zwei Personen gleichzeitig, führt die App die Änderungen automatisch zusammen.</li><li>Ohne Internet wird auf dem Gerät weitergebucht und später gespeichert.</li></ol></div></section>`})()}
@@ -1182,7 +1242,7 @@ function render(){
  $('#sync').title=S.status==='ok'?'Gespeichert & synchron':S.status==='err'?'Speicher nicht erreichbar':'Lade …';
  if(S.status==='nodb'){main.innerHTML=`<div class="empty"><h3 style="margin-bottom:8px">Speicher nicht verfügbar</h3>Bitte die Seite neu laden.</div>`;return}
  const ae=document.activeElement,aid=ae&&ae.id&&main.contains(ae)?ae.id:null,ss=aid&&ae.selectionStart;
- const fn={aufraeumen:vAufraeumen,uebersicht:vUebersicht,buchungen:vBuchungen,budget:vBudget,auswertung:vAuswertung,darlehen:vDarlehen,einstellungen:vEinstellungen}[ui.view];
+ const fn={pruefen:vPruefen,aufraeumen:vAufraeumen,uebersicht:vUebersicht,buchungen:vBuchungen,budget:vBudget,auswertung:vAuswertung,darlehen:vDarlehen,einstellungen:vEinstellungen}[ui.view];
  let html=fn();
  if(S.status==='loading')html=`<p class="mut">Daten werden geladen …</p>`+html;
  if(S.status==='slow')html=`<div class="note" style="margin-bottom:12px">Der Speicher antwortet noch nicht – die Anzeige ist evtl. nicht aktuell.</div>`+html;
@@ -1800,6 +1860,11 @@ const A={
   for(const id of S.sel){const t=txAll.find(x=>x.id===id);if(t&&!t.to){(W[t.d.slice(0,7)]??={})[id]={cat,b:nb};n++}}
   el.disabled=true;for(const ym in W)await writeItems(ym,W[ym]);S.sel.clear();toast(`${n} Buchungen → ${catName(cat)}`);render()},
  'cl-open':el=>{ui.cl.open=ui.cl.open===el.dataset.k?'':el.dataset.k;render()},
+ 'pr-go':el=>{ui.cl.mode=el.dataset.v;ui.cl.year=ui.year;ui.cl.per='year';go('aufraeumen')},
+ 'pr-yr':el=>{ui.year+=+el.dataset.n;render()},'pr-open':el=>{ui.pr.open=ui.pr.open===el.dataset.k?'':el.dataset.k;render()},
+ 'pr-chk':async el=>{const id=el.dataset.id,d=$('#pc-d-'+CSS.escape(id))?.value,v=parseAmount($('#pc-v-'+CSS.escape(id))?.value);if(!d||isNaN(v))return toast('Bitte Datum und Betrag eintragen');await setDoc('accounts',id,{...S.accounts[id],chk:{d,v:r2(v)}});const diff=r2(balAt(id,d)-v);toast(Math.abs(diff)<0.005?'✓ Kontostand stimmt':'Differenz '+eur(diff))},
+ 'pr-fix':async el=>{const id=el.dataset.id,a=S.accounts[id],c=a.chk;if(!c)return;const diff=r2(balAt(id,c.d)-c.v);if(!confirm(`Anfangssaldo von „${a.name}“ um ${eur(-diff)} ändern? Nur sinnvoll, wenn alle Buchungen vollständig sind – sonst lieber die fehlende Buchung suchen.`))return;await setDoc('accounts',id,{...a,open:r2((+a.open||0)-diff)});toast('Anfangssaldo angepasst')},
+ 'cat-fold':()=>{ui.catFold=!ui.catFold;render()},
  'cl-ok':async el=>{const k=el.dataset.k;try{await S.db.doc('meta/settings').set({...(S.settings||{}),clOk:{...(S.settings?.clOk||{}),[k]:1}});toast('Ausgeblendet – unter „Alle Empfänger“ weiter sichtbar')}catch(e){console.error(e);toast('Konnte nicht speichern')}},
  'cl-mode':el=>{ui.cl.mode=el.dataset.v;ui.cl.limit=0;render()},'cl-per':el=>{ui.cl.per=el.dataset.v;render()},
  'cl-yr':el=>{ui.cl.year=(ui.cl.year||ui.year)+(+el.dataset.n);render()},'cl-more':()=>{ui.cl.limit=(ui.cl.limit||120)+120;render()},
@@ -1840,6 +1905,47 @@ const A={
  'loan-new':()=>loanDlg(),'loan-edit':el=>loanDlg(el.dataset.id),'loan-open':el=>{ui.openLoan=ui.openLoan===el.dataset.id?'':el.dataset.id;render()},
  'loan-ex':el=>loanExDlg(el.dataset.id),'loan-exdel':el=>{const l=S.loans[el.dataset.id];setDoc('loans',el.dataset.id,{...l,extras:(l.extras||[]).filter((_,k)=>k!==+el.dataset.k)})}
 };
+/* ---------- drag & drop: sort and nest categories ---------- */
+let DG=null,DGend=0;
+function dgTarget(e){
+ const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.catl .row[data-cid]');if(!el)return null;
+ const tid=el.dataset.cid,t=S.cats[tid],d=S.cats[DG.id];if(!t||!d)return null;
+ const dKids=kidsOf(DG.id).length>0,tTop=!t.parent,r=el.getBoundingClientRect(),f=(e.clientY-r.top)/r.height;
+ let zone=tTop&&!dKids&&tid!==DG.id?(f<.3?'before':f>.7?'after':'into'):(f<.5?'before':'after');
+ let why='';
+ if(tid===DG.id)why='same';else if(t.parent===DG.id)why='Nicht in sich selbst';else if(t.k!==d.k)why=d.k==='in'?'Einnahmen bleiben bei den Einnahmen':'Ausgaben bleiben bei den Ausgaben';
+ else if(dKids&&!tTop)why='Kategorien mit Unterkategorien bleiben Hauptkategorien';
+ /* where would it land? */
+ let parent=zone==='into'?tid:(t.parent||''),anchor=zone==='into'?null:tid;
+ if(zone==='after'&&tTop&&!dKids&&!ui.catFold&&kidsOf(tid).length){parent=tid;zone='first'}
+ return {el,tid,zone,parent,anchor,why};
+}
+function dgClear(){document.querySelectorAll('.catl .drop-before,.catl .drop-after,.catl .drop-into,.catl .drop-no').forEach(x=>x.classList.remove('drop-before','drop-after','drop-into','drop-no'))}
+async function catMove(id,T){
+ const c=S.cats[id];if(!c)return;const par=T.parent,P=par?S.cats[par]:null;
+ const sib=(par?kidsOf(par):tops(c.b,c.k)).map(([x])=>x).filter(x=>x!==id);
+ let i=T.zone==='into'?sib.length:T.zone==='first'?0:sib.indexOf(T.anchor)+(T.zone==='after'?1:0);if(i<0)i=sib.length;
+ sib.splice(i,0,id);
+ const wasLeaf=P&&isLeaf(par),direct=P?txAll.filter(t=>t.cat===par).length:0;
+ for(const [k,x] of sib.entries()){const o=S.cats[x];const nd=x===id?{...o,parent:par,ord:k*10,...(P?{b:P.b,k:P.k}:{})}:{...o,ord:k*10};if(x===id&&P&&!o.parent)delete nd.color;
+  if(x===id||o.ord!==k*10)await setDoc('cats',x,nd)}
+ toast(P?(wasLeaf&&direct?`„${c.name}“ ist jetzt Unterkategorie von „${P.name}“ – ${direct} Buchungen liegen noch direkt auf „${P.name}“`:`„${c.name}“ ist jetzt Unterkategorie von „${P.name}“`):c.parent?`„${c.name}“ ist jetzt eine Hauptkategorie`:'Reihenfolge gespeichert');
+}
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('.catl .dragh');if(!h||e.button>0)return;const row=h.closest('.row[data-cid]');if(!row)return;e.preventDefault();
+ DG={id:row.dataset.cid,y0:e.clientY,moved:false,T:null};try{h.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener('pointermove',e=>{if(!DG)return;
+ if(!DG.moved){if(Math.abs(e.clientY-DG.y0)<5)return;DG.moved=true;document.body.classList.add('dg');document.querySelector(`.catl .row[data-cid="${CSS.escape(DG.id)}"]`)?.classList.add('dragging');
+  DG.lab=document.createElement('div');DG.lab.className='dglab';document.body.append(DG.lab)}
+ e.preventDefault();dgClear();const T=dgTarget(e);DG.T=T&&!T.why?T:null;
+ const nm=esc(S.cats[DG.id]?.name||'');
+ if(T&&T.why&&T.why!=='same')T.el.classList.add('drop-no');else if(T&&!T.why)T.el.classList.add(T.zone==='into'?'drop-into':T.zone==='before'?'drop-before':'drop-after');
+ DG.lab.innerHTML=!T||T.why==='same'?`<b>${nm}</b>`:T.why?`<b>${nm}</b> · ${esc(T.why)}`:T.zone==='into'||T.zone==='first'?`<b>${nm}</b> → in „${esc(S.cats[T.parent].name)}“`:`<b>${nm}</b> ${T.zone==='before'?'vor':'nach'} „${esc(S.cats[T.tid].name)}“`;
+ DG.lab.style.transform=`translate(${Math.min(e.clientX+14,innerWidth-260)}px,${e.clientY+14}px)`;
+ if(e.clientY<90)scrollBy(0,-14);else if(e.clientY>innerHeight-70)scrollBy(0,14)},{passive:false});
+const dgEnd=async(e,ok)=>{if(!DG)return;const d=DG;DG=null;dgClear();d.lab?.remove();document.body.classList.remove('dg');document.querySelector('.catl .dragging')?.classList.remove('dragging');
+ if(d.moved){DGend=Date.now();if(ok&&d.T)try{await catMove(d.id,d.T)}catch(err){console.error(err);toast('Konnte nicht verschieben')}}};
+document.addEventListener('pointerup',e=>dgEnd(e,true));document.addEventListener('pointercancel',e=>dgEnd(e,false));
+document.addEventListener('click',e=>{if(Date.now()-DGend<400||e.target.closest('.catl .dragh')){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el&&el.dataset.act==='cat-new')e.stopPropagation();if(!el)return;const f=A[el.dataset.act];if(f){if(el.tagName==='A')e.preventDefault();f(el,e)}});
 main.addEventListener('input',e=>{const el=e.target;if(el.dataset.clq){ui.cl.q=el.value;ui.cl.limit=0;render();return}if(el.id==='set-folder')S.folderDraft=el.value;if(el.dataset.f==='q'){ui.f.q=el.value;ui.limit=200;render()}});
 main.addEventListener('change',e=>{const el=e.target;if(el.dataset.f&&el.dataset.f!=='q'){ui.f[el.dataset.f]=el.value;ui.limit=200;S.sel.clear();if(el.dataset.f==='per'&&el.value==='year')ui.year=+ui.ym.slice(0,4);render()}if(el.dataset.rm){ui.repMem=el.value;render()}if(el.dataset.clq!=null){}if(el.dataset.split){ui.repSplit=el.checked;render()}});
