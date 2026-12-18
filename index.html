@@ -256,9 +256,15 @@ section{background:var(--sheet);border:1px solid var(--line);border-radius:4px;p
 .dglab{position:fixed;left:0;top:0;z-index:999;pointer-events:none;background:var(--p);color:#fff;padding:7px 12px;border-radius:8px;font-size:14px;box-shadow:0 6px 20px rgb(0 0 0/.25);max-width:250px}
 .davon{margin:0 0 6px 6px;padding:2px 0 2px 14px;border-left:2px solid var(--line)}.davon>small{font-size:12px;text-transform:uppercase;letter-spacing:.04em}
 .davon .bud{padding:7px 0}.davon .bud .l b{font-size:14.5px;font-weight:500}.davon .bud .bar{height:5px}
+.ptab td:first-child{display:table-cell}.ptab .ptn{display:inline}.ptab .ptp{position:absolute;right:2px;top:50%;transform:translateY(-50%);border:0;background:var(--sheet);box-shadow:-8px 0 8px var(--sheet);color:var(--mut);font:inherit;font-size:11.5px;cursor:pointer;padding:2px 5px;border-radius:4px;opacity:0;transition:opacity .15s}
+.ptab tr:hover .ptp,.ptab .ptp:focus{opacity:1}.ptab .ptp:hover{background:var(--line);color:var(--ink)}@media(hover:none){.ptab .ptp{opacity:.85;font-size:0;padding:4px 7px}.ptab .ptp::before{content:'👤';font-size:12px}}
+.ptab tr.pmem td:first-child{padding-left:42px;font-size:12.5px}.ptab tr.pmem td.pin input{font-size:12.5px;padding:4px 6px}
 .ptab td.pin{padding:2px}.ptab td.pin input{width:100%;min-width:54px;box-sizing:border-box;border:1px solid transparent;background:light-dark(#f6f7f9,#1e232b);border-radius:6px;padding:6px 6px;text-align:right;font:inherit;color:inherit;font-variant-numeric:tabular-nums}
 .ptab td.pin input:hover{border-color:var(--line)}.ptab td.pin input:focus{outline:none;border-color:var(--p);background:var(--sheet);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 18%,transparent)}
 .ptab td.pin input::placeholder{color:var(--mut);font-size:12px}.ptab tr.par td.pin input{background:light-dark(#eef0f4,#262c35);font-weight:600}
+table.hm tr.prow td,table.hm tr.drow td{font-size:12.5px;padding-top:1px;padding-bottom:1px;border-top:0;background:none!important;box-shadow:none}
+table.hm tr.prow td{color:var(--mut)}table.hm tr.prow td.f{font-style:italic;opacity:.7}table.hm tr.prow td:first-child,table.hm tr.drow td:first-child{padding-left:22px;color:var(--mut);font-size:12px}
+table.hm tr.plk td:first-child{padding-left:40px}table.hm tr.drow td.pos{color:var(--teal,#0f8b8d)}table.hm tr.drow{border-bottom:1px solid var(--line)}
 .okline{display:block;width:100%;text-align:left;border:1px solid light-dark(#b7e0cf,#2b5a48);background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0);border-radius:8px;padding:9px 14px;margin-bottom:18px;font:inherit;font-weight:500;cursor:pointer}
 .ckhead{border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:16px}.ckhead.ok{background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0)}.ckhead.open{background:light-dark(#f1f4f8,#232a33)}.ckhead.bad{background:light-dark(#fff4e5,#3d3120)}
 .ckl{padding:4px 0}.ck{display:flex;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid var(--line,#e6e8ee)}.ck:first-child{border-top:0}
@@ -733,7 +739,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.33 · 18.12.2026 13:13';
+const APP_VERSION='1.37 · 18.12.2026 13:23';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1134,15 +1140,19 @@ function vBudget(){
 }
 
 /* ---------- budget as a table: categories × months ---------- */
-const famBuds=(b,cat)=>Object.entries(S.budgets).filter(([,x])=>x.b===b&&(x.cat||'')===cat&&!x.mem);
-const famVec=(b,cat)=>{const v=Array(12).fill(0);for(const [,x] of famBuds(b,cat))budVec(x).forEach((a,i)=>v[i]+=a);return v};
+const famBuds=(b,cat,mem='')=>Object.entries(S.budgets).filter(([,x])=>x.b===b&&(x.cat||'')===cat&&(x.mem||'')===mem);
+const famVec=(b,cat,mem='')=>{const v=Array(12).fill(0);for(const [,x] of famBuds(b,cat,mem))budVec(x).forEach((a,i)=>v[i]+=a);return v};
+const memVec=(b,cat)=>{const v=Array(12).fill(0);for(const x of Object.values(S.budgets))if(x.b===b&&(x.cat||'')===cat&&x.mem)budVec(x).forEach((a,i)=>v[i]+=a);return v};
+/* what a category contributes to the plan: its own family budget, else its sub-categories, else its person budgets */
+const catPlan=(b,cat)=>{const own=famVec(b,cat);if(own.some(Boolean))return own;const ks=kidsOf(cat);
+ if(ks.length){const v=Array(12).fill(0);for(const [k] of ks)catPlan(b,k).forEach((a,i)=>v[i]+=a);return v}return memVec(b,cat)};
 const fIn=v=>v?String(r2(v)).replace('.',','):'';
-async function savePlanVec(b,cat,vec){
- vec=vec.map(x=>r2(Math.max(0,+x||0)));const L=famBuds(b,cat),nz=vec.map((x,i)=>x?i+1:0).filter(Boolean);
+async function savePlanVec(b,cat,vec,mem=''){
+ vec=vec.map(x=>r2(Math.max(0,+x||0)));const L=famBuds(b,cat,mem),nz=vec.map((x,i)=>x?i+1:0).filter(Boolean);
  const keep=L[0]?.[0],old=L[0]?.[1]||{};
  for(const [id] of L.slice(1))await delDoc('budgets',id);
  if(!nz.length){if(keep)await delDoc('budgets',keep);return}
- const base={b,cat,mem:''};let d;
+ const base={b,cat,mem};let d;
  if(nz.length===12&&vec.every(x=>x===vec[0]))d={...base,per:'m',amt:vec[0]};
  else if(nz.every(m=>vec[m-1]===vec[nz[0]-1]))d={...base,per:'x',mons:nz,amt:vec[nz[0]-1]};
  else d={...base,per:'v',vals:vec,amt:r2(vsum(vec)/12)};
@@ -1152,15 +1162,21 @@ function vBudgetTable(tog){
  const b=ui.book,y=+ui.ym.slice(0,4),M=matrix(b,y,''),deep=ui.budDeep!==false;
  const ist={};for(const r of [...M.ins,...M.outs]){ist[r.id]=vsum(r.v);for(const k of r.kids)ist[k.id]=vsum(k.v)}
  const curM=y===+today().slice(0,4)?+today().slice(5,7):12;
- const row=(id,name,lvl,col,hasKids)=>{const v=famVec(b,id),uni=v.every(x=>x===v[0]),kidsSum=hasKids?kidsOf(id).reduce((a,[k])=>a+vsum(famVec(b,k)),0):0,t=vsum(v),is=ist[id]||0;
-  return `<tr class="${lvl?'kid':hasKids&&deep?'par':''}"><td title="${esc(catPath(id))}">${lvl?'':`<i class="dot" style="background:${col}"></i>`}${esc(name)}</td>
-  <td class="pin"><input id="pt-${esc(id)}-a" data-pc="${esc(id)}" data-m="all" inputmode="decimal" value="${uni?fIn(v[0]):''}" placeholder="${uni?'':'versch.'}" aria-label="${esc(name)} je Monat"></td>
-  ${v.map((x,i)=>`<td class="pin"><input id="pt-${esc(id)}-${i}" data-pc="${esc(id)}" data-m="${i}" inputmode="decimal" value="${fIn(x)}" aria-label="${esc(name)} ${MONL[i]}"></td>`).join('')}
-  <td class="tt">${t?eur0(t):'–'}${hasKids&&kidsSum?`<small class="mut" style="display:block;font-weight:400" title="Summe der Budgets der Unterkategorien">davon ${eur0(kidsSum)}${t&&kidsSum>t+0.005?' ⚠':''}</small>`:''}</td>
-  <td class="mut">${is?eur0(is):'–'}</td><td class="mut">${is?eur0(is/curM):'–'}</td></tr>`};
+ ui.ptPers??={};
+ const inputs=(id,mem,name,v)=>{const uni=v.every(x=>x===v[0]),k=esc(id)+(mem?'~'+esc(mem):''),dm=mem?` data-pm="${esc(mem)}"`:'';
+  return `<td class="pin"><input id="pt-${k}-a" data-pc="${esc(id)}"${dm} data-m="all" inputmode="decimal" value="${uni?fIn(v[0]):''}" placeholder="${uni?'':'versch.'}" aria-label="${esc(name)} je Monat"></td>
+  ${v.map((x,i)=>`<td class="pin"><input id="pt-${k}-${i}" data-pc="${esc(id)}"${dm} data-m="${i}" inputmode="decimal" value="${fIn(x)}" aria-label="${esc(name)} ${MONL[i]}"></td>`).join('')}`};
+ const row=(id,name,lvl,col,hasKids)=>{const v=famVec(b,id),t=vsum(v),is=ist[id]||0,mv=memVec(b,id),mt=vsum(mv);
+  const kidsSum=hasKids?kidsOf(id).reduce((a,[k])=>a+vsum(famVec(b,k))+vsum(memVec(b,k)),0):0;
+  const withMem=mems().filter(([m])=>ui.ptPers[id]||vsum(famVec(b,id,m)));
+  return `<tr class="${lvl?'kid':hasKids&&deep?'par':''}"><td title="${esc(catPath(id))}"><span class="ptn">${lvl?'':`<i class="dot" style="background:${col}"></i>`}${esc(name)}</span>${hasKids?'':`<button type="button" class="ptp" data-act="pt-pers" data-id="${esc(id)}" title="${ui.ptPers[id]?'Personenzeilen ausblenden':'Budget je Person planen'}">${ui.ptPers[id]?'−':'+'} Person</button>`}</td>
+  ${inputs(id,'',name,v)}
+  <td class="tt">${t?eur0(t):'–'}${hasKids&&kidsSum?`<small class="mut" style="display:block;font-weight:400" title="Summe der Budgets der Unterkategorien und ihrer Personen">davon ${eur0(kidsSum)}${t&&kidsSum>t+0.005?' ⚠':''}</small>`:''}${mt?`<small class="mut" style="display:block;font-weight:400">Personen ${eur0(mt)}${t&&mt>t+0.005?' ⚠':''}</small>`:''}</td>
+  <td class="mut">${is?eur0(is):'–'}</td><td class="mut">${is?eur0(is/curM):'–'}</td></tr>`
+  +withMem.map(([m,x])=>{const pv=famVec(b,id,m),pt=vsum(pv);return `<tr class="kid pmem"><td><span class="ptn"><i class="dot" style="background:${okColor(x.color)}"></i>${esc(x.name)}</span></td>${inputs(id,m,name+' '+x.name,pv)}<td class="tt">${pt?eur0(pt):'–'}</td><td></td><td></td></tr>`}).join('')};
  const block=(k,label)=>{let h=`<tr class="grp"><td colspan="18">${label}</td></tr>`;
   for(const [id,c] of tops(b,k)){const ch=kidsOf(id);h+=row(id,c.name,0,catColor(id),ch.length>0);if(deep)for(const [cid,cc] of ch)h+=row(cid,cc.name,1,catColor(cid),false)}
-  const tv=Array(12).fill(0);for(const [id] of tops(b,k)){const own=famVec(b,id),use=vsum(own)?own:kidsOf(id).reduce((a,[cid])=>{famVec(b,cid).forEach((x,i)=>a[i]+=x);return a},Array(12).fill(0));use.forEach((x,i)=>tv[i]+=x)}
+  const tv=Array(12).fill(0);for(const [id] of tops(b,k))catPlan(b,id).forEach((x,i)=>tv[i]+=x);
   return {h:h+`<tr class="tot"><td>Summe ${label}</td><td></td>${tv.map(x=>`<td>${x?n0b(x):'·'}</td>`).join('')}<td class="tt">${eur0(vsum(tv))}</td><td class="mut">${eur0(k==='in'?vsum(M.ti):vsum(M.to))}</td><td></td></tr>`,tv}};
  const n0b=v=>eur0(v).replace(/\s*€/,'');
  const I=block('in','Einnahmen'),O=block('out','Ausgaben'),res=I.tv.map((x,i)=>x-O.tv[i]);
@@ -1168,7 +1184,7 @@ function vBudgetTable(tog){
  <div class="filters"><div class="segc"><button data-act="bud-deep" data-v="0" aria-pressed="${!deep}">Oberkategorien</button><button data-act="bud-deep" data-v="1" aria-pressed="${deep}">mit Unterkategorien</button></div></div>
  <div class="card tblc"><div class="scroll"><table class="hm ptab"><thead><tr><th>Kategorie</th><th>je Monat</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>Plan Jahr</th><th>Ist ${y}</th><th>Ist Ø</th></tr></thead><tbody>
  ${I.h}${O.h}<tr class="res"><td>Geplantes Ergebnis</td><td></td>${res.map(x=>`<td class="${x<0?'neg':'pos'}">${x?n0b(x):'·'}</td>`).join('')}<td class="tt ${vsum(res)<0?'neg':'pos'}">${eur0(vsum(res))}</td><td class="mut">${eur0(vsum(M.ti)-vsum(M.to))}</td><td></td></tr></tbody></table></div>
- <p class="mut note2">Beträge pro Monat eintragen – gespeichert wird beim Verlassen des Feldes. „je Monat“ füllt alle zwölf Monate auf einmal; leer oder 0 löscht. Ein Budget auf einer Oberkategorie ist der Rahmen; Budgets auf Unterkategorien sind „davon“ und zählen in den Summen nicht doppelt. Der Plan gilt jedes Jahr gleich. „Ist“ zeigt zum Vergleich die echten Beträge ${y}${curM<12?` bis ${MON[curM-1]} (Ø über ${curM} Monate)`:''}. Personenbudgets bearbeitet ihr in der Übersicht.</p></div>`;
+ <p class="mut note2">Beträge pro Monat eintragen – gespeichert wird beim Verlassen des Feldes. „je Monat“ füllt alle zwölf Monate auf einmal; leer oder 0 löscht. Ein Budget auf einer Oberkategorie ist der Rahmen; Budgets auf Unterkategorien sind „davon“ und zählen in den Summen nicht doppelt. Der Plan gilt jedes Jahr gleich. „Ist“ zeigt zum Vergleich die echten Beträge ${y}${curM<12?` bis ${MON[curM-1]} (Ø über ${curM} Monate)`:''}. Mit „+ Person“ plant ihr eine Unterkategorie je Person (z.&nbsp;B. Kleidung); diese Budgets zählen markierte Buchungen und sind im Rahmen der Oberkategorie enthalten.</p></div>`;
 }
 
 function planVec(b,cat,mem){
@@ -1211,16 +1227,23 @@ function vAuswertung(){
  const colOf=r=>r.id==='_none'?'#98a2b3':catColor(r.id);
  const cells=(r,mem)=>{const mm=Math.max(1,...r.v.map(Math.abs));return r.v.map((v,i)=>`<td class="c${nz(v)?'':' z'}" data-act="drill" data-cat="${esc(r.id)}" data-m="${i}"${mem!=null?` data-mem="${esc(mem)}"`:''} style="--h:${nz(v)?Math.round(6+Math.abs(v)/mm*26):0}%">${nz(v)?n0(v):'·'}</td>`).join('')};
  /* ---- EÜR table ---- */
+ const showPl=hasPlan&&ui.repPlan&&view==='eur',fut=i=>y>cy||(y===cy&&i>=cm),toDate=pv=>pv.slice(0,mcount).reduce((a,x)=>a+x,0);
+ const sg=v=>(v>0?'+':v<0?'−':'')+n0(Math.abs(v));
+ const planRows=(v,pv,inc,lvl)=>{if(!pv||!pv.some(nz))return '';const pd=toDate(pv),id=toDate(v),dev=inc?id-pd:pd-id;
+  return `<tr class="prow${lvl?' plk':''}"><td>Plan</td>${pv.map((p,i)=>`<td class="${fut(i)?'f':''}">${nz(p)?n0(p):'·'}</td>`).join('')}<td class="tt">${eur0(s(pv))}</td><td>${eur0(s(pv)/12)}</td>${hasPlan?'<td></td><td></td>':''}</tr>
+  <tr class="drow${lvl?' plk':''}"><td>Abweichung</td>${pv.map((p,i)=>{if(fut(i)||!nz(p)&&!nz(v[i]))return '<td class="z">·</td>';const d=inc?v[i]-p:p-v[i];return `<td class="${d<-0.5?'neg':d>0.5?'pos':'mut'}" title="${MONL[i]}: Ist ${eur(v[i])} · Plan ${eur(p)}">${Math.abs(d)<0.5?'±0':sg(d)}</td>`}).join('')}<td class="tt ${dev<-0.5?'neg':'pos'}" title="bis ${MONL[Math.max(0,mcount-1)]}">${sg(dev)} €</td><td></td>${hasPlan?'<td></td><td></td>':''}</tr>`};
  const eurRow=(r,inc,lvl)=>{const t=s(r.v),col=colOf(r),grp=r.kids.length&&deep;
   return `<tr class="${lvl?'kid':grp?'par':''}" style="--c:${col}"><td title="${esc(r.name)}">${lvl?'':`<i class="dot" style="background:${col}"></i>`}${esc(r.name)}</td>${cells(r)}<td class="tt">${nz(t)?eur0(t):'–'}</td><td class="mut">${nz(t)&&mcount?eur0(t/mcount):'–'}</td>${hasPlan?`<td class="mut">${r.plan?eur0(r.plan):'–'}</td><td class="${r.plan?((inc?t-r.plan:r.plan-t)<0?'neg':'pos'):''}">${r.plan?eur0(inc?t-r.plan:r.plan-t):'–'}</td>`:''}</tr>`
+   +(showPl?planRows(r.v,r.pv,inc,lvl):'')
    +(grp?r.kids.map(k=>eurRow(k,inc,1)).join(''):'')
    +(ui.repSplit&&!ui.repMem&&!grp?r.subs.map(x=>`<tr class="sub"><td>${esc(x.name)}</td>${cells({...x,id:r.id},x.mem)}<td class="tt">${eur0(s(x.v))}</td><td></td>${hasPlan?'<td></td><td></td>':''}</tr>`).join(''):'')};
  const ncol=12+3+(hasPlan?2:0);
  const totRow=(l,v,cls,plan,inc)=>`<tr class="${cls}"><td>${l}</td>${v.map(x=>`<td class="${cls==='res'?(x<0?'neg':'pos'):''}">${nz(x)?n0(x):'·'}</td>`).join('')}<td class="tt ${cls==='res'?(s(v)<0?'neg':'pos'):''}">${eur0(s(v))}</td><td class="mut">${mcount?eur0(s(v)/mcount):'–'}</td>${hasPlan?`<td class="mut">${plan?eur0(plan):'–'}</td><td class="${plan?((inc?s(v)-plan:plan-s(v))<0?'neg':'pos'):''}">${plan?eur0(inc?s(v)-plan:plan-s(v)):'–'}</td>`:''}</tr>`;
+ const sumPv=rows=>Array.from({length:12},(_,i)=>rows.reduce((a,r)=>a+((r.pv||[])[i]||0),0)),PVi=sumPv(M.ins),PVo=sumPv(M.outs);
  const eurTbl=`<div class="card tblc"><div class="scroll"><table class="hm"><thead><tr><th>Kategorie</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>Summe</th><th>Ø Monat</th>${hasPlan?'<th>Plan</th><th>Abw.</th>':''}</tr></thead><tbody>
-  <tr class="grp"><td colspan="${ncol}">Einnahmen</td></tr>${M.ins.map(r=>eurRow(r,true,0)).join('')}${totRow('Summe Einnahmen',M.ti,'tot',0,true)}
-  <tr class="grp"><td colspan="${ncol}">Ausgaben</td></tr>${M.outs.map(r=>eurRow(r,false,0)).join('')}${totRow('Summe Ausgaben',M.to,'tot',0,false)}
-  ${totRow(res>=0?'Überschuss':'Fehlbetrag',M.res,'res',0,true)}</tbody></table></div><p class="mut note2">Beträge in €. Je kräftiger die Farbe, desto größer der Betrag im Vergleich zu den anderen Monaten. Tippen zeigt die Buchungen.</p></div>`;
+  <tr class="grp"><td colspan="${ncol}">Einnahmen</td></tr>${M.ins.map(r=>eurRow(r,true,0)).join('')}${totRow('Summe Einnahmen',M.ti,'tot',0,true)}${showPl?planRows(M.ti,PVi,true,0):''}
+  <tr class="grp"><td colspan="${ncol}">Ausgaben</td></tr>${M.outs.map(r=>eurRow(r,false,0)).join('')}${totRow('Summe Ausgaben',M.to,'tot',0,false)}${showPl?planRows(M.to,PVo,false,0):''}
+  ${totRow(res>=0?'Überschuss':'Fehlbetrag',M.res,'res',0,true)}${showPl?planRows(M.res,PVi.map((x,i)=>x-PVo[i]),true,0):''}</tbody></table></div><p class="mut note2">Beträge in €. Je kräftiger die Farbe, desto größer der Betrag im Vergleich zu den anderen Monaten. Tippen zeigt die Buchungen.${showPl?' <b>Plan</b> zeigt das Budget je Monat (kommende Monate grau), <b>Abweichung</b> ist positiv, wenn es besser als geplant lief (mehr Einnahmen bzw. weniger Ausgaben); die Summe der Abweichung gilt bis '+MONL[Math.max(0,mcount-1)]+'.':''}</p></div>`;
  /* ---- plan vs actual with month columns ---- */
  const pmRow=(r,inc,lvl)=>{const PV=r.pv||Array(12).fill(r.plan/12),t=s(r.v),done=mcount,uni=PV.every(x=>Math.abs(x-PV[0])<0.005),nzM=PV.map((x,i)=>x?i:-1).filter(i=>i>=0);
   const pmLab=!r.plan?'–':uni?n0(PV[0]):nzM.length<=3?nzM.map(i=>`${MON[i]} ${n0(PV[i])}`).join(' · '):'Ø '+n0(r.plan/12);
@@ -1249,7 +1272,7 @@ function vAuswertung(){
  const graf=`${chart}<div class="grid2 rep"><div class="card"><h3>Ausgaben <small>${eur0(tOut)}</small></h3>${catList(M.outs,false)}</div><div class="card"><h3>Einnahmen <small>${eur0(tIn)}</small></h3>${catList(M.ins,true)}</div></div>`;
  return `<div class="top"><h2>Bericht ${BOOKS[b]}</h2>${ynav(y)}</div>
  <div class="kpis slim"><div class="kpi"><span>Einnahmen ${y}</span><b class="pos">${eur0(tIn)}</b></div><div class="kpi"><span>Ausgaben ${y}</span><b class="neg">${eur0(tOut)}</b></div><div class="kpi hero"><span>${res>=0?'Überschuss':'Fehlbetrag'}</span><b>${eur0(res)}</b></div><div class="kpi"><span>${b==='gew'?'Gewinnmarge':'Sparquote'}</span><b>${tIn>0?Math.round(rate*100)+' %':'–'}</b></div></div>
- <div class="filters rfil"><div class="segc"><button data-act="rep-view" data-v="eur" aria-pressed="${view==='eur'}">EÜR</button><button data-act="rep-view" data-v="plan" aria-pressed="${view==='plan'}">Plan / Ist</button><button data-act="rep-view" data-v="grafik" aria-pressed="${view==='grafik'}">Grafik</button></div><div class="segc" title="Berichtstiefe"><button data-act="rep-depth" data-v="ober" aria-pressed="${!deep}">Oberkategorien</button><button data-act="rep-depth" data-v="alle" aria-pressed="${deep}">mit Unterkategorien</button></div><select id="f-rm" data-rm="1" aria-label="Person">${memOpts(ui.repMem,'Alle Personen')}</select>${view==='eur'&&!ui.repMem?`<label class="chk btn"><input type="checkbox" id="f-split" data-split="1"${ui.repSplit?' checked':''}> nach Personen</label>`:''}<button class="btn" data-act="xlsx">Excel</button></div>
+ <div class="filters rfil"><div class="segc"><button data-act="rep-view" data-v="eur" aria-pressed="${view==='eur'}">EÜR</button><button data-act="rep-view" data-v="plan" aria-pressed="${view==='plan'}">Plan / Ist</button><button data-act="rep-view" data-v="grafik" aria-pressed="${view==='grafik'}">Grafik</button></div><div class="segc" title="Berichtstiefe"><button data-act="rep-depth" data-v="ober" aria-pressed="${!deep}">Oberkategorien</button><button data-act="rep-depth" data-v="alle" aria-pressed="${deep}">mit Unterkategorien</button></div><select id="f-rm" data-rm="1" aria-label="Person">${memOpts(ui.repMem,'Alle Personen')}</select>${view==='eur'&&hasPlan?`<label class="chk btn"><input type="checkbox" id="f-pl" data-pl="1"${ui.repPlan?' checked':''}> Plan zeigen</label>`:''}${view==='eur'&&!ui.repMem?`<label class="chk btn"><input type="checkbox" id="f-split" data-split="1"${ui.repSplit?' checked':''}> nach Personen</label>`:''}<button class="btn" data-act="xlsx">Excel</button></div>
  ${view==='plan'?plan:view==='grafik'?graf:eurTbl}
  <p class="mut note2">Umbuchungen zwischen eigenen Konten zählen nicht.</p>`;
 }
@@ -1968,6 +1991,7 @@ const A={
  xlsx:()=>exportXlsx(),restore:()=>restoreDlg(),
  'hhb-sync':async()=>{await window.HHB.sync();render();toast(window.HHB.info().err||'Synchronisiert')},'hhb-change':()=>window.HHB.change(),'hhb-out':()=>window.HHB.signOut(),
  'folder-save':async()=>{const v=($('#set-folder')?.value||'').trim();if(v&&!/^https:\/\/[^\s"'<>]+$/i.test(v))return toast('Bitte einen Link beginnend mit https:// eintragen');try{await S.db.doc('meta/settings').set({...(S.settings||{}),folder:v});S.folderDraft=null;toast(v?'Ordner-Link gespeichert – gilt für alle':'Ordner-Link entfernt')}catch(e){werr(e)}},'xls-import':()=>xlsImportDlg(),'fb-import':()=>fbImportDlg(),json:()=>exportJson(),close:closeDlg,seed:()=>seed(),
+ 'pt-pers':el=>{ui.ptPers[el.dataset.id]=!ui.ptPers[el.dataset.id];render()},
  'bud-view':el=>{ui.budView=el.dataset.v;render()},'bud-deep':el=>{ui.budDeep=el.dataset.v==='1';render()},
  'bud-new':el=>budDlg(null,!!el.dataset.mem,!!el.dataset.inc),bud:el=>budDlg(el.dataset.id),
  'acc-new':()=>accDlg(),'acc-edit':el=>accDlg(el.dataset.id),'cat-new':el=>catDlg(null,el.dataset.parent||''),'cat-edit':el=>catDlg(el.dataset.id),
@@ -2025,8 +2049,8 @@ main.addEventListener('input',e=>{if(e.target.dataset?.pc!=null)e.target._dirty=
 main.addEventListener('mouseup',e=>{const el=e.target;if(el._sel){el._sel=0;e.preventDefault()}});
 main.addEventListener('change',e=>{const el=e.target;
  if(el.dataset.pc!=null){const cat=el.dataset.pc,b=ui.book;const val=el.value.trim()===''?0:parseAmount(el.value);if(isNaN(val)){toast('Bitte eine Zahl eingeben');return}
-  let v=famVec(b,cat);if(el.dataset.m==='all')v=v.map(()=>val);else v[+el.dataset.m]=val;
-  savePlanVec(b,cat,v).catch(err=>{console.error(err);toast('Konnte nicht speichern')});return}if(el.dataset.f&&el.dataset.f!=='q'){ui.f[el.dataset.f]=el.value;ui.limit=200;S.sel.clear();if(el.dataset.f==='per'&&el.value==='year')ui.year=+ui.ym.slice(0,4);render()}if(el.dataset.rm){ui.repMem=el.value;render()}if(el.dataset.clq!=null){}if(el.dataset.split){ui.repSplit=el.checked;render()}});
+  const mem=el.dataset.pm||'';let v=famVec(b,cat,mem);if(el.dataset.m==='all')v=v.map(()=>val);else v[+el.dataset.m]=val;
+  savePlanVec(b,cat,v,mem).catch(err=>{console.error(err);toast('Konnte nicht speichern')});return}if(el.dataset.f&&el.dataset.f!=='q'){ui.f[el.dataset.f]=el.value;ui.limit=200;S.sel.clear();if(el.dataset.f==='per'&&el.value==='year')ui.year=+ui.ym.slice(0,4);render()}if(el.dataset.rm){ui.repMem=el.value;render()}if(el.dataset.clq!=null){}if(el.dataset.split){ui.repSplit=el.checked;render()}if(el.dataset.pl){ui.repPlan=el.checked;render()}});
 dlg.addEventListener('close',()=>{dlg.innerHTML=''});
 addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEWS.includes(v)&&v!==ui.view){ui.view=v;render()}});
 addEventListener('claude:export',e=>{if(ui.view==='buchungen')e.detail.setRows('#txlist',filtered().map(t=>({Datum:dShort(t.d),Konto:accName(t.acc),Gegenkonto:t.to?accName(t.to):'',Kategorie:catName(t.cat),Personen:t.m.map(memName).join(', '),'Empfänger':t.p,Verwendungszweck:t.t,Betrag:eur(t.a)})))});
