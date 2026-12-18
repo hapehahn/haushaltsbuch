@@ -256,6 +256,9 @@ section{background:var(--sheet);border:1px solid var(--line);border-radius:4px;p
 .dglab{position:fixed;left:0;top:0;z-index:999;pointer-events:none;background:var(--p);color:#fff;padding:7px 12px;border-radius:8px;font-size:14px;box-shadow:0 6px 20px rgb(0 0 0/.25);max-width:250px}
 .davon{margin:0 0 6px 6px;padding:2px 0 2px 14px;border-left:2px solid var(--line)}.davon>small{font-size:12px;text-transform:uppercase;letter-spacing:.04em}
 .davon .bud{padding:7px 0}.davon .bud .l b{font-size:14.5px;font-weight:500}.davon .bud .bar{height:5px}
+.ptab td.pin{padding:2px}.ptab td.pin input{width:100%;min-width:54px;box-sizing:border-box;border:1px solid transparent;background:light-dark(#f6f7f9,#1e232b);border-radius:6px;padding:6px 6px;text-align:right;font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+.ptab td.pin input:hover{border-color:var(--line)}.ptab td.pin input:focus{outline:none;border-color:var(--p);background:var(--sheet);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 18%,transparent)}
+.ptab td.pin input::placeholder{color:var(--mut);font-size:12px}.ptab tr.par td.pin input{background:light-dark(#eef0f4,#262c35);font-weight:600}
 .okline{display:block;width:100%;text-align:left;border:1px solid light-dark(#b7e0cf,#2b5a48);background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0);border-radius:8px;padding:9px 14px;margin-bottom:18px;font:inherit;font-weight:500;cursor:pointer}
 .ckhead{border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:16px}.ckhead.ok{background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0)}.ckhead.open{background:light-dark(#f1f4f8,#232a33)}.ckhead.bad{background:light-dark(#fff4e5,#3d3120)}
 .ckl{padding:4px 0}.ck{display:flex;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid var(--line,#e6e8ee)}.ck:first-child{border-top:0}
@@ -730,7 +733,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.29 · 18.12.2026 13:05';
+const APP_VERSION='1.33 · 18.12.2026 13:13';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -893,7 +896,7 @@ function catOpts(b,sel,none='– ohne Kategorie –',leaf=false){
 const memOpts=(sel,none)=>`<option value="">${none}</option>`+mems().map(([id,m])=>`<option value="${esc(id)}"${id===sel?' selected':''}>${esc(m.name)}</option>`).join('');
 
 /* ---------- budgets ---------- */
-const budAmt=(bu,m)=>bu.per==='x'?((bu.mons||[]).map(Number).includes(m)?+bu.amt||0:0):+bu.amt||0;
+const budAmt=(bu,m)=>bu.per==='v'?+(bu.vals||[])[m-1]||0:bu.per==='x'?((bu.mons||[]).map(Number).includes(m)?+bu.amt||0:0):+bu.amt||0;
 const budVec=bu=>Array.from({length:12},(_,i)=>budAmt(bu,i+1));
 const monsTxt=bu=>(bu.mons||[]).map(Number).sort((a,b)=>a-b).map(m=>MON[m-1]).join(', ');
 function budgetRows(b,ym){
@@ -902,11 +905,11 @@ function budgetRows(b,ym){
  const spent=(bu,inc,L)=>(inc?1:-1)*L.reduce((s,t)=>{if(bu.cat?!inCat(t.cat,bu.cat):t.a>=0)return s;if(bu.mem){if(!t.m.includes(bu.mem))return s;return s+t.a/t.m.length}return s+t.a},0);
  return Object.entries(S.budgets).filter(([,x])=>x.b===b).map(([id,bu])=>{
   const inc=S.cats[bu.cat]?.k==='in',s=spent(bu,inc,tx),months=+ym.slice(5,7),amt=budAmt(bu,months);
-  return {id,bu,inc,label:(bu.cat?catPath(bu.cat):'Alle Ausgaben'),mem:bu.mem,s,amt,pct:amt?s/amt:(s>0?1:0),sy:spent(bu,inc,txY),ay:budVec(bu).slice(0,months).reduce((a,v)=>a+v,0),off:bu.per==='x'&&!amt};
+  return {id,bu,inc,label:(bu.cat?catPath(bu.cat):'Alle Ausgaben'),mem:bu.mem,s,amt,pct:amt?s/amt:(s>0?1:0),sy:spent(bu,inc,txY),ay:budVec(bu).slice(0,months).reduce((a,v)=>a+v,0),off:(bu.per==='x'||bu.per==='v')&&!amt};
  }).sort((a,b)=>(a.mem||'').localeCompare(b.mem||'')||b.amt-a.amt);
 }
 function budHtml(r){
- const mt=r.bu?.per==='x'?` <span class="tag">${esc(monsTxt(r.bu))}</span>`:'';
+ const mt=r.bu?.per==='x'?` <span class="tag">${esc(monsTxt(r.bu))}</span>`:r.bu?.per==='v'?' <span class="tag">je Monat</span>':'';
  const w=Math.min(100,Math.max(0,r.pct*100));
  if(r.inc)return `<div class="bud" data-act="bud" data-id="${esc(r.id)}"><div class="l"><b>${esc(r.label)}${mt}${r.mem?` <span class="chip"><i class="dot" style="background:${okColor(S.members[r.mem]?.color)}"></i>${esc(memName(r.mem))}</span>`:''}</b><span><span class="pos">${eur0(r.s)}</span> von ${eur0(r.amt)} erhalten${r.s<r.amt?' · '+eur0(r.amt-r.s)+' offen':''}</span></div><div class="bar"><i style="width:${w}%"></i></div></div>`;
  const over=r.s>r.amt;
@@ -1106,7 +1109,7 @@ function vAufraeumen(){
 }
 function vBudget(){
  const b=ui.book,ym=ui.ym,R0=budgetRows(b,ym),R=R0.filter(r=>!r.off||r.s>0.005),OFF=R0.filter(r=>r.off&&!(r.s>0.005));
- const offHtml=L=>L.length?`<p class="mut" style="font-size:14px;margin:10px 0 0">Nicht in diesem Monat: ${L.map(r=>`<button type="button" class="mem" style="--c:#7a8094" data-act="bud" data-id="${esc(r.id)}">${esc(r.label.split(' › ').pop())}${r.mem?' · '+esc(memName(r.mem)):''} · ${esc(monsTxt(r.bu))} ${eur0(+r.bu.amt||0)}</button>`).join(' ')}</p>`:'';
+ const offHtml=L=>L.length?`<p class="mut" style="font-size:14px;margin:10px 0 0">Nicht in diesem Monat: ${L.map(r=>`<button type="button" class="mem" style="--c:#7a8094" data-act="bud" data-id="${esc(r.id)}">${esc(r.label.split(' › ').pop())}${r.mem?' · '+esc(memName(r.mem)):''} · ${r.bu.per==='v'?budVec(r.bu).map((x,i)=>x?MON[i]+' '+eur0(x):'').filter(Boolean).slice(0,4).join(', '):esc(monsTxt(r.bu))+' '+eur0(+r.bu.amt||0)}</button>`).join(' ')}</p>`:'';
  const fam=R.filter(r=>!r.mem&&!r.inc),per=R.filter(r=>r.mem&&!r.inc),inc=R.filter(r=>r.inc);
  /* a budget on a sub-category inside a budgeted main category is a "davon" part of it */
  const hasFamBud=c=>R0.some(x=>!x.mem&&!x.inc&&x.bu.cat===c);
@@ -1121,11 +1124,51 @@ function vBudget(){
   const rest={...r,id:r.id,label:'übrige Unterkategorien',amt:r2(r.amt-al),s:r2(r.s-sp),bu:{}};rest.pct=rest.amt>0?rest.s/rest.amt:(rest.s>0?1:0);
   return budHtml(r)+`<div class="davon"><small class="mut">davon</small>${kids.map(x=>budHtml(leaf(x))).join('')}${pk.map(x=>budHtml(leaf(x))).join('')}${al>r.amt+0.005?`<p class="neg" style="font-size:13.5px;margin:6px 0">Die Einzelbudgets (${eur0(al)}) sind höher als der Rahmen (${eur0(r.amt)}).</p>`:budHtml(rest)}</div>`};
  const byMem={};for(const r of per)(byMem[r.mem]??=[]).push(r);
- return `<div class="top"><h2>Budget · ${BOOKS[b]}</h2>${mnav(ym)}</div>
+ const tog=`<div class="segc" style="margin-bottom:14px;display:inline-flex"><button data-act="bud-view" data-v="list" aria-pressed="${ui.budView!=='table'}">Übersicht</button><button data-act="bud-view" data-v="table" aria-pressed="${ui.budView==='table'}">Planen als Tabelle</button></div>`;
+ if(ui.budView==='table')return vBudgetTable(tog);
+ return `<div class="top"><h2>Budget · ${BOOKS[b]}</h2>${mnav(ym)}</div>${tog}
  <div class="kpis"><div class="kpi hero"><span>Noch verfügbar im ${MONL[+ym.slice(5,7)-1]}</span><b>${eur0(ta-ts)}</b></div><div class="kpi"><span>Verbraucht</span><b class="${ts>ta?'neg':''}">${eur0(ts)} <small class="mut" style="font-size:16px">von ${eur0(ta)}</small></b></div><div class="kpi"><span>Jahr bis ${MON[+ym.slice(5,7)-1]}</span><b class="${ys>ya?'neg':''}">${eur0(ys)} <small class="mut" style="font-size:16px">von ${eur0(ya)}</small></b></div></div>
  <div class="grid2"><section><h3>Kategorien <small><button class="btn" data-act="bud-new">+ Budget</button></small></h3>${topF.map(famHtml).join('')||(OFF.some(r=>!r.mem&&!r.inc)?'':'<div class="empty">Lege Monatsbudgets für Kategorien an, z.&nbsp;B. Lebensmittel 800&nbsp;€. Ein Budget auf einer Oberkategorie ist der Rahmen für alle Unterkategorien; Budgets auf einzelnen Unterkategorien zeigt die App darunter als „davon“.</div>')}${offHtml(OFF.filter(r=>!r.mem&&!r.inc))}</section>
  <section><h3>Pro Person <small><button class="btn" data-act="bud-new" data-mem="1">+ Personenbudget</button></small></h3>${Object.entries(byMem).map(([m,rs])=>`<h4 style="margin:12px 0 0;font-weight:600"><i class="dot" style="background:${okColor(S.members[m]?.color)}"></i>${esc(memName(m))}</h4>${rs.map(budHtml).join('')}`).join('')||'<div class="empty">Budgets pro Person zählen Buchungen, die mit der Person markiert sind – z.&nbsp;B. Kleidung für ein Kind. Bei mehreren markierten Personen wird der Betrag geteilt.</div>'}${offHtml(OFF.filter(r=>r.mem&&!r.inc))}</section>
  <section><h3>Geplante Einnahmen <small><button class="btn" data-act="bud-new" data-inc="1">+ Einnahme planen</button></small></h3>${inc.map(budHtml).join('')||(OFF.some(r=>r.inc)?'':'<div class="empty">Plant z.&nbsp;B. das Gehalt pro Person oder das Kindergeld, um Soll und Ist zu vergleichen.</div>')}${offHtml(OFF.filter(r=>r.inc))}</section></div>`;
+}
+
+/* ---------- budget as a table: categories × months ---------- */
+const famBuds=(b,cat)=>Object.entries(S.budgets).filter(([,x])=>x.b===b&&(x.cat||'')===cat&&!x.mem);
+const famVec=(b,cat)=>{const v=Array(12).fill(0);for(const [,x] of famBuds(b,cat))budVec(x).forEach((a,i)=>v[i]+=a);return v};
+const fIn=v=>v?String(r2(v)).replace('.',','):'';
+async function savePlanVec(b,cat,vec){
+ vec=vec.map(x=>r2(Math.max(0,+x||0)));const L=famBuds(b,cat),nz=vec.map((x,i)=>x?i+1:0).filter(Boolean);
+ const keep=L[0]?.[0],old=L[0]?.[1]||{};
+ for(const [id] of L.slice(1))await delDoc('budgets',id);
+ if(!nz.length){if(keep)await delDoc('budgets',keep);return}
+ const base={b,cat,mem:''};let d;
+ if(nz.length===12&&vec.every(x=>x===vec[0]))d={...base,per:'m',amt:vec[0]};
+ else if(nz.every(m=>vec[m-1]===vec[nz[0]-1]))d={...base,per:'x',mons:nz,amt:vec[nz[0]-1]};
+ else d={...base,per:'v',vals:vec,amt:r2(vsum(vec)/12)};
+ await setDoc('budgets',keep||uid(),d);
+}
+function vBudgetTable(tog){
+ const b=ui.book,y=+ui.ym.slice(0,4),M=matrix(b,y,''),deep=ui.budDeep!==false;
+ const ist={};for(const r of [...M.ins,...M.outs]){ist[r.id]=vsum(r.v);for(const k of r.kids)ist[k.id]=vsum(k.v)}
+ const curM=y===+today().slice(0,4)?+today().slice(5,7):12;
+ const row=(id,name,lvl,col,hasKids)=>{const v=famVec(b,id),uni=v.every(x=>x===v[0]),kidsSum=hasKids?kidsOf(id).reduce((a,[k])=>a+vsum(famVec(b,k)),0):0,t=vsum(v),is=ist[id]||0;
+  return `<tr class="${lvl?'kid':hasKids&&deep?'par':''}"><td title="${esc(catPath(id))}">${lvl?'':`<i class="dot" style="background:${col}"></i>`}${esc(name)}</td>
+  <td class="pin"><input id="pt-${esc(id)}-a" data-pc="${esc(id)}" data-m="all" inputmode="decimal" value="${uni?fIn(v[0]):''}" placeholder="${uni?'':'versch.'}" aria-label="${esc(name)} je Monat"></td>
+  ${v.map((x,i)=>`<td class="pin"><input id="pt-${esc(id)}-${i}" data-pc="${esc(id)}" data-m="${i}" inputmode="decimal" value="${fIn(x)}" aria-label="${esc(name)} ${MONL[i]}"></td>`).join('')}
+  <td class="tt">${t?eur0(t):'–'}${hasKids&&kidsSum?`<small class="mut" style="display:block;font-weight:400" title="Summe der Budgets der Unterkategorien">davon ${eur0(kidsSum)}${t&&kidsSum>t+0.005?' ⚠':''}</small>`:''}</td>
+  <td class="mut">${is?eur0(is):'–'}</td><td class="mut">${is?eur0(is/curM):'–'}</td></tr>`};
+ const block=(k,label)=>{let h=`<tr class="grp"><td colspan="18">${label}</td></tr>`;
+  for(const [id,c] of tops(b,k)){const ch=kidsOf(id);h+=row(id,c.name,0,catColor(id),ch.length>0);if(deep)for(const [cid,cc] of ch)h+=row(cid,cc.name,1,catColor(cid),false)}
+  const tv=Array(12).fill(0);for(const [id] of tops(b,k)){const own=famVec(b,id),use=vsum(own)?own:kidsOf(id).reduce((a,[cid])=>{famVec(b,cid).forEach((x,i)=>a[i]+=x);return a},Array(12).fill(0));use.forEach((x,i)=>tv[i]+=x)}
+  return {h:h+`<tr class="tot"><td>Summe ${label}</td><td></td>${tv.map(x=>`<td>${x?n0b(x):'·'}</td>`).join('')}<td class="tt">${eur0(vsum(tv))}</td><td class="mut">${eur0(k==='in'?vsum(M.ti):vsum(M.to))}</td><td></td></tr>`,tv}};
+ const n0b=v=>eur0(v).replace(/\s*€/,'');
+ const I=block('in','Einnahmen'),O=block('out','Ausgaben'),res=I.tv.map((x,i)=>x-O.tv[i]);
+ return `<div class="top"><h2>Budget · ${BOOKS[b]}</h2></div>${tog}
+ <div class="filters"><div class="segc"><button data-act="bud-deep" data-v="0" aria-pressed="${!deep}">Oberkategorien</button><button data-act="bud-deep" data-v="1" aria-pressed="${deep}">mit Unterkategorien</button></div></div>
+ <div class="card tblc"><div class="scroll"><table class="hm ptab"><thead><tr><th>Kategorie</th><th>je Monat</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>Plan Jahr</th><th>Ist ${y}</th><th>Ist Ø</th></tr></thead><tbody>
+ ${I.h}${O.h}<tr class="res"><td>Geplantes Ergebnis</td><td></td>${res.map(x=>`<td class="${x<0?'neg':'pos'}">${x?n0b(x):'·'}</td>`).join('')}<td class="tt ${vsum(res)<0?'neg':'pos'}">${eur0(vsum(res))}</td><td class="mut">${eur0(vsum(M.ti)-vsum(M.to))}</td><td></td></tr></tbody></table></div>
+ <p class="mut note2">Beträge pro Monat eintragen – gespeichert wird beim Verlassen des Feldes. „je Monat“ füllt alle zwölf Monate auf einmal; leer oder 0 löscht. Ein Budget auf einer Oberkategorie ist der Rahmen; Budgets auf Unterkategorien sind „davon“ und zählen in den Summen nicht doppelt. Der Plan gilt jedes Jahr gleich. „Ist“ zeigt zum Vergleich die echten Beträge ${y}${curM<12?` bis ${MON[curM-1]} (Ø über ${curM} Monate)`:''}. Personenbudgets bearbeitet ihr in der Übersicht.</p></div>`;
 }
 
 function planVec(b,cat,mem){
@@ -1262,13 +1305,13 @@ function render(){
  $('#sync').className=S.status==='ok'?'ok':S.status==='err'?'err':'';
  $('#sync').title=S.status==='ok'?'Gespeichert & synchron':S.status==='err'?'Speicher nicht erreichbar':'Lade …';
  if(S.status==='nodb'){main.innerHTML=`<div class="empty"><h3 style="margin-bottom:8px">Speicher nicht verfügbar</h3>Bitte die Seite neu laden.</div>`;return}
- const ae=document.activeElement,aid=ae&&ae.id&&main.contains(ae)?ae.id:null,ss=aid&&ae.selectionStart;
+ const ae=document.activeElement,aid=ae&&ae.id&&main.contains(ae)?ae.id:null,ss=aid&&ae.selectionStart,av=aid&&ae.dataset?.pc!=null&&ae._dirty?ae.value:null,ase=aid&&ae.selectionEnd;
  const fn={pruefen:vPruefen,aufraeumen:vAufraeumen,uebersicht:vUebersicht,buchungen:vBuchungen,budget:vBudget,auswertung:vAuswertung,darlehen:vDarlehen,einstellungen:vEinstellungen}[ui.view];
  let html=fn();
  if(S.status==='loading')html=`<p class="mut">Daten werden geladen …</p>`+html;
  if(S.status==='slow')html=`<div class="note" style="margin-bottom:12px">Der Speicher antwortet noch nicht – die Anzeige ist evtl. nicht aktuell.</div>`+html;
  main.innerHTML=html;
- if(aid){const el=document.getElementById(aid);if(el){el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss)}catch(e){}}}
+ if(aid){const el=document.getElementById(aid);if(el){if(av!=null)el.value=av;S.refocus=1;el.focus();S.refocus=0;try{if(ss!=null)el.setSelectionRange(ss,av!=null?ase:ss)}catch(e){}}}
 }
 
 /* ---------- transaction dialog ---------- */
@@ -1380,10 +1423,10 @@ function budDlg(id,withMem,inc){
  const bu=id?S.budgets[id]:{b:ui.book,mem:withMem?(mems()[0]?.[0]||''):'',per:'m',cat:inc?(catsOf(ui.book,'in')[0]?.[0]||''):''};
  const val={...bu,per:bu.per||'m',mons:(bu.mons||[+ui.ym.slice(5,7)]).map(String),v:bu.per==='y'?r2((+bu.amt||0)*12):(+bu.amt||'')};
  formDlg({title:id?'Budget bearbeiten':inc?'Einnahme planen':'Neues Budget',val,fields:[{k:'cat',label:'Kategorie (Ausgabe oder Einnahme)',type:'select',opts:catOpts(bu.b,bu.cat||'','Alle Ausgaben')},{k:'mem',label:'Für Person (optional – zählt markierte Buchungen)',type:'select',opts:memOpts(bu.mem||'','Ganze Familie / alle')+(id?'':'<option value="_each">Jede Person einzeln (Betrag je Person)</option>')},
-  {k:'per',label:'Betrag gilt',type:'select',opts:[['m','pro Monat (jeden Monat gleich)'],['y','pro Jahr (wird auf 12 Monate verteilt)'],['x','nur in bestimmten Monaten (z. B. einmal im April)']]},
+  {k:'per',label:'Betrag gilt',type:'select',opts:[['m','pro Monat (jeden Monat gleich)'],['y','pro Jahr (wird auf 12 Monate verteilt)'],['x','nur in bestimmten Monaten (z. B. einmal im April)'],...(bu.per==='v'?[['v','je Monat unterschiedlich (in der Tabelle bearbeiten)']]:[])]},
   {k:'mons',label:'In welchen Monaten?',type:'chips',opts:MON.map((m,i)=>[String(i+1),m]),show:v=>v.per==='x'},
-  {k:'v',label:'Betrag in € (je Monat bzw. Jahr)',type:'num',ph:'z. B. 150'}],
-  onSave:async v=>{if(!(v.v>0))return 'Bitte einen Betrag eingeben';if(v.per==='x'&&!v.mons.length)return 'Bitte mindestens einen Monat wählen';
+  {k:'v',label:'Betrag in € (je Monat bzw. Jahr)',type:'num',ph:'z. B. 150',show:v=>v.per!=='v'}],
+  onSave:async v=>{if(v.per==='v')return setDoc('budgets',id,{...bu,cat:v.cat,mem:v.mem});if(!(v.v>0))return 'Bitte einen Betrag eingeben';if(v.per==='x'&&!v.mons.length)return 'Bitte mindestens einen Monat wählen';
    const d={b:bu.b,cat:v.cat,mem:v.mem,per:v.per,amt:v.per==='y'?v.v/12:v.v};if(v.per==='x')d.mons=v.mons.map(Number).sort((a,b)=>a-b);
    if(v.mem==='_each'){for(const [m] of mems())await setDoc('budgets',uid(),{...d,mem:m});return}
    return setDoc('budgets',id||uid(),d)},onDel:id&&(()=>delDoc('budgets',id))});
@@ -1925,6 +1968,7 @@ const A={
  xlsx:()=>exportXlsx(),restore:()=>restoreDlg(),
  'hhb-sync':async()=>{await window.HHB.sync();render();toast(window.HHB.info().err||'Synchronisiert')},'hhb-change':()=>window.HHB.change(),'hhb-out':()=>window.HHB.signOut(),
  'folder-save':async()=>{const v=($('#set-folder')?.value||'').trim();if(v&&!/^https:\/\/[^\s"'<>]+$/i.test(v))return toast('Bitte einen Link beginnend mit https:// eintragen');try{await S.db.doc('meta/settings').set({...(S.settings||{}),folder:v});S.folderDraft=null;toast(v?'Ordner-Link gespeichert – gilt für alle':'Ordner-Link entfernt')}catch(e){werr(e)}},'xls-import':()=>xlsImportDlg(),'fb-import':()=>fbImportDlg(),json:()=>exportJson(),close:closeDlg,seed:()=>seed(),
+ 'bud-view':el=>{ui.budView=el.dataset.v;render()},'bud-deep':el=>{ui.budDeep=el.dataset.v==='1';render()},
  'bud-new':el=>budDlg(null,!!el.dataset.mem,!!el.dataset.inc),bud:el=>budDlg(el.dataset.id),
  'acc-new':()=>accDlg(),'acc-edit':el=>accDlg(el.dataset.id),'cat-new':el=>catDlg(null,el.dataset.parent||''),'cat-edit':el=>catDlg(el.dataset.id),
  'mem-new':()=>memDlg(),'mem-edit':el=>memDlg(el.dataset.id),'rule-new':()=>ruleDlg(),'rule-edit':el=>ruleDlg(el.dataset.id),
@@ -1974,7 +2018,15 @@ document.addEventListener('pointerup',e=>dgEnd(e,true));document.addEventListene
 document.addEventListener('click',e=>{if(Date.now()-DGend<400||e.target.closest('.catl .dragh')){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el&&el.dataset.act==='cat-new')e.stopPropagation();if(!el)return;const f=A[el.dataset.act];if(f){if(el.tagName==='A')e.preventDefault();f(el,e)}});
 main.addEventListener('input',e=>{const el=e.target;if(el.dataset.clq){ui.cl.q=el.value;ui.cl.limit=0;render();return}if(el.id==='set-folder')S.folderDraft=el.value;if(el.dataset.f==='q'){ui.f.q=el.value;ui.limit=200;render()}});
-main.addEventListener('change',e=>{const el=e.target;if(el.dataset.f&&el.dataset.f!=='q'){ui.f[el.dataset.f]=el.value;ui.limit=200;S.sel.clear();if(el.dataset.f==='per'&&el.value==='year')ui.year=+ui.ym.slice(0,4);render()}if(el.dataset.rm){ui.repMem=el.value;render()}if(el.dataset.clq!=null){}if(el.dataset.split){ui.repSplit=el.checked;render()}});
+main.addEventListener('keydown',e=>{const el=e.target;if(el.dataset?.pc==null||e.key!=='Enter')return;e.preventDefault();
+ const ins=[...main.querySelectorAll(`input[data-m="${el.dataset.m}"]`)],i=ins.indexOf(el),nx=ins[i+(e.shiftKey?-1:1)];el.dispatchEvent(new Event('change',{bubbles:true}));if(nx){nx.focus();nx.select()}});
+main.addEventListener('focusin',e=>{const el=e.target;if(el.dataset?.pc==null||S.refocus)return;try{el.select();el._sel=1}catch(_){}});
+main.addEventListener('input',e=>{if(e.target.dataset?.pc!=null)e.target._dirty=1});
+main.addEventListener('mouseup',e=>{const el=e.target;if(el._sel){el._sel=0;e.preventDefault()}});
+main.addEventListener('change',e=>{const el=e.target;
+ if(el.dataset.pc!=null){const cat=el.dataset.pc,b=ui.book;const val=el.value.trim()===''?0:parseAmount(el.value);if(isNaN(val)){toast('Bitte eine Zahl eingeben');return}
+  let v=famVec(b,cat);if(el.dataset.m==='all')v=v.map(()=>val);else v[+el.dataset.m]=val;
+  savePlanVec(b,cat,v).catch(err=>{console.error(err);toast('Konnte nicht speichern')});return}if(el.dataset.f&&el.dataset.f!=='q'){ui.f[el.dataset.f]=el.value;ui.limit=200;S.sel.clear();if(el.dataset.f==='per'&&el.value==='year')ui.year=+ui.ym.slice(0,4);render()}if(el.dataset.rm){ui.repMem=el.value;render()}if(el.dataset.clq!=null){}if(el.dataset.split){ui.repSplit=el.checked;render()}});
 dlg.addEventListener('close',()=>{dlg.innerHTML=''});
 addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEWS.includes(v)&&v!==ui.view){ui.view=v;render()}});
 addEventListener('claude:export',e=>{if(ui.view==='buchungen')e.detail.setRows('#txlist',filtered().map(t=>({Datum:dShort(t.d),Konto:accName(t.acc),Gegenkonto:t.to?accName(t.to):'',Kategorie:catName(t.cat),Personen:t.m.map(memName).join(', '),'Empfänger':t.p,Verwendungszweck:t.t,Betrag:eur(t.a)})))});
