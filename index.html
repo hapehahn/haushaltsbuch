@@ -265,6 +265,8 @@ section{background:var(--sheet);border:1px solid var(--line);border-radius:4px;p
 table.hm tr.prow td,table.hm tr.drow td{font-size:12.5px;padding-top:1px;padding-bottom:1px;border-top:0;background:none!important;box-shadow:none}
 table.hm tr.prow td{color:var(--mut)}table.hm tr.prow td.f{font-style:italic;opacity:.7}table.hm tr.prow td:first-child,table.hm tr.drow td:first-child{padding-left:22px;color:var(--mut);font-size:12px}
 table.hm tr.plk td:first-child{padding-left:40px}table.hm tr.drow td.pos{color:var(--teal,#0f8b8d)}table.hm tr.drow{border-bottom:1px solid var(--line)}
+.vd{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;line-height:1.35}
+.vd.ok{background:light-dark(#dcf3e8,#173b2e);color:light-dark(#11704f,#7fd3b0)}.vd.bad{background:light-dark(#fde4e1,#4a2020);color:light-dark(#b42318,#ff9b8f)}
 .okline{display:block;width:100%;text-align:left;border:1px solid light-dark(#b7e0cf,#2b5a48);background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0);border-radius:8px;padding:9px 14px;margin-bottom:18px;font:inherit;font-weight:500;cursor:pointer}
 .ckhead{border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:16px}.ckhead.ok{background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0)}.ckhead.open{background:light-dark(#f1f4f8,#232a33)}.ckhead.bad{background:light-dark(#fff4e5,#3d3120)}
 .ckl{padding:4px 0}.ck{display:flex;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid var(--line,#e6e8ee)}.ck:first-child{border-top:0}
@@ -739,7 +741,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.37 · 18.12.2026 13:23';
+const APP_VERSION='1.39 · 18.12.2026 13:32';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1193,6 +1195,11 @@ function planVec(b,cat,mem){
  for(const x of use)budVec(x).forEach((a,i)=>v[i]+=a);return v;
 }
 const vsum=v=>v.reduce((a,x)=>a+x,0);
+/* deviation as a plain-language badge: d>0 always means "better than planned" */
+const verdict=(d,kind)=>{if(Math.abs(d)<0.5)return '<span class="vd ok" title="genau im Plan">✓ im Plan</span>';const a=eur0(Math.abs(d)),good=d>0;
+ const w=kind==='in'?(good?'mehr':'weniger'):kind==='res'?(good?'besser':'schlechter'):(good?'gespart':'überzogen');
+ const tip=kind==='in'?(good?'mehr eingenommen als geplant':'weniger eingenommen als geplant'):kind==='res'?(good?'Ergebnis besser als geplant':'Ergebnis schlechter als geplant'):(good?'weniger ausgegeben als geplant':'mehr ausgegeben als geplant');
+ return `<span class="vd ${good?'ok':'bad'}" title="${tip}">${good?'✓':'⚠'} ${a} ${w}</span>`};
 function matrix(b,year,mem){
  const res={},resM={};const y=String(year);
  for(const t of txAll){
@@ -1227,23 +1234,23 @@ function vAuswertung(){
  const colOf=r=>r.id==='_none'?'#98a2b3':catColor(r.id);
  const cells=(r,mem)=>{const mm=Math.max(1,...r.v.map(Math.abs));return r.v.map((v,i)=>`<td class="c${nz(v)?'':' z'}" data-act="drill" data-cat="${esc(r.id)}" data-m="${i}"${mem!=null?` data-mem="${esc(mem)}"`:''} style="--h:${nz(v)?Math.round(6+Math.abs(v)/mm*26):0}%">${nz(v)?n0(v):'·'}</td>`).join('')};
  /* ---- EÜR table ---- */
- const showPl=hasPlan&&ui.repPlan&&view==='eur',fut=i=>y>cy||(y===cy&&i>=cm),toDate=pv=>pv.slice(0,mcount).reduce((a,x)=>a+x,0);
+ const showPl=hasPlan&&ui.repPlan&&view==='eur',xc=hasPlan&&!showPl,fut=i=>y>cy||(y===cy&&i>=cm),toDate=pv=>pv.slice(0,mcount).reduce((a,x)=>a+x,0);
  const sg=v=>(v>0?'+':v<0?'−':'')+n0(Math.abs(v));
- const planRows=(v,pv,inc,lvl)=>{if(!pv||!pv.some(nz))return '';const pd=toDate(pv),id=toDate(v),dev=inc?id-pd:pd-id;
-  return `<tr class="prow${lvl?' plk':''}"><td>Plan</td>${pv.map((p,i)=>`<td class="${fut(i)?'f':''}">${nz(p)?n0(p):'·'}</td>`).join('')}<td class="tt">${eur0(s(pv))}</td><td>${eur0(s(pv)/12)}</td>${hasPlan?'<td></td><td></td>':''}</tr>
-  <tr class="drow${lvl?' plk':''}"><td>Abweichung</td>${pv.map((p,i)=>{if(fut(i)||!nz(p)&&!nz(v[i]))return '<td class="z">·</td>';const d=inc?v[i]-p:p-v[i];return `<td class="${d<-0.5?'neg':d>0.5?'pos':'mut'}" title="${MONL[i]}: Ist ${eur(v[i])} · Plan ${eur(p)}">${Math.abs(d)<0.5?'±0':sg(d)}</td>`}).join('')}<td class="tt ${dev<-0.5?'neg':'pos'}" title="bis ${MONL[Math.max(0,mcount-1)]}">${sg(dev)} €</td><td></td>${hasPlan?'<td></td><td></td>':''}</tr>`};
+ const planRows=(v,pv,inc,lvl,kind)=>{kind=kind||(inc?'in':'out');if(!pv||!pv.some(nz))return '';const pd=toDate(pv),id=toDate(v),dev=inc?id-pd:pd-id;
+  return `<tr class="prow${lvl?' plk':''}"><td>Plan</td>${pv.map((p,i)=>`<td class="${fut(i)?'f':''}">${nz(p)?n0(p):'·'}</td>`).join('')}<td class="tt">${eur0(s(pv))}</td><td>${eur0(s(pv)/12)}</td>${xc?'<td></td><td></td>':''}</tr>
+  <tr class="drow${lvl?' plk':''}"><td>Abweichung</td>${pv.map((p,i)=>{if(fut(i)||!nz(p)&&!nz(v[i]))return '<td class="z">·</td>';const d=inc?v[i]-p:p-v[i];return `<td class="${d<-0.5?'neg':d>0.5?'pos':'mut'}" title="${MONL[i]}: Ist ${eur(v[i])} · Plan ${eur(p)} · ${Math.abs(d)<0.5?'im Plan':d>0?(kind==='out'?'gespart':'besser als geplant'):(kind==='out'?'überzogen':'schlechter als geplant')}">${Math.abs(d)<0.5?'±0':sg(d)}</td>`}).join('')}<td class="tt" title="bis ${MONL[Math.max(0,mcount-1)]}">${verdict(dev,kind)}</td><td></td>${xc?'<td></td><td></td>':''}</tr>`};
  const eurRow=(r,inc,lvl)=>{const t=s(r.v),col=colOf(r),grp=r.kids.length&&deep;
-  return `<tr class="${lvl?'kid':grp?'par':''}" style="--c:${col}"><td title="${esc(r.name)}">${lvl?'':`<i class="dot" style="background:${col}"></i>`}${esc(r.name)}</td>${cells(r)}<td class="tt">${nz(t)?eur0(t):'–'}</td><td class="mut">${nz(t)&&mcount?eur0(t/mcount):'–'}</td>${hasPlan?`<td class="mut">${r.plan?eur0(r.plan):'–'}</td><td class="${r.plan?((inc?t-r.plan:r.plan-t)<0?'neg':'pos'):''}">${r.plan?eur0(inc?t-r.plan:r.plan-t):'–'}</td>`:''}</tr>`
+  return `<tr class="${lvl?'kid':grp?'par':''}" style="--c:${col}"><td title="${esc(r.name)}">${lvl?'':`<i class="dot" style="background:${col}"></i>`}${esc(r.name)}</td>${cells(r)}<td class="tt">${nz(t)?eur0(t):'–'}</td><td class="mut">${nz(t)&&mcount?eur0(t/mcount):'–'}</td>${xc?`<td class="mut">${r.plan?eur0(r.plan):'–'}</td><td>${r.plan?verdict(inc?t-r.plan:r.plan-t,inc?'in':'out'):'–'}</td>`:''}</tr>`
    +(showPl?planRows(r.v,r.pv,inc,lvl):'')
    +(grp?r.kids.map(k=>eurRow(k,inc,1)).join(''):'')
-   +(ui.repSplit&&!ui.repMem&&!grp?r.subs.map(x=>`<tr class="sub"><td>${esc(x.name)}</td>${cells({...x,id:r.id},x.mem)}<td class="tt">${eur0(s(x.v))}</td><td></td>${hasPlan?'<td></td><td></td>':''}</tr>`).join(''):'')};
- const ncol=12+3+(hasPlan?2:0);
- const totRow=(l,v,cls,plan,inc)=>`<tr class="${cls}"><td>${l}</td>${v.map(x=>`<td class="${cls==='res'?(x<0?'neg':'pos'):''}">${nz(x)?n0(x):'·'}</td>`).join('')}<td class="tt ${cls==='res'?(s(v)<0?'neg':'pos'):''}">${eur0(s(v))}</td><td class="mut">${mcount?eur0(s(v)/mcount):'–'}</td>${hasPlan?`<td class="mut">${plan?eur0(plan):'–'}</td><td class="${plan?((inc?s(v)-plan:plan-s(v))<0?'neg':'pos'):''}">${plan?eur0(inc?s(v)-plan:plan-s(v)):'–'}</td>`:''}</tr>`;
+   +(ui.repSplit&&!ui.repMem&&!grp?r.subs.map(x=>`<tr class="sub"><td>${esc(x.name)}</td>${cells({...x,id:r.id},x.mem)}<td class="tt">${eur0(s(x.v))}</td><td></td>${xc?'<td></td><td></td>':''}</tr>`).join(''):'')};
+ const ncol=12+3+(xc?2:0);
+ const totRow=(l,v,cls,plan,inc)=>`<tr class="${cls}"><td>${l}</td>${v.map(x=>`<td class="${cls==='res'?(x<0?'neg':'pos'):''}">${nz(x)?n0(x):'·'}</td>`).join('')}<td class="tt ${cls==='res'?(s(v)<0?'neg':'pos'):''}">${eur0(s(v))}</td><td class="mut">${mcount?eur0(s(v)/mcount):'–'}</td>${xc?`<td class="mut">${plan?eur0(plan):'–'}</td><td>${plan?verdict(inc?s(v)-plan:plan-s(v),inc?'in':'out'):'–'}</td>`:''}</tr>`;
  const sumPv=rows=>Array.from({length:12},(_,i)=>rows.reduce((a,r)=>a+((r.pv||[])[i]||0),0)),PVi=sumPv(M.ins),PVo=sumPv(M.outs);
- const eurTbl=`<div class="card tblc"><div class="scroll"><table class="hm"><thead><tr><th>Kategorie</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>Summe</th><th>Ø Monat</th>${hasPlan?'<th>Plan</th><th>Abw.</th>':''}</tr></thead><tbody>
+ const eurTbl=`<div class="card tblc"><div class="scroll"><table class="hm"><thead><tr><th>Kategorie</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>Summe</th><th>Ø Monat</th>${xc?'<th>Plan</th><th>Abw.</th>':''}</tr></thead><tbody>
   <tr class="grp"><td colspan="${ncol}">Einnahmen</td></tr>${M.ins.map(r=>eurRow(r,true,0)).join('')}${totRow('Summe Einnahmen',M.ti,'tot',0,true)}${showPl?planRows(M.ti,PVi,true,0):''}
   <tr class="grp"><td colspan="${ncol}">Ausgaben</td></tr>${M.outs.map(r=>eurRow(r,false,0)).join('')}${totRow('Summe Ausgaben',M.to,'tot',0,false)}${showPl?planRows(M.to,PVo,false,0):''}
-  ${totRow(res>=0?'Überschuss':'Fehlbetrag',M.res,'res',0,true)}${showPl?planRows(M.res,PVi.map((x,i)=>x-PVo[i]),true,0):''}</tbody></table></div><p class="mut note2">Beträge in €. Je kräftiger die Farbe, desto größer der Betrag im Vergleich zu den anderen Monaten. Tippen zeigt die Buchungen.${showPl?' <b>Plan</b> zeigt das Budget je Monat (kommende Monate grau), <b>Abweichung</b> ist positiv, wenn es besser als geplant lief (mehr Einnahmen bzw. weniger Ausgaben); die Summe der Abweichung gilt bis '+MONL[Math.max(0,mcount-1)]+'.':''}</p></div>`;
+  ${totRow(res>=0?'Überschuss':'Fehlbetrag',M.res,'res',0,true)}${showPl?planRows(M.res,PVi.map((x,i)=>x-PVo[i]),true,0,'res'):''}</tbody></table></div><p class="mut note2">Beträge in €. Je kräftiger die Farbe, desto größer der Betrag im Vergleich zu den anderen Monaten. Tippen zeigt die Buchungen.${showPl?' <b>Plan</b> zeigt das Budget je Monat (kommende Monate grau), <b>Abweichung</b>: + (grün) heißt besser als geplant, − (rot) schlechter. In der Summe steht es ausgeschrieben: <span class=\"vd ok\">✓ gespart</span> bzw. <span class=\"vd ok\">✓ mehr</span> eingenommen, <span class=\"vd bad\">⚠ überzogen</span> bzw. <span class=\"vd bad\">⚠ weniger</span> eingenommen – gerechnet bis '+MONL[Math.max(0,mcount-1)]+'.':''}</p></div>`;
  /* ---- plan vs actual with month columns ---- */
  const pmRow=(r,inc,lvl)=>{const PV=r.pv||Array(12).fill(r.plan/12),t=s(r.v),done=mcount,uni=PV.every(x=>Math.abs(x-PV[0])<0.005),nzM=PV.map((x,i)=>x?i:-1).filter(i=>i>=0);
   const pmLab=!r.plan?'–':uni?n0(PV[0]):nzM.length<=3?nzM.map(i=>`${MON[i]} ${n0(PV[i])}`).join(' · '):'Ø '+n0(r.plan/12);
@@ -1252,7 +1259,7 @@ function vAuswertung(){
    const d=inc?v-pm:pm-v,q=Math.min(1,Math.abs(d)/pm),good=d>=0;
    return `<td class="pc ${good?'ok':'bad'}" data-act="drill" data-cat="${esc(r.id)}" data-m="${i}" style="--q:${Math.round(10+q*40)}%" title="${MONL[i]}: Ist ${eur(v)} · Plan ${eur(pm)} · ${good?'':'über Plan '}${eur(Math.abs(d))}${good?' Luft':''}">${nz(v)?n0(v):'0'}</td>`};
   const pm=r.plan,pl=PV.slice(0,done).reduce((a,x)=>a+x,0),dev=inc?t-pl:pl-t;
-  return `<tr class="${lvl?'kid':r.kids.length&&deep?'par':''}"><td title="${esc(r.name)}">${lvl?'':`<i class="dot" style="background:${colOf(r)}"></i>`}${esc(r.name)}</td><td class="mut" style="white-space:nowrap">${pmLab}</td>${r.v.map(cell).join('')}<td class="tt">${eur0(t)}</td><td class="mut">${pm?eur0(pl):'–'}</td><td class="${pm?(dev<0?'neg':'pos'):''}">${pm?eur0(dev):'–'}</td><td class="mut">${pm&&pl?Math.round(t/pl*100)+' %':'–'}</td></tr>`
+  return `<tr class="${lvl?'kid':r.kids.length&&deep?'par':''}"><td title="${esc(r.name)}">${lvl?'':`<i class="dot" style="background:${colOf(r)}"></i>`}${esc(r.name)}</td><td class="mut" style="white-space:nowrap">${pmLab}</td>${r.v.map(cell).join('')}<td class="tt">${eur0(t)}</td><td class="mut">${pm?eur0(pl):'–'}</td><td>${pm?verdict(dev,inc?'in':'out'):'–'}</td><td class="mut">${pm&&pl?Math.round(t/pl*100)+' %':'–'}</td></tr>`
    +(deep&&r.kids.length?r.kids.filter(k=>k.plan||r.ownPlan||s(k.v)).map(k=>pmRow(k,inc,1)).join(''):'')};
  const pmBlock=(rows,inc,label)=>{const L=rows.filter(r=>r.plan||r.kids.some(k=>k.plan));const rest=rows.filter(r=>!L.includes(r));const rv=MON.map((_,i)=>rest.reduce((x,r)=>x+r.v[i],0));
   if(!L.length)return '';
