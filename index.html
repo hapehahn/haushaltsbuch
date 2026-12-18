@@ -715,7 +715,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.14 · 18.12.2026 08:51';
+const APP_VERSION='1.15 · 18.12.2026 08:56';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -977,8 +977,8 @@ function vBuchungen(){
  </div>
  <div class="filters acts2"><button class="btn pri dk" data-act="new-tx">+ Buchung</button><button class="btn" data-act="new-tr">↔ Umbuchung</button><button class="btn" data-act="import">Import</button><button class="btn" data-act="nav" data-v="aufraeumen">Aufräumen</button><button class="btn dk" data-act="xlsx">Excel-Export</button></div>
  ${S.sel.size?`<div class="bulk"><b>${S.sel.size} ausgewählt</b><button class="btn" data-act="bulk-cat">Kategorie</button><button class="btn" data-act="bulk-mem">Personen</button><button class="btn" data-act="bulk-tr" title="Gegenbuchungen auf zwei Konten zu einer Umbuchung zusammenfassen">↔ Umbuchung</button><button class="btn" data-act="bulk-del" id="bulkdel">Löschen</button><button class="btn" data-act="bulk-none">Aufheben</button></div>`:''}
- <div class="sum"><span class="st"><small>Buchungen</small><b>${L.length}</b></span><span class="st"><small>Einnahmen</small><b class="pos">${eur(inc)}</b></span><span class="st"><small>Ausgaben</small><b class="neg">${eur(-out)}</b></span><span class="st"><small>Saldo</small><b class="${inc+out<0?'neg':'pos'}">${eur(inc+out)}</b></span>${f.acc?`<span class="st"><small>Kontostand heute</small><b>${eur(balance(f.acc))}</b></span>`:''}<label class="chk" style="margin-left:auto"><input type="checkbox" data-act="sel-all"${L.length&&L.every(t=>S.sel.has(t.id))?' checked':''}> alle auswählen</label></div>
- <p class="sumline"><b>${L.length}</b> Buchungen · <span class="pos">+${eur(inc).replace('-','')}</span> · <span class="neg">${eur(out)}</span> · Saldo <b class="${inc+out<0?'neg':'pos'}">${eur(inc+out)}</b>${f.acc?` · Stand ${eur(balance(f.acc))}`:''}</p>
+ <div class="sum"><span class="st"><small>Buchungen</small><b>${L.length}</b></span><span class="st"><small>Einnahmen</small><b class="pos">${eur(inc)}</b></span><span class="st"><small>Ausgaben</small><b class="neg">${eur(-out)}</b></span><span class="st"><small>Saldo</small><b class="${inc+out<0?'neg':'pos'}">${eur(inc+out)}</b></span>${(()=>{const T=L.filter(t=>t.to);return T.length?`<span class="st"><small>Umbuchungen (je 1 Buchung für beide Konten)</small><b>${T.length} · ${eur(T.reduce((x,t)=>x+t.a,0))}</b></span>`:''})()}${f.acc?`<span class="st"><small>Kontostand heute</small><b>${eur(balance(f.acc))}</b></span>`:''}<label class="chk" style="margin-left:auto"><input type="checkbox" data-act="sel-all"${L.length&&L.every(t=>S.sel.has(t.id))?' checked':''}> alle auswählen</label></div>
+ <p class="sumline"><b>${L.length}</b> Buchungen · <span class="pos">+${eur(inc).replace('-','')}</span> · <span class="neg">${eur(out)}</span> · Saldo <b class="${inc+out<0?'neg':'pos'}">${eur(inc+out)}</b>${L.some(t=>t.to)?` · ${L.filter(t=>t.to).length} Umbuchungen`:''}${f.acc?` · Stand ${eur(balance(f.acc))}`:''}</p>
  <div class="list" id="txlist">${html||'<div class="empty">Keine Buchungen in diesem Zeitraum.</div>'}</div>
  ${L.length>ui.limit?`<p><button class="btn" data-act="more">Weitere ${Math.min(200,L.length-ui.limit)} anzeigen</button></p>`:''}`;
 }
