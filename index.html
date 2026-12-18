@@ -56,7 +56,7 @@ nav.tabs svg{display:none}
 </style>
 <header>
  <div class="hrow">
-  <h1><span class="logo" aria-hidden="true">€</span>Haushaltsbuch<small id="ver" title="App-Version"></small></h1>
+  <h1><span class="logo" aria-hidden="true">€</span><span id="appname">Haushaltsbuch</span><small id="ver" title="App-Version"></small></h1>
   <nav class="tabs" id="tabs">
   <button data-act="nav" data-v="uebersicht"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Start</button>
   <button data-act="nav" data-v="buchungen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Buchungen</button>
@@ -741,7 +741,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.39 · 18.12.2026 13:32';
+const APP_VERSION='1.40 · 18.12.2026 15:41';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -904,6 +904,9 @@ function catOpts(b,sel,none='– ohne Kategorie –',leaf=false){
 const memOpts=(sel,none)=>`<option value="">${none}</option>`+mems().map(([id,m])=>`<option value="${esc(id)}"${id===sel?' selected':''}>${esc(m.name)}</option>`).join('');
 
 /* ---------- budgets ---------- */
+/* budgets belong to a year (field y); older budgets without y count as 2026, the first year */
+const BUD_Y0=2026,budY=x=>+x.y||BUD_Y0,curPY=()=>+ui.ym.slice(0,4);
+const budsY=(b,y)=>Object.entries(S.budgets).filter(([,x])=>x.b===b&&budY(x)===y);
 const budAmt=(bu,m)=>bu.per==='v'?+(bu.vals||[])[m-1]||0:bu.per==='x'?((bu.mons||[]).map(Number).includes(m)?+bu.amt||0:0):+bu.amt||0;
 const budVec=bu=>Array.from({length:12},(_,i)=>budAmt(bu,i+1));
 const monsTxt=bu=>(bu.mons||[]).map(Number).sort((a,b)=>a-b).map(m=>MON[m-1]).join(', ');
@@ -911,7 +914,7 @@ function budgetRows(b,ym){
  const tx=txAll.filter(t=>t.b===b&&!t.to&&t.d.startsWith(ym));
  const yr=ym.slice(0,4),txY=txAll.filter(t=>t.b===b&&!t.to&&t.d.startsWith(yr)&&t.d.slice(0,7)<=ym);
  const spent=(bu,inc,L)=>(inc?1:-1)*L.reduce((s,t)=>{if(bu.cat?!inCat(t.cat,bu.cat):t.a>=0)return s;if(bu.mem){if(!t.m.includes(bu.mem))return s;return s+t.a/t.m.length}return s+t.a},0);
- return Object.entries(S.budgets).filter(([,x])=>x.b===b).map(([id,bu])=>{
+ return budsY(b,+yr).map(([id,bu])=>{
   const inc=S.cats[bu.cat]?.k==='in',s=spent(bu,inc,tx),months=+ym.slice(5,7),amt=budAmt(bu,months);
   return {id,bu,inc,label:(bu.cat?catPath(bu.cat):'Alle Ausgaben'),mem:bu.mem,s,amt,pct:amt?s/amt:(s>0?1:0),sy:spent(bu,inc,txY),ay:budVec(bu).slice(0,months).reduce((a,v)=>a+v,0),off:(bu.per==='x'||bu.per==='v')&&!amt};
  }).sort((a,b)=>(a.mem||'').localeCompare(b.mem||'')||b.amt-a.amt);
@@ -1133,8 +1136,9 @@ function vBudget(){
   return budHtml(r)+`<div class="davon"><small class="mut">davon</small>${kids.map(x=>budHtml(leaf(x))).join('')}${pk.map(x=>budHtml(leaf(x))).join('')}${al>r.amt+0.005?`<p class="neg" style="font-size:13.5px;margin:6px 0">Die Einzelbudgets (${eur0(al)}) sind höher als der Rahmen (${eur0(r.amt)}).</p>`:budHtml(rest)}</div>`};
  const byMem={};for(const r of per)(byMem[r.mem]??=[]).push(r);
  const tog=`<div class="segc" style="margin-bottom:14px;display:inline-flex"><button data-act="bud-view" data-v="list" aria-pressed="${ui.budView!=='table'}">Übersicht</button><button data-act="bud-view" data-v="table" aria-pressed="${ui.budView==='table'}">Planen als Tabelle</button></div>`;
- if(ui.budView==='table')return vBudgetTable(tog);
- return `<div class="top"><h2>Budget · ${BOOKS[b]}</h2>${mnav(ym)}</div>${tog}
+ const py=curPY(),copyBan=!budsY(ui.book,py).length&&budsY(ui.book,py-1).length?`<div class="banner"><span>Für <b>${py}</b> ist noch kein Budget festgelegt.</span><button class="btn pri" data-act="bud-copy" data-y="${py}" data-from="${py-1}">Budget aus ${py-1} übernehmen</button></div>`:'';
+ if(ui.budView==='table')return vBudgetTable(tog,copyBan);
+ return `<div class="top"><h2>Budget · ${BOOKS[b]}</h2>${mnav(ym)}</div>${tog}${copyBan}
  <div class="kpis"><div class="kpi hero"><span>Noch verfügbar im ${MONL[+ym.slice(5,7)-1]}</span><b>${eur0(ta-ts)}</b></div><div class="kpi"><span>Verbraucht</span><b class="${ts>ta?'neg':''}">${eur0(ts)} <small class="mut" style="font-size:16px">von ${eur0(ta)}</small></b></div><div class="kpi"><span>Jahr bis ${MON[+ym.slice(5,7)-1]}</span><b class="${ys>ya?'neg':''}">${eur0(ys)} <small class="mut" style="font-size:16px">von ${eur0(ya)}</small></b></div></div>
  <div class="grid2"><section><h3>Kategorien <small><button class="btn" data-act="bud-new">+ Budget</button></small></h3>${topF.map(famHtml).join('')||(OFF.some(r=>!r.mem&&!r.inc)?'':'<div class="empty">Lege Monatsbudgets für Kategorien an, z.&nbsp;B. Lebensmittel 800&nbsp;€. Ein Budget auf einer Oberkategorie ist der Rahmen für alle Unterkategorien; Budgets auf einzelnen Unterkategorien zeigt die App darunter als „davon“.</div>')}${offHtml(OFF.filter(r=>!r.mem&&!r.inc))}</section>
  <section><h3>Pro Person <small><button class="btn" data-act="bud-new" data-mem="1">+ Personenbudget</button></small></h3>${Object.entries(byMem).map(([m,rs])=>`<h4 style="margin:12px 0 0;font-weight:600"><i class="dot" style="background:${okColor(S.members[m]?.color)}"></i>${esc(memName(m))}</h4>${rs.map(budHtml).join('')}`).join('')||'<div class="empty">Budgets pro Person zählen Buchungen, die mit der Person markiert sind – z.&nbsp;B. Kleidung für ein Kind. Bei mehreren markierten Personen wird der Betrag geteilt.</div>'}${offHtml(OFF.filter(r=>r.mem&&!r.inc))}</section>
@@ -1142,25 +1146,25 @@ function vBudget(){
 }
 
 /* ---------- budget as a table: categories × months ---------- */
-const famBuds=(b,cat,mem='')=>Object.entries(S.budgets).filter(([,x])=>x.b===b&&(x.cat||'')===cat&&(x.mem||'')===mem);
-const famVec=(b,cat,mem='')=>{const v=Array(12).fill(0);for(const [,x] of famBuds(b,cat,mem))budVec(x).forEach((a,i)=>v[i]+=a);return v};
-const memVec=(b,cat)=>{const v=Array(12).fill(0);for(const x of Object.values(S.budgets))if(x.b===b&&(x.cat||'')===cat&&x.mem)budVec(x).forEach((a,i)=>v[i]+=a);return v};
+const famBuds=(b,cat,mem='',y=curPY())=>budsY(b,y).filter(([,x])=>(x.cat||'')===cat&&(x.mem||'')===mem);
+const famVec=(b,cat,mem='',y=curPY())=>{const v=Array(12).fill(0);for(const [,x] of famBuds(b,cat,mem,y))budVec(x).forEach((a,i)=>v[i]+=a);return v};
+const memVec=(b,cat,y=curPY())=>{const v=Array(12).fill(0);for(const [,x] of budsY(b,y))if((x.cat||'')===cat&&x.mem)budVec(x).forEach((a,i)=>v[i]+=a);return v};
 /* what a category contributes to the plan: its own family budget, else its sub-categories, else its person budgets */
 const catPlan=(b,cat)=>{const own=famVec(b,cat);if(own.some(Boolean))return own;const ks=kidsOf(cat);
  if(ks.length){const v=Array(12).fill(0);for(const [k] of ks)catPlan(b,k).forEach((a,i)=>v[i]+=a);return v}return memVec(b,cat)};
 const fIn=v=>v?String(r2(v)).replace('.',','):'';
-async function savePlanVec(b,cat,vec,mem=''){
- vec=vec.map(x=>r2(Math.max(0,+x||0)));const L=famBuds(b,cat,mem),nz=vec.map((x,i)=>x?i+1:0).filter(Boolean);
+async function savePlanVec(b,cat,vec,mem='',y=curPY()){
+ vec=vec.map(x=>r2(Math.max(0,+x||0)));const L=famBuds(b,cat,mem,y),nz=vec.map((x,i)=>x?i+1:0).filter(Boolean);
  const keep=L[0]?.[0],old=L[0]?.[1]||{};
  for(const [id] of L.slice(1))await delDoc('budgets',id);
  if(!nz.length){if(keep)await delDoc('budgets',keep);return}
- const base={b,cat,mem};let d;
+ const base={b,cat,mem,y};let d;
  if(nz.length===12&&vec.every(x=>x===vec[0]))d={...base,per:'m',amt:vec[0]};
  else if(nz.every(m=>vec[m-1]===vec[nz[0]-1]))d={...base,per:'x',mons:nz,amt:vec[nz[0]-1]};
  else d={...base,per:'v',vals:vec,amt:r2(vsum(vec)/12)};
  await setDoc('budgets',keep||uid(),d);
 }
-function vBudgetTable(tog){
+function vBudgetTable(tog,copyBan=''){
  const b=ui.book,y=+ui.ym.slice(0,4),M=matrix(b,y,''),deep=ui.budDeep!==false;
  const ist={};for(const r of [...M.ins,...M.outs]){ist[r.id]=vsum(r.v);for(const k of r.kids)ist[k.id]=vsum(k.v)}
  const curM=y===+today().slice(0,4)?+today().slice(5,7):12;
@@ -1182,15 +1186,15 @@ function vBudgetTable(tog){
   return {h:h+`<tr class="tot"><td>Summe ${label}</td><td></td>${tv.map(x=>`<td>${x?n0b(x):'·'}</td>`).join('')}<td class="tt">${eur0(vsum(tv))}</td><td class="mut">${eur0(k==='in'?vsum(M.ti):vsum(M.to))}</td><td></td></tr>`,tv}};
  const n0b=v=>eur0(v).replace(/\s*€/,'');
  const I=block('in','Einnahmen'),O=block('out','Ausgaben'),res=I.tv.map((x,i)=>x-O.tv[i]);
- return `<div class="top"><h2>Budget · ${BOOKS[b]}</h2></div>${tog}
+ return `<div class="top"><h2>Budget ${y} · ${BOOKS[b]}</h2><div class="mnav"><button data-act="pt-yr" data-n="-1" aria-label="Vorjahr">‹</button><b>${y}</b><button data-act="pt-yr" data-n="1" aria-label="Nächstes Jahr">›</button></div></div>${tog}${copyBan}
  <div class="filters"><div class="segc"><button data-act="bud-deep" data-v="0" aria-pressed="${!deep}">Oberkategorien</button><button data-act="bud-deep" data-v="1" aria-pressed="${deep}">mit Unterkategorien</button></div></div>
  <div class="card tblc"><div class="scroll"><table class="hm ptab"><thead><tr><th>Kategorie</th><th>je Monat</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>Plan Jahr</th><th>Ist ${y}</th><th>Ist Ø</th></tr></thead><tbody>
  ${I.h}${O.h}<tr class="res"><td>Geplantes Ergebnis</td><td></td>${res.map(x=>`<td class="${x<0?'neg':'pos'}">${x?n0b(x):'·'}</td>`).join('')}<td class="tt ${vsum(res)<0?'neg':'pos'}">${eur0(vsum(res))}</td><td class="mut">${eur0(vsum(M.ti)-vsum(M.to))}</td><td></td></tr></tbody></table></div>
- <p class="mut note2">Beträge pro Monat eintragen – gespeichert wird beim Verlassen des Feldes. „je Monat“ füllt alle zwölf Monate auf einmal; leer oder 0 löscht. Ein Budget auf einer Oberkategorie ist der Rahmen; Budgets auf Unterkategorien sind „davon“ und zählen in den Summen nicht doppelt. Der Plan gilt jedes Jahr gleich. „Ist“ zeigt zum Vergleich die echten Beträge ${y}${curM<12?` bis ${MON[curM-1]} (Ø über ${curM} Monate)`:''}. Mit „+ Person“ plant ihr eine Unterkategorie je Person (z.&nbsp;B. Kleidung); diese Budgets zählen markierte Buchungen und sind im Rahmen der Oberkategorie enthalten.</p></div>`;
+ <p class="mut note2">Beträge pro Monat eintragen – gespeichert wird beim Verlassen des Feldes. „je Monat“ füllt alle zwölf Monate auf einmal; leer oder 0 löscht. Ein Budget auf einer Oberkategorie ist der Rahmen; Budgets auf Unterkategorien sind „davon“ und zählen in den Summen nicht doppelt. Jedes Jahr hat sein eigenes Budget – oben rechts das Jahr wechseln; ein leeres Jahr lässt sich aus dem Vorjahr übernehmen. „Ist“ zeigt zum Vergleich die echten Beträge ${y}${curM<12?` bis ${MON[curM-1]} (Ø über ${curM} Monate)`:''}. Mit „+ Person“ plant ihr eine Unterkategorie je Person (z.&nbsp;B. Kleidung); diese Budgets zählen markierte Buchungen und sind im Rahmen der Oberkategorie enthalten.</p></div>`;
 }
 
-function planVec(b,cat,mem){
- const L=Object.values(S.budgets).filter(x=>x.b===b&&(x.cat||'')===cat),v=Array(12).fill(0);
+function planVec(b,cat,mem,y){
+ const L=budsY(b,y).map(([,x])=>x).filter(x=>(x.cat||'')===cat),v=Array(12).fill(0);
  const use=mem?L.filter(x=>x.mem===mem):(L.filter(x=>!x.mem).length?L.filter(x=>!x.mem):L);
  for(const x of use)budVec(x).forEach((a,i)=>v[i]+=a);return v;
 }
@@ -1210,12 +1214,12 @@ function matrix(b,year,mem){
   if(!mem){const o=resM[k]??={};if(t.m.length)for(const m of t.m)(o[m]??=Array(12).fill(0))[mi]+=t.a/t.m.length;else (o._all??=Array(12).fill(0))[mi]+=t.a}
  }
  const z=()=>Array(12).fill(0),nz=v=>Math.abs(v)>=0.005;
- const mk=(id,name,sign,key)=>{const o=resM[key]||{};const subs=Object.keys(o).filter(m=>m!=='_all').length?[...mems().filter(([m])=>o[m]).map(([m,x])=>({id,mem:m,name:x.name,v:o[m].map(v=>v*sign),plan:vsum(planVec(b,id,m)),pv:planVec(b,id,m)})),...(o._all?[{id,mem:'',name:'alle / ohne Person',v:o._all.map(v=>v*sign),plan:0,pv:z()}]:[])]:[];
-  const pv=id==='_none'?z():planVec(b,id,mem);
+ const mk=(id,name,sign,key)=>{const o=resM[key]||{};const subs=Object.keys(o).filter(m=>m!=='_all').length?[...mems().filter(([m])=>o[m]).map(([m,x])=>({id,mem:m,name:x.name,v:o[m].map(v=>v*sign),plan:vsum(planVec(b,id,m,year)),pv:planVec(b,id,m,year)})),...(o._all?[{id,mem:'',name:'alle / ohne Person',v:o._all.map(v=>v*sign),plan:0,pv:z()}]:[])]:[];
+  const pv=id==='_none'?z():planVec(b,id,mem,year);
   return {id,name,v:(res[key]||z()).map(v=>v*sign),plan:vsum(pv),pv,subs,kids:[]}};
  const build=(k,sign)=>tops(b,k).map(([id,c])=>{const ch=kidsOf(id),own=mk(id,c.name,sign,id);if(!ch.length)return own;
   const kids=ch.map(([cid,cc])=>mk(cid,cc.name,sign,cid));if(own.v.some(nz))kids.unshift({...own,name:c.name+' (direkt)',direct:true,plan:0,pv:z()});
-  const v=z().map((_,i)=>kids.reduce((x,r)=>x+r.v[i],0)),ownPv=planVec(b,id,mem),ownPlan=vsum(ownPv);
+  const v=z().map((_,i)=>kids.reduce((x,r)=>x+r.v[i],0)),ownPv=planVec(b,id,mem,year),ownPlan=vsum(ownPv);
   const pv=ownPlan?ownPv:z().map((_,i)=>kids.reduce((x,r)=>x+r.pv[i],0));
   const sm={};for(const r of kids)for(const x of r.subs){const q=sm[x.mem]??={id,mem:x.mem,name:x.name,v:z(),plan:0};x.v.forEach((w,i)=>q.v[i]+=w)}
   return {id,name:c.name,v,plan:vsum(pv),pv,ownPlan,subs:Object.values(sm),kids}});
@@ -1230,7 +1234,7 @@ function vAuswertung(){
  const cy=+today().slice(0,4),cm=+today().slice(5,7),mcount=y<cy?12:y>cy?0:cm;
  const s=a=>a.reduce((x,v)=>x+v,0),nz=v=>Math.abs(v)>=0.005,n0=v=>eur0(v).replace(/\s*€/,'');
  const tIn=s(M.ti),tOut=s(M.to),res=tIn-tOut,rate=tIn>0?res/tIn:0;
- const hasPlan=Object.values(S.budgets).some(x=>x.b===b);
+ const hasPlan=budsY(b,y).length>0;
  const colOf=r=>r.id==='_none'?'#98a2b3':catColor(r.id);
  const cells=(r,mem)=>{const mm=Math.max(1,...r.v.map(Math.abs));return r.v.map((v,i)=>`<td class="c${nz(v)?'':' z'}" data-act="drill" data-cat="${esc(r.id)}" data-m="${i}"${mem!=null?` data-mem="${esc(mem)}"`:''} style="--h:${nz(v)?Math.round(6+Math.abs(v)/mm*26):0}%">${nz(v)?n0(v):'·'}</td>`).join('')};
  /* ---- EÜR table ---- */
@@ -1323,6 +1327,7 @@ function vEinstellungen(){
   return `<div class="row" data-act="cat-edit" data-id="${esc(id)}" data-cid="${esc(id)}"><span class="dragh" data-act="drag" title="Ziehen zum Sortieren" aria-hidden="true">⠿</span><div class="main"><b><i class="dot" style="background:${catColor(id)}"></i>${esc(c.name)}${direct?` <span class="tag" style="background:#fdecea;color:#c1121f">${direct} direkt gebucht</span>`:''}</b>${ch.length?`<small>${ch.length} Unterkategorien</small>`:''}</div><button type="button" class="btn ghost sm" data-act="cat-new" data-parent="${esc(id)}" title="Unterkategorie anlegen">+ Unter</button></div>`+(ui.catFold?'':ch.map(([cid,cc])=>`<div class="row sub" data-act="cat-edit" data-id="${esc(cid)}" data-cid="${esc(cid)}"><span class="dragh" data-act="drag" title="Ziehen zum Sortieren" aria-hidden="true">⠿</span><div class="main"><b><i class="dot" style="background:${catColor(cid)}"></i>${esc(cc.name)}</b></div></div>`).join(''))}).join('')).join('')}</div><p class="mut" style="font-size:14px">Oben zwischen Familie und Gewerbe wechseln, um die anderen Kategorien zu sehen.</p></section>
  <section><h3>Personen <small><button class="btn" data-act="mem-new">+ Person</button></small></h3><div class="list">${mems().map(([id,m])=>`<div class="row" data-act="mem-edit" data-id="${esc(id)}"><div class="main"><b><i class="dot" style="background:${okColor(m.color)}"></i>${esc(m.name)}</b></div></div>`).join('')}</div></section>
  <section><h3>Automatische Zuordnung <small><button class="btn" data-act="rule-new">+ Regel</button></small></h3><p class="mut" style="font-size:14px;margin-top:0">Enthält Empfänger oder Verwendungszweck den Suchtext, wird die Kategorie beim CSV-Import automatisch gesetzt. Ohne Regel nimmt die App die Kategorie der letzten Buchung beim gleichen Empfänger.</p><div class="list">${rules.map(([id,r])=>`<div class="row" data-act="rule-edit" data-id="${esc(id)}"><div class="main"><b>„${esc(r.k)}" → ${esc(catPath(r.cat))}</b><small>${BOOKS[S.cats[r.cat]?.b]||''}${r.m?.length?' · '+r.m.map(memName).map(esc).join(', '):''}</small></div></div>`).join('')||'<p class="mut">Noch keine Regeln.</p>'}</div></section>
+ <section><h3>Name der App</h3><label for="set-name" style="display:block;font-size:13px;font-weight:500;margin:0 0 4px">Steht oben links in der Kopfzeile und als Titel im Browser bzw. auf dem Startbildschirm – gilt für alle</label><div class="filters"><input id="set-name" maxlength="40" autocomplete="off" placeholder="Haushaltsbuch" value="${esc(S.settings?.appName||'')}" style="flex:1 1 260px"><button class="btn" data-act="name-save">Speichern</button></div></section>
  ${(()=>{const h=window.HHB?.info()||{};return `<section><h3>Speicherort</h3>${h.local?`<p>Das Haushaltsbuch läuft gerade <b>nur auf diesem Gerät</b>. Verbindet es mit eurem OneDrive-Ordner, damit ihr beide dieselben Daten habt.</p><div class="filters"><button class="btn pri" data-act="hhb-change">Mit OneDrive verbinden</button></div>`:`<p style="margin:6px 0">Datei <b>${esc(h.file)}</b> im Ordner <b>${esc(h.folder||'?')}</b>${h.link?` · <a href="${esc(h.link)}" target="_blank" rel="noopener" class="pos">in OneDrive öffnen ↗</a>`:''}</p><p style="margin:6px 0">Angemeldet als <b>${esc(h.name||h.user||'?')}</b>${h.user&&h.name?` (${esc(h.user)})`:''}</p><p style="margin:6px 0">${h.pending?`<span class="neg">${h.pending} Änderungen noch nicht gespeichert</span>`:'Alles gespeichert'}${h.at?` · zuletzt geändert ${esc(new Date(h.at).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}))}${h.by?' von '+esc(h.by):''}`:''}</p>${h.err?`<p class="neg" style="margin:6px 0">${esc(h.err)}</p>`:''}<div class="filters"><button class="btn pri" data-act="hhb-sync">Jetzt synchronisieren</button><button class="btn" data-act="hhb-change">Ordner ändern</button><button class="btn" data-act="hhb-out">Abmelden</button></div>`}<div class="filters"><button class="btn" data-act="json">Kopie herunterladen (JSON)</button><button class="btn" data-act="restore">Sicherung einspielen</button></div><div class="note"><ol><li>OneDrive hebt jede Änderung im <b>Versionsverlauf</b> der Datei auf – ein älterer Stand lässt sich dort jederzeit wiederherstellen.</li><li>Ändern zwei Personen gleichzeitig, führt die App die Änderungen automatisch zusammen.</li><li>Ohne Internet wird auf dem Gerät weitergebucht und später gespeichert.</li></ol></div></section>`})()}
  <section><h3>Daten übernehmen &amp; exportieren</h3><div class="filters"><button class="btn" data-act="xlsx">Alle Buchungen als Excel</button><button class="btn" data-act="nav" data-v="aufraeumen">Zuordnungen aufräumen</button><button class="btn" data-act="fb-import">Aus finanzblick übernehmen</button><button class="btn" data-act="xls-import">Alte Excel-Buchhaltung übernehmen</button></div></section>
  <section><h3>Gemeinsam nutzen &amp; aufs Handy</h3><div class="note"><ol><li>Den OneDrive-Ordner für die Familie freigeben (Teilen › Personen hinzufügen › „Kann bearbeiten“) und den Link per Teilen › <b>Link kopieren</b> weitergeben.</li><li>Die Familie öffnet die Adresse dieses Haushaltsbuchs, meldet sich mit dem <b>eigenen</b> Microsoft-Konto an und trägt denselben Ordner-Link ein.</li><li>Auf dem Smartphone im Browser „Zum Home-Bildschirm“ wählen – dann startet das Haushaltsbuch wie eine App.</li></ol></div></section>
@@ -1450,14 +1455,14 @@ function ruleDlg(id){
   onSave:v=>{if(!v.k||!v.cat)return 'Bitte Suchtext und Kategorie angeben';return setDoc('rules',id||uid(),{k:v.k.toLowerCase(),cat:v.cat,m:v.m})},onDel:id&&(()=>delDoc('rules',id))});
 }
 function budDlg(id,withMem,inc){
- const bu=id?S.budgets[id]:{b:ui.book,mem:withMem?(mems()[0]?.[0]||''):'',per:'m',cat:inc?(catsOf(ui.book,'in')[0]?.[0]||''):''};
+ const bu=id?S.budgets[id]:{b:ui.book,y:curPY(),mem:withMem?(mems()[0]?.[0]||''):'',per:'m',cat:inc?(catsOf(ui.book,'in')[0]?.[0]||''):''};
  const val={...bu,per:bu.per||'m',mons:(bu.mons||[+ui.ym.slice(5,7)]).map(String),v:bu.per==='y'?r2((+bu.amt||0)*12):(+bu.amt||'')};
- formDlg({title:id?'Budget bearbeiten':inc?'Einnahme planen':'Neues Budget',val,fields:[{k:'cat',label:'Kategorie (Ausgabe oder Einnahme)',type:'select',opts:catOpts(bu.b,bu.cat||'','Alle Ausgaben')},{k:'mem',label:'Für Person (optional – zählt markierte Buchungen)',type:'select',opts:memOpts(bu.mem||'','Ganze Familie / alle')+(id?'':'<option value="_each">Jede Person einzeln (Betrag je Person)</option>')},
+ formDlg({title:(id?'Budget bearbeiten':inc?'Einnahme planen':'Neues Budget')+' · '+budY(bu),val,fields:[{k:'cat',label:'Kategorie (Ausgabe oder Einnahme)',type:'select',opts:catOpts(bu.b,bu.cat||'','Alle Ausgaben')},{k:'mem',label:'Für Person (optional – zählt markierte Buchungen)',type:'select',opts:memOpts(bu.mem||'','Ganze Familie / alle')+(id?'':'<option value="_each">Jede Person einzeln (Betrag je Person)</option>')},
   {k:'per',label:'Betrag gilt',type:'select',opts:[['m','pro Monat (jeden Monat gleich)'],['y','pro Jahr (wird auf 12 Monate verteilt)'],['x','nur in bestimmten Monaten (z. B. einmal im April)'],...(bu.per==='v'?[['v','je Monat unterschiedlich (in der Tabelle bearbeiten)']]:[])]},
   {k:'mons',label:'In welchen Monaten?',type:'chips',opts:MON.map((m,i)=>[String(i+1),m]),show:v=>v.per==='x'},
   {k:'v',label:'Betrag in € (je Monat bzw. Jahr)',type:'num',ph:'z. B. 150',show:v=>v.per!=='v'}],
   onSave:async v=>{if(v.per==='v')return setDoc('budgets',id,{...bu,cat:v.cat,mem:v.mem});if(!(v.v>0))return 'Bitte einen Betrag eingeben';if(v.per==='x'&&!v.mons.length)return 'Bitte mindestens einen Monat wählen';
-   const d={b:bu.b,cat:v.cat,mem:v.mem,per:v.per,amt:v.per==='y'?v.v/12:v.v};if(v.per==='x')d.mons=v.mons.map(Number).sort((a,b)=>a-b);
+   const d={b:bu.b,y:budY(bu),cat:v.cat,mem:v.mem,per:v.per,amt:v.per==='y'?v.v/12:v.v};if(v.per==='x')d.mons=v.mons.map(Number).sort((a,b)=>a-b);
    if(v.mem==='_each'){for(const [m] of mems())await setDoc('budgets',uid(),{...d,mem:m});return}
    return setDoc('budgets',id||uid(),d)},onDel:id&&(()=>delDoc('budgets',id))});
 }
@@ -1901,6 +1906,8 @@ async function exportJson(){
  const ok=await save(BACKUP_NAME,JSON.stringify({app:'haushaltsbuch',version:1,exportiert:at,buchungen:txAll.length,accounts:S.accounts,cats:S.cats,members:S.members,budgets:S.budgets,rules:S.rules,loans:S.loans,tx:S.months},null,1));
  if(ok){try{await S.db.doc('meta/backup').set({at,n:txAll.length})}catch(e){}toast('Kopie heruntergeladen')}
 }
+const appName=()=>String(S.settings?.appName||'').trim()||'Haushaltsbuch';
+function applyName(){const n=appName(),el=$('#appname');if(el&&el.textContent!==n)el.textContent=n;document.title=n}
 const folderUrl=()=>{const u=String(S.settings?.folder||'').trim();return /^https:\/\/[^\s"'<>]+$/i.test(u)?u:''};
 const folderBtn=(label='Sicherungsordner öffnen',cls='btn')=>folderUrl()?`<a class="${cls}" href="${esc(folderUrl())}" target="_blank" rel="noopener" style="text-decoration:none">${label} ↗</a>`:'';
 function backupDoneDlg(){
@@ -1997,8 +2004,13 @@ const A={
  import:()=>{if(!Object.keys(S.accounts).length)return toast('Bitte zuerst ein Konto anlegen');importDlg()},
  xlsx:()=>exportXlsx(),restore:()=>restoreDlg(),
  'hhb-sync':async()=>{await window.HHB.sync();render();toast(window.HHB.info().err||'Synchronisiert')},'hhb-change':()=>window.HHB.change(),'hhb-out':()=>window.HHB.signOut(),
+ 'name-save':async()=>{const v=($('#set-name')?.value||'').trim().slice(0,40);try{await S.db.doc('meta/settings').set({...(S.settings||{}),appName:v});toast(v?`Heißt jetzt „${v}“`:'Name zurückgesetzt')}catch(e){werr(e)}},
  'folder-save':async()=>{const v=($('#set-folder')?.value||'').trim();if(v&&!/^https:\/\/[^\s"'<>]+$/i.test(v))return toast('Bitte einen Link beginnend mit https:// eintragen');try{await S.db.doc('meta/settings').set({...(S.settings||{}),folder:v});S.folderDraft=null;toast(v?'Ordner-Link gespeichert – gilt für alle':'Ordner-Link entfernt')}catch(e){werr(e)}},'xls-import':()=>xlsImportDlg(),'fb-import':()=>fbImportDlg(),json:()=>exportJson(),close:closeDlg,seed:()=>seed(),
  'pt-pers':el=>{ui.ptPers[el.dataset.id]=!ui.ptPers[el.dataset.id];render()},
+ 'bud-copy':async el=>{const y=+el.dataset.y,from=+el.dataset.from,b=ui.book,L=budsY(b,from);if(!L.length)return;
+  if(budsY(b,y).length&&!confirm(`Für ${y} gibt es schon Budgets. Trotzdem alle ${L.length} Budgets aus ${from} dazukopieren?`))return;
+  for(const [,x] of L)await setDoc('budgets',uid(),{...x,y});toast(`${L.length} Budgets aus ${from} nach ${y} übernommen`)},
+ 'pt-yr':el=>{const y=curPY()+(+el.dataset.n);ui.ym=y+ui.ym.slice(4);render()},
  'bud-view':el=>{ui.budView=el.dataset.v;render()},'bud-deep':el=>{ui.budDeep=el.dataset.v==='1';render()},
  'bud-new':el=>budDlg(null,!!el.dataset.mem,!!el.dataset.inc),bud:el=>budDlg(el.dataset.id),
  'acc-new':()=>accDlg(),'acc-edit':el=>accDlg(el.dataset.id),'cat-new':el=>catDlg(null,el.dataset.parent||''),'cat-edit':el=>catDlg(el.dataset.id),
@@ -2071,7 +2083,7 @@ async function connect(){
  const done=()=>{if(S.loaded.size>=7&&S.status!=='err'){S.status='ok';clearTimeout(timer)}};
  const fail=e=>{console.error(e);S.status='err';clearTimeout(timer);toast('Verbindung zum Speicher verloren – bitte Seite neu öffnen.');schedule()};
  for(const c of ['accounts','cats','members','budgets','rules','loans'])db.collection(c).onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=d.data();S[c]=o;if(!s.metadata.fromCache)S.loaded.add(c);done();schedule()},fail);
- try{db.doc('meta/settings').onSnapshot(s=>{S.settings=s.exists?s.data():{};schedule()},()=>{})}catch(e){console.error(e)}
+ try{db.doc('meta/settings').onSnapshot(s=>{S.settings=s.exists?s.data():{};applyName();schedule()},()=>{})}catch(e){console.error(e)}
  try{db.doc('meta/backup').onSnapshot(s=>{S.backup=s.exists?s.data():null;schedule()},()=>{})}catch(e){console.error(e)}
  db.collection('tx').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=d.data();S.months=o;rebuild();if(!s.metadata.fromCache)S.loaded.add('tx');done();schedule()},fail);
  window.claude.use('downloads').then(d=>S.dl=d);
