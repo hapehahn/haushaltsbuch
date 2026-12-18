@@ -743,7 +743,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.41 · 18.12.2026 15:47';
+const APP_VERSION='1.42 · 18.12.2026 21:28';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1305,7 +1305,7 @@ function vDarlehen(){
 function loanCard(id,l,i){
  const open=ui.openLoan===id;let body='';
  if(i.spar){
-  body=`<div class="lk"><div><span>Guthaben (hochgerechnet)</span><b class="pos">${eur(i.now)}</b></div><div><span>Bausparsumme</span><b>${eur0(+l.sum)}</b></div><div><span>Sparrate</span><b>${eur(+l.save)}/Monat</b></div><div><span>Mindestguthaben ${+l.minPct||40}%</span><b>${i.now>=i.target?'erreicht':i.reach?'ca. '+ymLabel(i.reach):'–'}</b></div></div><div class="bar"><i style="width:${Math.min(100,i.pct*100)}%"></i></div><p class="mut" style="font-size:14px">${Math.round(i.pct*100)} % der Bausparsumme angespart · Stand ${esc(dShort(l.balDate))}: ${eur(+l.bal)}</p>`;
+  body=`<div class="lk"><div><span>Guthaben (hochgerechnet)</span><b class="pos">${eur(i.now)}</b></div><div><span>Bausparsumme</span><b>${+l.sum?eur0(+l.sum):'<span class="mut" style="font-weight:400">noch eintragen</span>'}</b></div><div><span>Sparrate</span><b>${eur(+l.save)}/Monat</b></div><div><span>Mindestguthaben ${+l.minPct||40}%</span><b>${!+l.sum?'–':i.now>=i.target?'erreicht':i.reach?'ca. '+ymLabel(i.reach):'–'}</b></div></div><div class="bar"><i style="width:${Math.min(100,i.pct*100)}%"></i></div><p class="mut" style="font-size:14px">${+l.sum?Math.round(i.pct*100)+' % der Bausparsumme angespart · ':''}Stand ${esc(dShort(l.balDate))}: ${eur(+l.bal)}</p>`;
  }else{
   body=`<div class="lk"><div><span>Restschuld heute</span><b>${eur(i.rest)}</b></div><div><span>Rate</span><b>${eur(+l.pay)}</b></div><div><span>Sollzins</span><b>${String(+l.rate||0).replace('.',',')} %</b></div><div><span>Zinsen ${today().slice(0,4)}</span><b class="neg">${eur(i.zY)}</b></div><div><span>Tilgung ${today().slice(0,4)}</span><b class="pos">${eur(i.tY)}</b></div>${l.fixEnd?`<div><span>Restschuld Zinsbindung ${esc(l.fixEnd.slice(5,7)+'/'+l.fixEnd.slice(0,4))}</span><b>${eur0(i.fixRest)}</b></div>`:''}<div><span>Schuldenfrei</span><b>${i.end?ymLabel(i.end):i.never?'<span class="neg">Rate deckt Zinsen nicht</span>':+l.pay?'–':'freie Rückzahlung'}</b></div></div>
   <div class="bar"><i style="width:${Math.min(100,Math.max(0,i.paidPct*100))}%"></i></div><p class="mut" style="font-size:14px">${Math.round(i.paidPct*100)} % von ${eur0(+l.principal)} getilgt</p>`;
