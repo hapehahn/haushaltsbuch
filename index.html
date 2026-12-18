@@ -56,7 +56,7 @@ nav.tabs svg{display:none}
 </style>
 <header>
  <div class="hrow">
-  <h1><span class="logo" aria-hidden="true">€</span>Haushaltsbuch</h1>
+  <h1><span class="logo" aria-hidden="true">€</span>Haushaltsbuch<small id="ver" title="App-Version"></small></h1>
   <nav class="tabs" id="tabs">
   <button data-act="nav" data-v="uebersicht"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Start</button>
   <button data-act="nav" data-v="buchungen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Buchungen</button>
@@ -416,6 +416,15 @@ dialog{border-radius:16px}
 .acts{border-color:var(--line)}
 .chart{display:none}
 table.hm{border-spacing:3px}
+#ver{font-size:11.5px;font-weight:500;opacity:.72;margin-left:8px;letter-spacing:0;white-space:nowrap}
+.pill.warn{outline:1.5px dashed color-mix(in srgb,var(--c) 70%,transparent)}
+.cl-all{padding:8px 18px;display:flex!important;border-bottom:1px solid var(--line)}
+.cl-l .tx{grid-template-columns:auto 34px minmax(0,1fr) auto 120px;padding:8px 18px}
+.cl-l .av{width:34px;height:34px}
+.clbar{position:sticky;top:56px;z-index:6;margin-bottom:10px}
+.clbar select{min-height:36px;border-radius:8px;border:0;padding:4px 8px;max-width:260px;font-size:14px;background:#fff;color:#1f2330}
+@media(max-width:760px){#ver{display:none}.cl-l .tx{grid-template-columns:auto 30px minmax(0,1fr) auto;grid-template-areas:"ck av m r" "ck av c r"}.cl-l .tx>input{display:block;grid-area:ck}.clbar{top:56px}}
+
 /* sub-categories, reports, clean-up */
 .row.sub{padding-left:30px}.row.sub b{font-weight:500}
 .btn.sm{min-height:32px;padding:4px 10px;font-size:13px}
@@ -706,6 +715,7 @@ window.HHB={
 </script>
 <script>
 {
+const APP_VERSION='1.13 · 18.12.2026 08:39';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -990,7 +1000,7 @@ function clGroups(){
  const c=ui.cl,L=txAll.filter(t=>!t.to&&(c.per==='all'||t.d.startsWith(String(c.year||ui.year))));
  const G={};
  for(const t of L){const lab=t.p||cleanText(t.t||'').slice(0,40)||'(ohne Text)';const k=norm2(t.p)||norm2(cleanText(t.t||'').slice(0,24))||'_';
-  const g=G[k]??={k,label:lab,n:0,sum:0,cats:{},ids:[],noCat:0};g.n++;g.sum+=t.a;g.ids.push(t.id);const ck=t.cat&&S.cats[t.cat]&&isLeaf(t.cat)?t.cat:'';g.cats[ck]=(g.cats[ck]||0)+1;if(!ck)g.noCat++}
+  const g=G[k]??={k,label:lab,n:0,sum:0,cats:{},ids:[],noCat:0};g.n++;g.sum+=t.a;g.ids.push(t.id);const ck=t.cat&&S.cats[t.cat]?t.cat:'';g.cats[ck]=(g.cats[ck]||0)+1;if(!ck||!isLeaf(ck))g.noCat++}
  return Object.values(G);
 }
 function vAufraeumen(){
@@ -1002,12 +1012,13 @@ function vAufraeumen(){
  const shown=G.slice(0,c.limit||120);
  const catStat=Object.entries(S.cats).filter(([id])=>isLeaf(id)).map(([id,x])=>{const ts=txAll.filter(t=>t.cat===id&&(c.per==='all'||t.d.startsWith(String(c.year||ui.year))));const by={};for(const t of ts){const k=t.p||cleanText(t.t||'').slice(0,30);by[k]=(by[k]||0)+1}return {id,n:ts.length,sum:sum(ts),top:Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,4)}}).filter(x=>x.n).sort((a,b)=>b.n-a.n);
  const row=g=>{const open=c.open===g.k,cats=Object.entries(g.cats).sort((a,b)=>b[1]-a[1]),main=cats[0]?.[0]||'';
-  return `<div class="cl${open?' open':''}"><div class="cl-h"><button type="button" class="cl-n" data-act="cl-open" data-k="${esc(g.k)}"><b>${esc(g.label)}</b><small>${g.n}× · <span class="${g.sum<0?'neg':'pos'}">${eur0(g.sum)}</span></small></button><div class="cl-c">${cats.map(([k,n])=>k?`<span class="pill sm" style="--c:${catColor(k)}"><i></i>${esc(catName(k))}${cats.length>1?` · ${n}`:''}</span>`:`<span class="pill none sm">ohne${cats.length>1?` · ${n}`:''}</span>`).join('')}</div>
+  return `<div class="cl${open?' open':''}"><div class="cl-h"><button type="button" class="cl-n" data-act="cl-open" data-k="${esc(g.k)}"><b>${esc(g.label)}</b><small>${g.n}× · <span class="${g.sum<0?'neg':'pos'}">${eur0(g.sum)}</span></small></button><div class="cl-c">${cats.map(([k,n])=>k?`<span class="pill sm${isLeaf(k)?'':' warn'}" style="--c:${catColor(k)}"${isLeaf(k)?'':' title="Oberkategorie – bitte einer Unterkategorie zuordnen"'}><i></i>${esc(catName(k))}${isLeaf(k)?'':' ⚠'}${cats.length>1?` · ${n}`:''}</span>`:`<span class="pill none sm">ohne${cats.length>1?` · ${n}`:''}</span>`).join('')}</div>
   <div class="cl-a"><select data-clsel="${esc(g.k)}" aria-label="Kategorie für alle">${catOptsAll(cats.length===1?main:'','Alle zuordnen zu …')}</select><label class="chk sm"><input type="checkbox" data-clrule="${esc(g.k)}" checked> Regel</label><button type="button" class="btn pri sm" data-act="cl-apply" data-k="${esc(g.k)}">OK</button></div></div>
-  ${open?`<div class="cl-l">${g.ids.slice(0,40).map(id=>txRow(txAll.find(t=>t.id===id),false)).join('')}${g.ids.length>40?`<p class="mut" style="padding:6px 12px">… und ${g.ids.length-40} weitere</p>`:''}</div>`:''}</div>`};
+  ${open?`<div class="cl-l"><label class="chk sm cl-all"><input type="checkbox" data-act="cl-selg" data-k="${esc(g.k)}"${g.ids.slice(0,200).every(id=>S.sel.has(id))?' checked':''}> alle ${Math.min(200,g.ids.length)} dieser Gruppe auswählen</label>${g.ids.slice(0,200).map(id=>txRow(txAll.find(t=>t.id===id),true)).join('')}${g.ids.length>200?`<p class="mut" style="padding:6px 12px">… und ${g.ids.length-200} weitere</p>`:''}</div>`:''}</div>`};
  return `<div class="top"><h2>Aufräumen</h2>${c.per==='all'?'':`<div class="mnav"><button data-act="cl-yr" data-n="-1" aria-label="Vorjahr">‹</button><b>${c.year||ui.year}</b><button data-act="cl-yr" data-n="1" aria-label="Nächstes Jahr">›</button></div>`}</div>
  ${(()=>{const P=findPairs(txAll.filter(t=>!t.to&&(!t.cat||!S.cats[t.cat])));return P.length?`<div class="banner"><span><b>${P.length} mögliche Umbuchungen</b> gefunden: Buchungen ohne Kategorie mit gleichem Betrag (+/−) auf zwei eurer Konten, z.&nbsp;B. ${esc(P[0][0].p||P[0][0].t||'')} ${eur(P[0][1].a)} am ${dShort(P[0][0].d)} (${esc(accName(P[0][0].acc))} → ${esc(accName(P[0][1].acc))}).</span><button class="btn pri" data-act="cl-pairs">Alle zusammenfassen</button></div>`:''})()}
- <p class="mut" style="margin:-4px 0 12px">Buchungen sind nach Empfänger gruppiert. Wähle eine Kategorie und tippe <b>OK</b> – alle Buchungen der Gruppe werden umgestellt, und mit „Regel“ künftige Importe auch.</p>
+ ${S.sel.size?`<div class="bulk clbar"><b>${S.sel.size} ausgewählt</b><select id="cl-bulk-cat" aria-label="Kategorie">${catOptsAll('','Kategorie wählen …')}</select><button class="btn" data-act="cl-bulk">Zuordnen</button><button class="btn" data-act="bulk-tr">↔ Umbuchung</button><button class="btn" data-act="bulk-none">Aufheben</button></div>`:''}
+ <p class="mut" style="margin:-4px 0 12px">Buchungen sind nach Empfänger gruppiert. Aufklappen (Name antippen) zeigt die einzelnen Buchungen zum Auswählen. Wähle eine Kategorie und tippe <b>OK</b> – alle Buchungen der Gruppe werden umgestellt, und mit „Regel“ künftige Importe auch.</p>
  <div class="filters"><div class="segc"><button data-act="cl-mode" data-v="none" aria-pressed="${c.mode==='none'}">Ohne Kategorie · ${noCat}</button><button data-act="cl-mode" data-v="mixed" aria-pressed="${c.mode==='mixed'}">Uneinheitlich · ${mixed}</button><button data-act="cl-mode" data-v="all" aria-pressed="${c.mode==='all'}">Alle Empfänger</button><button data-act="cl-mode" data-v="cats" aria-pressed="${c.mode==='cats'}">Nach Kategorie</button></div><div class="segc"><button data-act="cl-per" data-v="year" aria-pressed="${c.per!=='all'}">Jahr</button><button data-act="cl-per" data-v="all" aria-pressed="${c.per==='all'}">Alle Jahre</button></div><input type="search" id="cl-q" data-clq="1" placeholder="Empfänger oder Kategorie suchen …" value="${esc(c.q||'')}"></div>
  ${c.mode==='cats'?`<div class="card"><h3>Was steckt in welcher Kategorie? <small>Tippe auf einen Empfänger, um ihn umzustellen</small></h3>${catStat.map(x=>`<div class="cs"><span class="pill" style="--c:${catColor(x.id)}" title="${esc(catPath(x.id))}"><i></i>${esc(catName(x.id))}</span><span class="mut">${x.n}× · ${eur0(x.sum)}</span><span class="cs-t">${x.top.map(([p,n])=>`<button type="button" class="mem" style="--c:#7a8094" data-act="cl-find" data-q="${esc(p)}">${esc(p.slice(0,26))} · ${n}</button>`).join('')}</span><button type="button" class="btn ghost sm" data-act="drillcat" data-cat="${esc(x.id)}">Buchungen</button></div>`).join('')||'<p class="mut">Keine Buchungen.</p>'}</div>`
  :`<div class="card clc">${shown.map(row).join('')||'<p class="mut" style="padding:12px">Nichts mehr aufzuräumen 🎉</p>'}${G.length>shown.length?`<p><button class="btn" data-act="cl-more">Weitere ${Math.min(120,G.length-shown.length)} Empfänger</button></p>`:''}</div>`}`;
@@ -1135,7 +1146,7 @@ function vEinstellungen(){
  const b=ui.book;
  const rules=Object.entries(S.rules);
  const empty=!Object.keys(S.accounts).length&&!Object.keys(S.cats).length;
- return `<div class="top"><h2>Einstellungen</h2></div>
+ return `<div class="top"><h2>Einstellungen</h2><span class="mut" style="font-size:13px">App-Version ${esc(APP_VERSION)}</span></div>
  ${empty?`<div class="empty" style="margin-bottom:24px">Noch nichts eingerichtet.<br><button class="btn pri" data-act="seed">Standard-Konten, Kategorien und Personen anlegen</button></div>`:''}
  <div class="set">
  <section><h3>Konten <small><button class="btn" data-act="acc-new">+ Konto</button></small></h3><div class="list">${Object.entries(S.accounts).sort(byOrd).map(([id,a])=>`<div class="row" data-act="acc-edit" data-id="${esc(id)}"><div class="main"><b>${esc(a.name)}${a.arch?' <span class="tag">archiviert</span>':''}</b><small>${AKIND[a.kind]||''}${a.iban?' · '+esc(a.iban):''}</small></div><div class="amt">${eur(balance(id))}</div></div>`).join('')}</div></section>
@@ -1767,6 +1778,10 @@ const A={
  'new-tx':()=>{if(!Object.keys(S.accounts).length)return toast('Bitte zuerst unter Einstellungen ein Konto anlegen');txDlg()},
  'new-tr':()=>txDlg(null,'tr'),
  tx:(el,e)=>{if(e.target.closest('input'))return;txDlg(el.dataset.id)},ftoggle:()=>{ui.fOpen=!ui.fOpen;render()},
+ 'cl-selg':el=>{const g=clGroups().find(x=>x.k===el.dataset.k);if(!g)return;const ids=g.ids.slice(0,200);if(el.checked)ids.forEach(i=>S.sel.add(i));else ids.forEach(i=>S.sel.delete(i));render()},
+ 'cl-bulk':async el=>{const cat=$('#cl-bulk-cat')?.value;if(!cat)return toast('Bitte eine Kategorie wählen');const nb=bookOfCat(cat),W={};let n=0;
+  for(const id of S.sel){const t=txAll.find(x=>x.id===id);if(t&&!t.to){(W[t.d.slice(0,7)]??={})[id]={cat,b:nb};n++}}
+  el.disabled=true;for(const ym in W)await writeItems(ym,W[ym]);S.sel.clear();toast(`${n} Buchungen → ${catName(cat)}`);render()},
  'cl-open':el=>{ui.cl.open=ui.cl.open===el.dataset.k?'':el.dataset.k;render()},
  'cl-mode':el=>{ui.cl.mode=el.dataset.v;ui.cl.limit=0;render()},'cl-per':el=>{ui.cl.per=el.dataset.v;render()},
  'cl-yr':el=>{ui.cl.year=(ui.cl.year||ui.year)+(+el.dataset.n);render()},'cl-more':()=>{ui.cl.limit=(ui.cl.limit||120)+120;render()},
@@ -1823,6 +1838,7 @@ async function connect(){
  setTimeout(()=>loadX().catch(()=>{}),4000);
 }
 function start(d){
+ {const v=$('#ver');if(v)v.textContent='v'+APP_VERSION}
  if(d&&d.view)ui={...ui,...d,f:{...ui.f,...(d.f||{})}};
  const h=location.hash.slice(1);if(VIEWS.includes(h))ui.view=h;
  render();
