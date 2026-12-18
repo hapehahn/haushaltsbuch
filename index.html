@@ -13,7 +13,7 @@
 <title>Familien-Haushaltsbuch</title>
 <meta name="description" content="Ein gemeinsames Haushaltsbuch für eine Familie mit getrennter Buchhaltung für ein Kleinstgewerbe. Man erfasst Buchungen, importiert Kontoauszüge als CSV, bucht Umbuchungen zwischen Konten, verwaltet Budgets, Hausdarlehen und Bausparverträge und sieht eine Einnahmen-Ausgaben-Rechnung mit Kategorien in Zeilen und Monaten in Spalten. Export als Excel-Datei. Gestaltet im Stil einer Business-App mit lila Menüleiste, Bedienleiste und Listen; ähnlich einer ERP-Buchhaltung oder einem Haushaltsbuch.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e9ecf2);--mut:light-dark(#596070,#9ba4b4);--line:light-dark(#e2e5eb,#272d38);--card:light-dark(#f4f6f9,#161b24);--red:light-dark(#c1121f,#ff7a80);--blue:light-dark(#0b4f8a,#7db8f0);--band:light-dark(#0b4f8a,#0c2c4c);--soft:light-dark(#e6eef7,#14263a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -296,6 +296,141 @@ dialog input,dialog select,dialog textarea{border-radius:4px!important;backgroun
 }
 @media(max-width:760px){:root[data-theme=dark] nav.tabs button[aria-current=page]{color:#d7a6cc}}
 </style>
+<style id="modern">
+:root{--bg:light-dark(#f5f5f8,#14161d);--sheet:light-dark(#fff,#1e2029);--line:light-dark(#eceef2,#2d3040);--card:light-dark(#f7f7fa,#252836);--ink:light-dark(#1f2330,#e8eaf0);--mut:light-dark(#7a8094,#9aa1b4);--r:14px}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;letter-spacing:-.005em;font-feature-settings:"tnum" 1,"cv11" 1}
+h1,h2,h3,h4{font-weight:600;letter-spacing:-.015em}
+header{background:light-dark(#714b67,#3a2635);box-shadow:none}
+nav.tabs button{font-weight:500}
+nav.tabs button[aria-current=page]{background:rgb(255 255 255/.16);border-radius:8px}
+@media(min-width:761px){nav.tabs{gap:2px;align-items:center}nav.tabs button{min-height:36px;border-radius:8px;padding:0 14px}}
+.top{background:none;box-shadow:none;clip-path:none;border:0;padding:22px 0 6px;margin-bottom:12px}
+.top h2{font-size:clamp(22px,3vw,28px);font-weight:700}
+.mnav{border-radius:10px;border:1px solid var(--line);background:var(--sheet)}
+.mnav button{border-radius:10px}
+.btn{border-radius:10px;font-weight:500}
+.pri,.pri:hover{border-radius:10px}
+section,.card,.kpi,.loan{border:0;border-radius:var(--r);background:var(--sheet);box-shadow:0 1px 2px rgb(16 24 40/.05),0 1px 3px rgb(16 24 40/.04)}
+.card{padding:18px 20px;margin-bottom:18px}
+.card h3,section>h3{font-size:16px;font-weight:600;border:0;padding:0;margin:0 0 12px;display:flex;align-items:baseline;gap:8px}
+.card h3 small,section h3 small{margin-left:auto;font-size:14px;color:var(--mut);font-weight:500}
+.kpi{padding:16px 18px}
+.kpi span{font-size:13px;color:var(--mut);font-weight:500}
+.kpi b{font-size:clamp(22px,2.8vw,28px);font-weight:700;letter-spacing:-.02em}
+.kpi.hero{border-left:0;background:#714b67;color:#fff}
+.kpi.hero span{color:rgb(255 255 255/.8)}.kpi.hero b,.kpi.hero b.neg{color:#fff}
+:root[data-theme=dark] .kpi.hero b{color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .kpi.hero b{color:#fff}}
+.filters input,.filters select{border-radius:10px;border:1px solid var(--line)}
+.segc{display:inline-flex;background:var(--card);border-radius:10px;padding:3px;gap:2px}
+.segc button{border:0;background:none;border-radius:8px;padding:6px 14px;min-height:34px;font-weight:500;color:var(--mut);cursor:pointer}
+.segc button[aria-pressed=true]{background:var(--sheet);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+/* summary stats */
+.sum{gap:10px;margin:6px 0 12px;align-items:center}
+.sum .st{display:flex;flex-direction:column;background:var(--sheet);border-radius:12px;padding:8px 14px;box-shadow:0 1px 2px rgb(16 24 40/.05)}
+.sum .st small{font-size:12.5px;color:var(--mut)}.sum .st b{font-size:16px;font-weight:600;color:var(--ink)}
+.sum .st b.pos{color:var(--teal)}.sum .st b.neg{color:var(--red)}
+/* booking list */
+.list#txlist{border:0;background:var(--sheet);border-radius:var(--r);box-shadow:0 1px 2px rgb(16 24 40/.05),0 1px 3px rgb(16 24 40/.04);overflow:hidden}
+.list .row{border-color:var(--line)}
+.tx{display:grid;grid-template-columns:auto 40px minmax(0,1fr) auto 128px;gap:14px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s}
+.tx:last-child{border-bottom:0}
+.tx:hover{background:light-dark(#fafafc,#232633)}
+.tx.on{background:light-dark(#f6f1f5,#2a2230)}
+.av{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:600;font-size:16px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.tx-m{min-width:0}
+.tx-m b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-m small{display:block;color:var(--mut);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.tx-c{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.tx-r{text-align:right}
+.tx-r .amt{display:block;font-size:16px;font-weight:600}
+.tx-r small{display:block;color:var(--mut);font-size:13px}
+.amt.trn{color:var(--mut)}
+.pill{--c:#98a2b3;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:5px 11px 5px 9px;font:500 13.5px/1.2 inherit;cursor:pointer;color:color-mix(in srgb,var(--c) 78%,var(--ink));background:color-mix(in srgb,var(--c) 13%,transparent);white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.pill:hover{background:color-mix(in srgb,var(--c) 22%,transparent)}
+.pill.none{background:none;border:1.5px dashed light-dark(#c7cbd6,#4a4f63);color:var(--mut);padding:4px 11px}
+.pill.none:hover{border-color:var(--p);color:var(--p)}
+.pill.tr{cursor:default;background:var(--card);color:var(--mut)}
+.mems{display:inline-flex;gap:4px}
+.mem{--c:#888;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:500;padding:3px 9px;border-radius:999px;color:color-mix(in srgb,var(--c) 75%,var(--ink));background:color-mix(in srgb,var(--c) 10%,transparent);border:1px solid color-mix(in srgb,var(--c) 25%,transparent)}
+.tag{background:light-dark(#efe7ee,#3a2d38);color:light-dark(#714b67,#d7a6cc);font-size:11.5px;padding:2px 8px;vertical-align:2px}
+@media(max-width:760px){
+ .tx{grid-template-columns:auto 36px minmax(0,1fr) auto;grid-template-areas:"ck av m r" "ck av c c";gap:4px 12px;padding:12px 14px}
+ .tx>input{grid-area:ck}.av{grid-area:av;width:36px;height:36px;border-radius:10px;font-size:15px}.tx-m{grid-area:m}.tx-r{grid-area:r}
+ .tx-c{grid-area:c;justify-content:flex-start;margin-top:4px}
+ .sum .st{padding:6px 10px}.sum label.chk{width:100%}
+}
+/* report: chart */
+.ch-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.ch-head h3{margin:0}
+.lg{margin-left:auto;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.lg i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-left:8px}.lg .li{background:var(--teal)}.lg .lo{background:#e5735f}
+.ch{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:14px}
+.ch-c{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.ch-b{height:150px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px;border-bottom:1px solid var(--line)}
+.ch-b i{width:min(14px,36%);border-radius:5px 5px 0 0;min-height:2px}
+.ch-b .bi{background:var(--teal)}.ch-b .bo{background:#e5735f}
+.ch-c b{font-size:12px;font-weight:600;white-space:nowrap}.ch-c span{font-size:12.5px;color:var(--mut)}
+@media(max-width:600px){.ch-c b{display:none}.ch-b{height:110px}.ch{gap:3px}}
+/* report: categories */
+.grid2.rep{gap:18px}
+.cr{border-top:1px solid var(--line)}.cr:first-of-type{border-top:0}
+.cr-h{width:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) 84px 118px;gap:14px;align-items:center;padding:11px 0;background:none;border:0;cursor:pointer;color:inherit;font:inherit;text-align:left}
+.cr-h:hover .cr-n{color:color-mix(in srgb,var(--c) 75%,var(--ink))}
+.cr-n{display:flex;align-items:center;gap:9px;font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr-n i{flex:none;width:10px;height:10px;border-radius:3px;background:var(--c)}
+.cr-bar{height:8px;border-radius:99px;background:var(--card);overflow:hidden}
+.cr-bar i{display:block;height:100%;border-radius:99px;background:var(--c)}
+.cr-sp{display:flex;align-items:flex-end;gap:2px;height:24px}
+.cr-sp i{flex:1;border-radius:2px;background:var(--c);opacity:.75}
+.cr-v{text-align:right}.cr-v b{display:block;font-weight:600}.cr-v small{display:block;font-size:12.5px;color:var(--mut)}
+.cr-d{padding:2px 0 14px}
+.mgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.mc{border:0;border-radius:10px;padding:7px 8px;background:color-mix(in srgb,var(--c) 9%,var(--sheet));text-align:left;cursor:pointer;color:inherit;font:inherit}
+.mc:hover{background:color-mix(in srgb,var(--c) 18%,var(--sheet))}
+.mc small{display:block;font-size:12px;color:var(--mut)}.mc b{font-size:14px;font-weight:600}
+.mc.z{background:var(--card)}.mc.z b{color:var(--mut);font-weight:400}
+.pl{display:inline-block;margin-top:10px;font-size:13px;font-weight:600}
+.subs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+@media(max-width:600px){.cr-h{grid-template-columns:minmax(0,1fr) 96px;row-gap:6px}.cr-bar{grid-column:1/3;grid-row:2}.cr-sp{display:none}.mgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* report: heat table */
+.tblc{padding:8px 8px 12px}
+table.hm{width:100%;border-collapse:separate;border-spacing:0 3px;font-size:13.5px}
+.hm th{font-weight:500;color:var(--mut);font-size:12.5px;padding:6px;text-align:right;white-space:nowrap}
+.hm th:first-child{text-align:left}
+.hm td{padding:6px;text-align:right;white-space:nowrap}
+.hm td:first-child{text-align:left;position:sticky;left:0;background:var(--sheet);font-weight:500;max-width:13em;overflow:hidden;text-overflow:ellipsis;z-index:1}
+.hm td.c{cursor:pointer;border-radius:6px;background:color-mix(in srgb,var(--c) var(--h),transparent)}
+.hm td.c:hover{outline:2px solid color-mix(in srgb,var(--c) 50%,transparent)}
+.hm td.z{color:light-dark(#c4c8d2,#4a4f63)}
+.hm td.tt{font-weight:600}
+.hm tr.grp td{font-size:12px;text-transform:none;color:var(--mut);font-weight:600;padding-top:14px}
+.hm tr.tot td{font-weight:600;border-top:1px solid var(--line);color:var(--ink)}
+.hm tr.res td{font-weight:700;font-size:14px;border-top:2px solid var(--ink);padding-top:9px}
+.hm tr.sub td{color:var(--mut);font-size:12.5px}.hm tr.sub td:first-child{padding-left:22px;font-weight:400}
+.note2{font-size:13px;margin:8px 4px}
+/* misc */
+.bud{border-color:var(--line)}
+.bar{height:8px;border-radius:99px}.bar i{border-radius:99px}
+dialog{border-radius:16px}
+.acts{border-color:var(--line)}
+.chart{display:none}
+table.hm{border-spacing:3px}
+@media(max-width:760px){
+ .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px}
+ .filters::-webkit-scrollbar{display:none}
+ .filters>*{flex:none}
+ .filters input[type=search]{flex:1 0 100%}
+ .filters:has(input[type=search]){flex-wrap:wrap;overflow:visible;margin:0 0 10px;padding:0}
+ .filters:has(input[type=search])>select{flex:1 1 calc(50% - 4px)}
+ .sum{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:2px 16px}
+ .sum::-webkit-scrollbar{display:none}.sum>*{flex:none}
+ .sum label.chk,.tx>input[type=checkbox]{display:none}
+ .tx{grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"av m r" "av c c"}
+ .top{padding-top:14px}
+}
+</style>
+
 <style id="standalone">
 #setup{position:fixed;inset:0;z-index:200;background:var(--bg);overflow:auto;padding:max(24px,env(safe-area-inset-top)) 16px 24px;display:grid;place-items:start center}
 #setup[hidden]{display:none}
@@ -709,13 +844,29 @@ function vUebersicht(){
  </div>`;
 }
 
+const PAL_OUT=['#7c5cbf','#e0703a','#d6457a','#3b82c4','#c9a227','#9b4dca','#e5534b','#5463d6','#b86b2c','#c2410c','#8b5cf6','#db2777','#0369a1','#a16207','#be123c','#6d28d9','#ea580c','#4f46e5'];
+const PAL_IN=['#15916b','#0f8b8d','#3a8fb7','#4d8f2f','#0e7490','#2f855a','#2c7a7b'];
+const isHex=c=>/^#[0-9a-f]{6}$/i.test(c||'');
+function catColor(id){const c=S.cats[id];if(!c)return '#98a2b3';if(isHex(c.color))return c.color;const L=catsOf(c.b,c.k);const i=Math.max(0,L.findIndex(([x])=>x===id));const P=c.k==='in'?PAL_IN:PAL_OUT;return P[i%P.length]}
+const pill=(t,big)=>{if(t.to)return `<span class="pill tr">Umbuchung</span>`;
+ if(!t.cat||!S.cats[t.cat])return `<button type="button" class="pill none" data-act="pill" data-id="${esc(t.id)}">+ Kategorie</button>`;
+ return `<button type="button" class="pill" data-act="pill" data-id="${esc(t.id)}" style="--c:${catColor(t.cat)}"><i></i>${esc(catName(t.cat))}</button>`};
+const dDay=d=>{const[y,m,dd]=d.split('-');return `${+dd}. ${MON[+m-1]}${y!==today().slice(0,4)?' '+y:''}`};
 function txRow(t,check){
  const tr=!!t.to;
- const title=t.p||t.t||(tr?'Umbuchung':catName(t.cat))||'Buchung';
- const sub=[dShort(t.d),tr?`${accName(t.acc)} → ${accName(t.to)}`:accName(t.acc),tr?'':(t.cat?catName(t.cat):'ohne Kategorie')].filter(Boolean).join(' · ');
+ const title=t.p||cleanText(t.t||'')||(tr?'Umbuchung':catName(t.cat))||'Buchung';
+ const txt=t.p?cleanText(t.t||''):'';
+ const where=tr?`${accName(t.acc)} → ${accName(t.to)}`:accName(t.acc);
  let a=t.a,cls=a<0?'neg':'pos';
- if(tr){if(ui.f.acc&&ui.f.acc===t.to)a=t.a;else if(ui.f.acc===t.acc)a=-t.a;cls='mut'}
- return `<div class="row tx" data-act="tx" data-id="${esc(t.id)}">${check?`<input type="checkbox" data-act="sel" data-id="${esc(t.id)}" aria-label="Auswählen"${S.sel.has(t.id)?' checked':''}>`:''}<div class="main"><b>${esc(title)}${!tr&&t.b==='gew'?' <span class="tag">Gewerbe</span>':''}</b><small>${esc(sub)}${t.p&&t.t?' · '+esc(t.t):''}</small>${t.m.length?`<div>${memDots(t.m)}</div>`:''}</div><div class="amt ${cls}">${tr&&!ui.f.acc?'↔ ':''}${eur(a)}</div></div>`;
+ if(tr){if(ui.f.acc&&ui.f.acc===t.to)a=t.a;else if(ui.f.acc===t.acc)a=-t.a;cls='trn'}
+ const col=tr?'#98a2b3':t.cat&&S.cats[t.cat]?catColor(t.cat):'#c0c6d0';
+ const ini=tr?'⇄':(String(title).trim()[0]||'?').toUpperCase();
+ return `<div class="tx${S.sel.has(t.id)?' on':''}" data-act="tx" data-id="${esc(t.id)}">${check?`<input type="checkbox" data-act="sel" data-id="${esc(t.id)}" aria-label="Auswählen"${S.sel.has(t.id)?' checked':''}>`:''}<span class="av" style="--c:${col}" aria-hidden="true">${esc(ini)}</span><div class="tx-m"><b>${esc(title)}${!tr&&t.b==='gew'?' <span class="tag">Gewerbe</span>':''}</b><small>${esc([txt,where].filter(Boolean).join(' · '))}</small></div><div class="tx-c">${pill(t)}${t.m.length?`<span class="mems">${t.m.map(id=>`<span class="mem" title="${esc(memName(id))}" style="--c:${okColor(S.members[id]?.color)}">${esc(memName(id))}</span>`).join('')}</span>`:''}</div><div class="tx-r"><b class="amt ${cls}">${eur(a)}</b><small>${dDay(t.d)}</small></div></div>`;
+}
+function pillDlg(id){
+ const t=txAll.find(x=>x.id===id);if(!t)return;
+ formDlg({title:t.p||'Kategorie',val:{rule:false},fields:[{k:'cat',label:'Kategorie',type:'select',opts:catOptsAll(t.cat||'','– ohne Kategorie –',t.b)},...(t.p?[{k:'rule',label:`Künftig für „${t.p}" automatisch setzen`,type:'check'}]:[])],
+  onSave:async v=>{await writeItems(t.d.slice(0,7),{[id]:{cat:v.cat||null,b:v.cat?bookOfCat(v.cat):t.b}});if(v.rule&&v.cat&&t.p)await setDoc('rules',uid(),{k:t.p.toLowerCase(),cat:v.cat,m:t.m||[]})}});
 }
 
 function filtered(){
@@ -733,8 +884,7 @@ function filtered(){
 function vBuchungen(){
  const f=ui.f,L=filtered();
  const nt=L.filter(t=>!t.to);const inc=sum(nt.filter(t=>t.a>0)),out=sum(nt.filter(t=>t.a<0));
- let html='',lastD='';
- for(const t of L.slice(0,ui.limit)){if(t.d!==lastD){html+=`<div class="dhead">${dLabel(t.d)}</div>`;lastD=t.d}html+=txRow(t,true)}
+ const html=L.slice(0,ui.limit).map(t=>txRow(t,true)).join('');
  const per=f.per==='month'?mnav(ui.ym):f.per==='year'?ynav(ui.year):'';
  return `<div class="top"><h2>Buchungen</h2>${per}</div>
  <div class="filters">
@@ -746,7 +896,7 @@ function vBuchungen(){
  </div>
  <div class="filters"><button class="btn pri" data-act="new-tx">+ Buchung</button><button class="btn" data-act="new-tr">↔ Umbuchung</button><button class="btn" data-act="import">CSV importieren</button><button class="btn" data-act="xlsx">Excel-Export</button></div>
  ${S.sel.size?`<div class="bulk"><b>${S.sel.size} ausgewählt</b><button class="btn" data-act="bulk-cat">Kategorie</button><button class="btn" data-act="bulk-mem">Personen</button><button class="btn" data-act="bulk-del" id="bulkdel">Löschen</button><button class="btn" data-act="bulk-none">Aufheben</button></div>`:''}
- <div class="sum"><span>${L.length} Buchungen</span><span>Einnahmen <b class="pos">${eur(inc)}</b></span><span>Ausgaben <b class="neg">${eur(-out)}</b></span>${f.acc?`<span>Kontostand heute <b>${eur(balance(f.acc))}</b></span>`:''}<label class="chk" style="margin-left:auto"><input type="checkbox" data-act="sel-all"${L.length&&L.every(t=>S.sel.has(t.id))?' checked':''}> alle auswählen</label></div>
+ <div class="sum"><span class="st"><small>Buchungen</small><b>${L.length}</b></span><span class="st"><small>Einnahmen</small><b class="pos">${eur(inc)}</b></span><span class="st"><small>Ausgaben</small><b class="neg">${eur(-out)}</b></span><span class="st"><small>Saldo</small><b class="${inc+out<0?'neg':'pos'}">${eur(inc+out)}</b></span>${f.acc?`<span class="st"><small>Kontostand heute</small><b>${eur(balance(f.acc))}</b></span>`:''}<label class="chk" style="margin-left:auto"><input type="checkbox" data-act="sel-all"${L.length&&L.every(t=>S.sel.has(t.id))?' checked':''}> alle auswählen</label></div>
  <div class="list" id="txlist">${html||'<div class="empty">Keine Buchungen in diesem Zeitraum.</div>'}</div>
  ${L.length>ui.limit?`<p><button class="btn" data-act="more">Weitere ${Math.min(200,L.length-ui.limit)} anzeigen</button></p>`:''}`;
 }
@@ -790,24 +940,32 @@ function matrix(b,year,mem){
  return {ins,outs,ti,to,res:ti.map((x,i)=>x-to[i]),pi:ins.reduce((s,r)=>s+r.plan,0),po:outs.reduce((s,r)=>s+r.plan,0)};
 }
 function vAuswertung(){
- const b=ui.book,y=ui.year,M=matrix(b,y,ui.repMem);
+ const b=ui.book,y=ui.year,M=matrix(b,y,ui.repMem),view=ui.repView||'kat';
  const cy=+today().slice(0,4),mcount=y<cy?12:y>cy?1:+today().slice(5,7);
  const s=a=>a.reduce((x,v)=>x+v,0),nz=v=>Math.abs(v)>=0.005;
- const hasPlan=Object.values(S.budgets).some(x=>x.b===b),split=ui.repSplit&&!ui.repMem;
- const planCells=(sum,plan,inc)=>hasPlan?`<td class="mut">${nz(plan)?eur0(plan):'–'}</td><td class="${nz(plan)?((inc?sum-plan:plan-sum)<0?'neg':'pos'):''}">${nz(plan)?eur0(inc?sum-plan:plan-sum):'–'}</td>`:'';
- const cell=(v,cat,i,m)=>`<td class="c${nz(v)?'':' z'}" data-act="drill" data-cat="${esc(cat)}" data-m="${i}"${m!=null?` data-mem="${esc(m)}"`:''}>${nz(v)?eur0(v):'–'}</td>`;
- const row=inc=>r=>`<tr><td title="${esc(r.name)}">${esc(r.name)}</td>${r.v.map((v,i)=>cell(v,r.id,i)).join('')}<td><b>${nz(s(r.v))?eur0(s(r.v)):'–'}</b></td>${planCells(s(r.v),r.plan,inc)}<td class="mut">${nz(s(r.v))?eur0(s(r.v)/mcount):'–'}</td></tr>`
-  +(split?r.subs.map(x=>`<tr class="sub"><td title="${esc(x.name)}">↳ ${esc(x.name)}</td>${x.v.map((v,i)=>cell(v,r.id,i,x.mem)).join('')}<td>${eur0(s(x.v))}</td>${planCells(s(x.v),x.plan,inc)}<td class="mut">${eur0(s(x.v)/mcount)}</td></tr>`).join(''):'');
- const totRow=(l,v,cls,plan,inc)=>`<tr class="${cls}"><td>${l}</td>${v.map(x=>`<td class="${cls==='res'?(x<0?'neg':'pos'):''}">${eur0(x)}</td>`).join('')}<td class="${cls==='res'?(s(v)<0?'neg':'pos'):''}">${eur0(s(v))}</td>${cls==='res'?planCells(s(v),plan,true):planCells(s(v),plan,inc)}<td>${eur0(s(v)/mcount)}</td></tr>`;
- const mx=Math.max(1,...M.res.map(Math.abs)),cols=15+(hasPlan?2:0);
- return `<div class="top"><h2>${BOOKS[b]} ${y}: ${s(M.res)>=0?'Überschuss':'Fehlbetrag'} <span class="${s(M.res)<0?'neg':'pos'}">${eur0(s(M.res))}</span></h2>${ynav(y)}</div>
- <div class="filters"><select id="f-rm" data-rm="1" aria-label="Person">${memOpts(ui.repMem,'Alle Personen')}</select>${ui.repMem?'':`<label class="chk btn"><input type="checkbox" id="f-split" data-split="1"${ui.repSplit?' checked':''}> nach Personen aufschlüsseln</label>`}<button class="btn" data-act="xlsx">Als Excel exportieren</button></div>
- <div class="chart" aria-label="Ergebnis je Monat">${M.res.map((v,i)=>`<div title="${MONL[i]}: ${eur(v)}"><i class="${v<0?'n':''}" style="height:${Math.abs(v)/mx*85}%"></i>${MON[i]}</div>`).join('')}</div>
- <div class="scroll"><table class="mx"><thead><tr><th>Kategorie</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>Summe</th>${hasPlan?'<th>Plan</th><th>Abw.</th>':''}<th>Ø Monat</th></tr></thead><tbody>
- <tr class="grp"><td colspan="${cols}">Einnahmen</td></tr>${M.ins.map(row(true)).join('')}${totRow('Summe Einnahmen',M.ti,'tot',M.pi,true)}
- <tr class="grp"><td colspan="${cols}">Ausgaben</td></tr>${M.outs.map(row(false)).join('')}${totRow('Summe Ausgaben',M.to,'tot',M.po,false)}
- ${totRow('Ergebnis',M.res,'res',M.pi-M.po)}
- </tbody></table></div><p class="mut" style="font-size:14px">Umbuchungen zwischen eigenen Konten zählen nicht. Tippe auf einen Betrag, um die Buchungen dahinter zu sehen.${hasPlan?' Plan = Jahresbudget; Abw. positiv heißt besser als geplant.':''}</p>`;
+ const tIn=s(M.ti),tOut=s(M.to),res=tIn-tOut,rate=tIn>0?res/tIn:0;
+ const hasPlan=Object.values(S.budgets).some(x=>x.b===b);
+ const mx=Math.max(1,...M.ti,...M.to);
+ const chart=`<div class="card"><div class="ch-head"><h3>Monatsverlauf</h3><span class="lg"><i class="li"></i>Einnahmen <i class="lo"></i>Ausgaben</span></div><div class="ch">${MON.map((m,i)=>{const r=M.ti[i]-M.to[i],any=nz(M.ti[i])||nz(M.to[i]);return `<div class="ch-c" title="${MONL[i]}: Einnahmen ${eur(M.ti[i])} · Ausgaben ${eur(M.to[i])} · Ergebnis ${eur(r)}"><div class="ch-b"><i class="bi" style="height:${M.ti[i]/mx*100}%"></i><i class="bo" style="height:${M.to[i]/mx*100}%"></i></div><b class="${any?(r<0?'neg':'pos'):'mut'}">${any?(r<0?'−':'+')+eur0(Math.abs(r)).replace('€','').trim():'·'}</b><span>${m}</span></div>`}).join('')}</div></div>`;
+ const catList=(rows,inc)=>{
+  const L=rows.map(r=>({...r,t:s(r.v)})).filter(r=>nz(r.t)||r.plan).sort((a,b)=>b.t-a.t);
+  const tot=L.reduce((x,r)=>x+Math.max(0,r.t),0)||1,top=Math.max(1,...L.map(r=>r.t));
+  if(!L.length)return `<p class="mut">Keine ${inc?'Einnahmen':'Ausgaben'} in ${y}.</p>`;
+  return L.map(r=>{const col=r.id==='_none'?'#98a2b3':catColor(r.id),mm=Math.max(1,...r.v.map(Math.abs)),open=ui.repOpen===(inc?'i:':'o:')+r.id;
+   const pl=r.plan?`<span class="pl ${(inc?r.t>=r.plan:r.t<=r.plan)?'pos':'neg'}">Plan ${eur0(r.plan)}</span>`:'';
+   return `<div class="cr${open?' open':''}" style="--c:${col}"><button type="button" class="cr-h" data-act="rep-open" data-id="${inc?'i:':'o:'}${esc(r.id)}" aria-expanded="${open}"><span class="cr-n"><i></i>${esc(r.name)}</span><span class="cr-bar"><i style="width:${Math.max(1.5,r.t/top*100)}%"></i></span><span class="cr-sp" aria-hidden="true">${r.v.map(v=>`<i style="height:${Math.max(6,Math.abs(v)/mm*100)}%${nz(v)?'':';opacity:.18'}"></i>`).join('')}</span><span class="cr-v"><b>${eur0(r.t)}</b><small>${Math.round(r.t/tot*100)} % · Ø ${eur0(r.t/mcount)}</small></span></button>
+   ${open?`<div class="cr-d"><div class="mgrid">${r.v.map((v,i)=>`<button type="button" class="mc${nz(v)?'':' z'}" data-act="drill" data-cat="${esc(r.id)}" data-m="${i}"><small>${MON[i]}</small><b>${nz(v)?eur0(v):'–'}</b></button>`).join('')}</div>${pl}${r.subs.length?`<div class="subs">${r.subs.map(x=>`<span class="mem" style="--c:${okColor(S.members[x.mem]?.color)}">${esc(x.name)} <b>${eur0(s(x.v))}</b></span>`).join('')}</div>`:''}</div>`:''}</div>`}).join('');
+ };
+ const heat=(rows,inc,label,tot)=>`<tr class="grp"><td>${label}</td>${MON.map(()=>'<td></td>').join('')}<td></td>${hasPlan?'<td></td><td></td>':''}</tr>${rows.map(r=>{const t=s(r.v),mm=Math.max(1,...r.v.map(Math.abs)),col=r.id==='_none'?'#98a2b3':catColor(r.id);
+   return `<tr style="--c:${col}"><td title="${esc(r.name)}"><i class="dot" style="background:${col}"></i>${esc(r.name)}</td>${r.v.map((v,i)=>`<td class="c${nz(v)?'':' z'}" data-act="drill" data-cat="${esc(r.id)}" data-m="${i}" style="--h:${nz(v)?Math.round(8+Math.abs(v)/mm*30):0}%">${nz(v)?eur0(v).replace(/\s*€/,''):'·'}</td>`).join('')}<td class="tt">${nz(t)?eur0(t):'–'}</td>${hasPlan?`<td class="mut">${r.plan?eur0(r.plan):'–'}</td><td class="${r.plan?((inc?t-r.plan:r.plan-t)<0?'neg':'pos'):''}">${r.plan?eur0(inc?t-r.plan:r.plan-t):'–'}</td>`:''}</tr>`
+   +(ui.repSplit&&!ui.repMem?r.subs.map(x=>`<tr class="sub"><td>${esc(x.name)}</td>${x.v.map((v,i)=>`<td class="c${nz(v)?'':' z'}" data-act="drill" data-cat="${esc(r.id)}" data-m="${i}" data-mem="${esc(x.mem)}">${nz(v)?eur0(v).replace(/\s*€/,''):'·'}</td>`).join('')}<td class="tt">${eur0(s(x.v))}</td>${hasPlan?'<td></td><td></td>':''}</tr>`).join(''):'')}).join('')}<tr class="tot"><td>Summe ${label}</td>${tot.map(v=>`<td>${eur0(v).replace(/\s*€/,'')}</td>`).join('')}<td class="tt">${eur0(s(tot))}</td>${hasPlan?'<td></td><td></td>':''}</tr>`;
+ const table=`<div class="card tblc"><div class="scroll"><table class="hm"><thead><tr><th>Kategorie</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>Summe</th>${hasPlan?'<th>Plan</th><th>Abw.</th>':''}</tr></thead><tbody>${heat(M.ins,true,'Einnahmen',M.ti)}${heat(M.outs,false,'Ausgaben',M.to)}<tr class="res"><td>Ergebnis</td>${M.res.map(v=>`<td class="${v<0?'neg':'pos'}">${eur0(v).replace(/\s*€/,'')}</td>`).join('')}<td class="tt ${res<0?'neg':'pos'}">${eur0(res)}</td>${hasPlan?'<td></td><td></td>':''}</tr></tbody></table></div><p class="mut note2">Beträge in €. Je kräftiger die Farbe, desto größer der Betrag im Vergleich zu den anderen Monaten der Kategorie. Tippen zeigt die Buchungen.</p></div>`;
+ return `<div class="top"><h2>Bericht ${BOOKS[b]}</h2>${ynav(y)}</div>
+ <div class="kpis"><div class="kpi"><span>Einnahmen ${y}</span><b class="pos">${eur0(tIn)}</b></div><div class="kpi"><span>Ausgaben ${y}</span><b class="neg">${eur0(tOut)}</b></div><div class="kpi hero"><span>${res>=0?'Überschuss':'Fehlbetrag'}</span><b class="${res<0?'neg':''}">${eur0(res)}</b></div><div class="kpi"><span>${b==='gew'?'Gewinnmarge':'Sparquote'}</span><b>${tIn>0?Math.round(rate*100)+' %':'–'}</b></div></div>
+ <div class="filters"><div class="segc" role="tablist"><button data-act="rep-view" data-v="kat" aria-pressed="${view==='kat'}">Kategorien</button><button data-act="rep-view" data-v="tab" aria-pressed="${view==='tab'}">Monatstabelle</button></div><select id="f-rm" data-rm="1" aria-label="Person">${memOpts(ui.repMem,'Alle Personen')}</select>${view==='tab'&&!ui.repMem?`<label class="chk btn"><input type="checkbox" id="f-split" data-split="1"${ui.repSplit?' checked':''}> nach Personen</label>`:''}<button class="btn" data-act="xlsx">Excel-Export</button></div>
+ ${chart}
+ ${view==='tab'?table:`<div class="grid2 rep"><div class="card"><h3>Ausgaben <small>${eur0(tOut)}</small></h3>${catList(M.outs,false)}</div><div class="card"><h3>Einnahmen <small>${eur0(tIn)}</small></h3>${catList(M.ins,true)}</div></div>`}
+ <p class="mut note2">Umbuchungen zwischen eigenen Konten zählen nicht.${hasPlan?' Plan = Jahresbudget.':''}</p>`;
 }
 
 function vDarlehen(){
@@ -845,7 +1003,7 @@ function vEinstellungen(){
  ${empty?`<div class="empty" style="margin-bottom:24px">Noch nichts eingerichtet.<br><button class="btn pri" data-act="seed">Standard-Konten, Kategorien und Personen anlegen</button></div>`:''}
  <div class="set">
  <section><h3>Konten <small><button class="btn" data-act="acc-new">+ Konto</button></small></h3><div class="list">${Object.entries(S.accounts).sort(byOrd).map(([id,a])=>`<div class="row" data-act="acc-edit" data-id="${esc(id)}"><div class="main"><b>${esc(a.name)}${a.arch?' <span class="tag">archiviert</span>':''}</b><small>${AKIND[a.kind]||''}${a.iban?' · '+esc(a.iban):''}</small></div><div class="amt">${eur(balance(id))}</div></div>`).join('')}</div></section>
- <section><h3>Kategorien · ${BOOKS[b]} <small><button class="btn" data-act="cat-new">+ Kategorie</button></small></h3><div class="list">${['out','in'].map(k=>`<div class="dhead">${k==='in'?'Einnahmen':'Ausgaben'}</div>`+catsOf(b,k).map(([id,c])=>`<div class="row" data-act="cat-edit" data-id="${esc(id)}"><div class="main"><b>${esc(c.name)}</b></div></div>`).join('')).join('')}</div><p class="mut" style="font-size:14px">Oben zwischen Familie und Gewerbe wechseln, um die anderen Kategorien zu sehen.</p></section>
+ <section><h3>Kategorien · ${BOOKS[b]} <small><button class="btn" data-act="cat-new">+ Kategorie</button></small></h3><div class="list">${['out','in'].map(k=>`<div class="dhead">${k==='in'?'Einnahmen':'Ausgaben'}</div>`+catsOf(b,k).map(([id,c])=>`<div class="row" data-act="cat-edit" data-id="${esc(id)}"><div class="main"><b><i class="dot" style="background:${catColor(id)}"></i>${esc(c.name)}</b></div></div>`).join('')).join('')}</div><p class="mut" style="font-size:14px">Oben zwischen Familie und Gewerbe wechseln, um die anderen Kategorien zu sehen.</p></section>
  <section><h3>Personen <small><button class="btn" data-act="mem-new">+ Person</button></small></h3><div class="list">${mems().map(([id,m])=>`<div class="row" data-act="mem-edit" data-id="${esc(id)}"><div class="main"><b><i class="dot" style="background:${okColor(m.color)}"></i>${esc(m.name)}</b></div></div>`).join('')}</div></section>
  <section><h3>Automatische Zuordnung <small><button class="btn" data-act="rule-new">+ Regel</button></small></h3><p class="mut" style="font-size:14px;margin-top:0">Enthält Empfänger oder Verwendungszweck den Suchtext, wird die Kategorie beim CSV-Import automatisch gesetzt. Ohne Regel nimmt die App die Kategorie der letzten Buchung beim gleichen Empfänger.</p><div class="list">${rules.map(([id,r])=>`<div class="row" data-act="rule-edit" data-id="${esc(id)}"><div class="main"><b>„${esc(r.k)}" → ${esc(catName(r.cat))}</b><small>${BOOKS[S.cats[r.cat]?.b]||''}${r.m?.length?' · '+r.m.map(memName).map(esc).join(', '):''}</small></div></div>`).join('')||'<p class="mut">Noch keine Regeln.</p>'}</div></section>
  ${(()=>{const h=window.HHB?.info()||{};return `<section><h3>Speicherort</h3>${h.local?`<p>Das Haushaltsbuch läuft gerade <b>nur auf diesem Gerät</b>. Verbindet es mit eurem OneDrive-Ordner, damit ihr beide dieselben Daten habt.</p><div class="filters"><button class="btn pri" data-act="hhb-change">Mit OneDrive verbinden</button></div>`:`<p style="margin:6px 0">Datei <b>${esc(h.file)}</b> im Ordner <b>${esc(h.folder||'?')}</b>${h.link?` · <a href="${esc(h.link)}" target="_blank" rel="noopener" class="pos">in OneDrive öffnen ↗</a>`:''}</p><p style="margin:6px 0">Angemeldet als <b>${esc(h.name||h.user||'?')}</b>${h.user&&h.name?` (${esc(h.user)})`:''}</p><p style="margin:6px 0">${h.pending?`<span class="neg">${h.pending} Änderungen noch nicht gespeichert</span>`:'Alles gespeichert'}${h.at?` · zuletzt geändert ${esc(new Date(h.at).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}))}${h.by?' von '+esc(h.by):''}`:''}</p>${h.err?`<p class="neg" style="margin:6px 0">${esc(h.err)}</p>`:''}<div class="filters"><button class="btn pri" data-act="hhb-sync">Jetzt synchronisieren</button><button class="btn" data-act="hhb-change">Ordner ändern</button><button class="btn" data-act="hhb-out">Abmelden</button></div>`}<div class="filters"><button class="btn" data-act="json">Kopie herunterladen (JSON)</button><button class="btn" data-act="restore">Sicherung einspielen</button></div><div class="note"><ol><li>OneDrive hebt jede Änderung im <b>Versionsverlauf</b> der Datei auf – ein älterer Stand lässt sich dort jederzeit wiederherstellen.</li><li>Ändern zwei Personen gleichzeitig, führt die App die Änderungen automatisch zusammen.</li><li>Ohne Internet wird auf dem Gerät weitergebucht und später gespeichert.</li></ol></div></section>`})()}
@@ -944,7 +1102,7 @@ function accDlg(id){
 }
 function catDlg(id){
  const c=id?S.cats[id]:{b:ui.book,k:'out'};
- formDlg({title:id?'Kategorie bearbeiten':'Neue Kategorie',val:c,fields:[{k:'name',label:'Name',req:1},{k:'k',label:'Art',type:'select',opts:[['out','Ausgabe'],['in','Einnahme']]},{k:'b',label:'Buchhaltung',type:'select',opts:bookOpts},{k:'ord',label:'Reihenfolge (kleiner = weiter oben)',type:'num'}],
+ formDlg({title:id?'Kategorie bearbeiten':'Neue Kategorie',val:{...c,color:isHex(c.color)?c.color:(id?catColor(id):'#7c5cbf')},fields:[{k:'name',label:'Name',req:1},{k:'color',label:'Farbe',type:'color'},{k:'k',label:'Art',type:'select',opts:[['out','Ausgabe'],['in','Einnahme']]},{k:'b',label:'Buchhaltung',type:'select',opts:bookOpts},{k:'ord',label:'Reihenfolge (kleiner = weiter oben)',type:'num'}],
   onSave:v=>v.name?setDoc('cats',id||uid(),v):'Bitte einen Namen eingeben',
   onDel:id&&(()=>delDoc('cats',id)),intro:id&&txAll.some(t=>t.cat===id)?'<p class="mut" style="font-size:14px">Beim Löschen behalten Buchungen ihren Betrag und erscheinen unter „Ohne Kategorie".</p>':''});
 }
@@ -1456,7 +1614,7 @@ const A={
  yr:el=>{ui.year+=+el.dataset.n;render()},
  'new-tx':()=>{if(!Object.keys(S.accounts).length)return toast('Bitte zuerst unter Einstellungen ein Konto anlegen');txDlg()},
  'new-tr':()=>txDlg(null,'tr'),
- tx:(el,e)=>{if(e.target.closest('input'))return;txDlg(el.dataset.id)},
+ tx:(el,e)=>{if(e.target.closest('input'))return;txDlg(el.dataset.id)},pill:el=>pillDlg(el.dataset.id),'rep-view':el=>{ui.repView=el.dataset.v;render()},'rep-open':el=>{ui.repOpen=ui.repOpen===el.dataset.id?'':el.dataset.id;render()},
  sel:el=>{el.checked?S.sel.add(el.dataset.id):S.sel.delete(el.dataset.id);render()},
  'sel-all':el=>{const L=filtered().slice(0,ui.limit);if(el.checked)L.forEach(t=>S.sel.add(t.id));else S.sel.clear();render()},
  'bulk-none':()=>{S.sel.clear();render()},
