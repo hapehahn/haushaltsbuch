@@ -270,6 +270,11 @@ table.hm tr.plk td:first-child{padding-left:40px}table.hm tr.drow td.pos{color:v
 .rmt{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;background:light-dark(#efe7f3,#3a2b3d);color:var(--p);font-size:11px;font-weight:600}
 .linkbtn{border:0;background:none;color:var(--p);font:inherit;font-size:13.5px;padding:2px 0;cursor:pointer;text-align:left}.linkbtn:hover{text-decoration:underline}
 main .acts{position:static}
+.spr{border:1px solid var(--line);border-radius:10px;padding:8px;margin:8px 0;background:var(--bg)}.spr1{display:flex;gap:6px;align-items:center}.spr1 .spa{width:110px;flex:none;text-align:right;font-variant-numeric:tabular-nums}.spr1 .spa[readonly]{background:transparent;color:var(--mut);border-style:dashed}
+.spr1 select{flex:1;min-width:0}.spx{flex:none;width:44px;text-align:center;border:0;background:none;font-size:20px;cursor:pointer;color:var(--mut)}span.spx{font-size:12px}
+.spr2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}.spr2 .chips{margin:0}.spr2 .spt{flex:1 1 160px;min-width:0}.chips.sm button{min-height:30px;padding:3px 10px;font-size:13px}
+.sph{display:flex;align-items:center;gap:8px;margin-top:6px}.rmt.spl{background:light-dark(#e7f0f7,#22303d);color:light-dark(#2b6a9a,#8cc4ee)}
+.led td,.led th{text-align:left}.led td.r,.led th.r{text-align:right;white-space:nowrap}.led tbody tr:hover{background:var(--bg)}.ledacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 .okline{display:block;width:100%;text-align:left;border:1px solid light-dark(#b7e0cf,#2b5a48);background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0);border-radius:8px;padding:9px 14px;margin-bottom:18px;font:inherit;font-weight:500;cursor:pointer}
 .ckhead{border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:16px}.ckhead.ok{background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0)}.ckhead.open{background:light-dark(#f1f4f8,#232a33)}.ckhead.bad{background:light-dark(#fff4e5,#3d3120)}
 .ckl{padding:4px 0}.ck{display:flex;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid var(--line,#e6e8ee)}.ck:first-child{border-top:0}
@@ -744,7 +749,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.46 · 18.12.2026 21:43';
+const APP_VERSION='1.54 · 19.12.2026 20:17';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -822,25 +827,49 @@ function amort(l){
  }
  return rows;
 }
+/* ---------- loan ledger ("Kontobuch"): real movements of a loan or building-savings contract ---------- */
+const LED_LOAN={aus:['Auszahlung',1],zins:['Zinsen',1],tilg:['Rate (Zahlung)',-1],sonder:['Sondertilgung',-1],geb:['Gebühr',1],korr:['Korrektur / Abgleich',0]};
+const LED_SPAR={einz:['Einzahlung',1],zinsg:['Guthabenzins',1],praem:['Prämie / Zulage',1],geb:['Gebühr',-1],ausz:['Auszahlung',-1],korr:['Korrektur / Abgleich',0]};
+const isSpar=l=>l.kind==='bauspar'&&l.phase!=='darlehen';
+const ledKinds=l=>isSpar(l)?LED_SPAR:LED_LOAN;
+const ledOf=l=>(l.led||[]).filter(e=>e&&e.d).slice().sort((a,b)=>a.d.localeCompare(b.d)||(a.k==='aus'?-1:b.k==='aus'?1:0));
+const ledSig=(l,e)=>{const k=ledKinds(l)[e.k];return k&&k[1]?k[1]*Math.abs(+e.a||0):(+e.a||0)};
+const ledBal=(l,upto)=>r2(ledOf(l).filter(e=>!upto||e.d<=upto).reduce((a,e)=>a+ledSig(l,e),0));
+const eomOf=ym=>{const [y,m]=ym.split('-').map(Number);return ym+'-'+p2(new Date(y,m,0).getDate())};
 function bauspar(l){
+ const LL=ledOf(l);if(LL.length)l={...l,bal:ledBal(l),balDate:LL[LL.length-1].d};
  let g=+l.bal||0,ym=(l.balDate||today()).slice(0,7);const cur=today().slice(0,7),r=(+l.srate||0)/1200,s=+l.save||0;
  while(ym<cur){g=g*(1+r)+s;ym=ymAdd(ym,1)}
  const target=(+l.sum||0)*((+l.minPct||40)/100);let gg=g,y2=cur,n=0;
  while(gg<target&&n<600&&(s>0||r>0)){gg=gg*(1+r)+s;y2=ymAdd(y2,1);n++}
  return {now:g,target,reach:gg>=target?y2:null,pct:+l.sum?g/(+l.sum):0};
 }
+function ledRows(l){
+ /* booked months from the ledger, then the plan from the last booking on */
+ const L=ledOf(l);if(!L.length)return {rows:amort(l),ist:'',orig:+l.principal||0};
+ const M={};let bal=0,orig=0;for(const e of L){const ym=e.d.slice(0,7),o=M[ym]??={ym,z:0,zi:0,pay:0,tilg:0,ex:0,korr:0,bal:0,ist:true};const v=ledSig(l,e);bal+=v;
+  if(e.k==='zins'){o.z+=v;o.zi+=v}else if(e.k==='geb')o.z+=v;else if(e.k==='tilg')o.pay+=-v;else if(e.k==='sonder')o.ex+=-v;else if(e.k==='aus')orig+=v;else o.korr+=v;o.bal=r2(bal)}
+ for(const o of Object.values(M))o.tilg=o.pay-o.zi;
+ const ist=L[L.length-1].d,lastYm=ist.slice(0,7),paid=L.some(e=>e.k==='tilg'&&e.d.startsWith(lastYm));
+ /* if the rate of the last booked month is still missing, the plan books it in that month */
+ const fut=amort({...l,principal:r2(bal),first:paid?ymAdd(lastYm,1):lastYm,extras:(l.extras||[]).filter(e=>e.d>ist),checks:(l.checks||[]).filter(c=>c.d>ist)});
+ const istRows=Object.values(M).sort((a,b)=>a.ym.localeCompare(b.ym));
+ if(!paid&&fut[0]){const o=istRows.pop();const f=fut.shift();istRows.push({...f,z:f.z+o.z,korr:o.korr,ex:f.ex+o.ex})}
+ return {rows:[...istRows,...fut],ist,orig:orig||+l.principal||0,istBal:r2(bal)};
+}
 function loanInfo(l){
  const cur=today().slice(0,7),y=cur.slice(0,4);
- if(l.kind==='bauspar'&&l.phase!=='darlehen'){const b=bauspar(l);return {spar:true,...b,rest:0,pay:+l.save||0}}
- const rows=amort(l);let rest=+l.principal||0;
+ if(isSpar(l)){const b=bauspar(l);return {spar:true,...b,rest:0,pay:+l.save||0,ist:ledOf(l).pop()?.d||''}}
+ const LR=ledRows(l),rows=LR.rows;let rest=LR.orig;
  for(const r of rows){if(r.ym<=cur)rest=r.bal;else break}
+ if(LR.ist&&LR.ist.slice(0,7)===cur)rest=LR.istBal;
  const zY=rows.filter(r=>r.ym.startsWith(y)).reduce((s,r)=>s+r.z,0);
  const tY=rows.filter(r=>r.ym.startsWith(y)).reduce((s,r)=>s+r.tilg+r.ex,0);
  const last=rows[rows.length-1];
  const never=rows.length>=720&&last&&last.bal>0;
  let fixRest=null;if(l.fixEnd){const f=rows.find(r=>r.ym===l.fixEnd);fixRest=f?f.bal:(rows[0]&&l.fixEnd<rows[0].ym?+l.principal:0)}
  const active=rest>0.005;
- return {rows,rest,zY,tY,end:last&&!never&&last.bal<=0.005?last.ym:null,never,fixRest,pay:active?(+l.pay||0):0,paidPct:+l.principal?1-rest/(+l.principal):0};
+ return {rows,rest,zY,tY,end:last&&!never&&last.bal<=0.005?last.ym:null,never,fixRest,pay:active?(+l.pay||0):0,paidPct:LR.orig?1-rest/LR.orig:0,orig:LR.orig,ist:LR.ist};
 }
 function wealth(){
  let a=0;for(const [id,x] of Object.entries(S.accounts))if(!x.arch)a+=balance(id);
@@ -869,7 +898,14 @@ function writeItems(ym,items){
   }catch(e){werr(e)}
  });
 }
-const clean=t=>({d:t.d,a:r2(+t.a),acc:t.acc,to:t.to||null,cat:t.cat||null,m:t.m||[],p:t.p||'',t:t.t||'',b:t.b,h:t.h||null,...(t.rm?{rm:t.rm}:{})});
+const clean=t=>({d:t.d,a:r2(+t.a),acc:t.acc,to:t.to||null,cat:t.cat||null,m:t.m||[],p:t.p||'',t:t.t||'',b:t.b,h:t.h||null,...(t.rm?{rm:t.rm}:{}),...(t.g?{g:t.g}:{})});
+/* split bookings: one bank movement stored as several bookings sharing a group key g (finanzblick parts: hash ending in /n) */
+const grpKey=t=>t.g||(t.h&&/\/\d+$/.test(t.h)?'h:'+t.h.replace(/\/\d+$/,''):'');
+let GCsrc=null,GC={};const grpOf=k=>{if(GCsrc!==txAll){GC={};for(const x of txAll){const g=grpKey(x);if(g)(GC[g]??=[]).push(x)}for(const L of Object.values(GC))L.sort((x,y)=>(x.h||x.id).localeCompare(y.h||y.id,undefined,{numeric:true}));GCsrc=txAll}return GC[k]||[]};
+/* existing bookings of one account for duplicate checks: split parts count as one movement with their total */
+function acctPool(acc){const out=[],seen={};for(const t of txAll){if(t.acc!==acc&&t.to!==acc)continue;const g=grpKey(t);
+ if(g&&!t.to){if(seen[g]){seen[g].a=r2(seen[g].a+t.a);continue}const o={t,a:t.a,used:false};seen[g]=o;out.push(o);continue}
+ out.push({t,a:t.to?(t.acc===acc?-t.a:t.a):t.a,used:false})}return out}
 async function saveTx(id,t,old){
  const ym=t.d.slice(0,7);
  if(old&&old.d.slice(0,7)!==ym)await writeItems(old.d.slice(0,7),{[id]:null});
@@ -986,7 +1022,7 @@ function txRow(t,check){
  if(tr){if(ui.f.acc&&ui.f.acc===t.to)a=t.a;else if(ui.f.acc===t.acc)a=-t.a;cls='trn'}
  const col=tr?'#98a2b3':t.cat&&S.cats[t.cat]?catColor(t.cat):'#c0c6d0';
  const ini=tr?'⇄':(String(title).trim()[0]||'?').toUpperCase();
- return `<div class="tx${check?'':' nock'}${S.sel.has(t.id)?' on':''}" data-act="tx" data-id="${esc(t.id)}">${check?`<input type="checkbox" data-act="sel" data-id="${esc(t.id)}" aria-label="Auswählen"${S.sel.has(t.id)?' checked':''}>`:''}<span class="av" style="--c:${col}" aria-hidden="true">${esc(ini)}</span><div class="tx-m"><b>${esc(title)}${!tr&&t.b==='gew'?' <span class="tag">Gewerbe</span>':''}</b><small>${esc([txt,where].filter(Boolean).join(' · '))}</small></div><div class="tx-c">${pill(t)}${t.m.length?`<span class="mems">${t.m.map(id=>`<span class="mem" title="${esc(memName(id))}" style="--c:${okColor(S.members[id]?.color)}">${esc(memName(id))}</span>`).join('')}</span>`:''}</div><div class="tx-r"><b class="amt ${cls}">${eur(a)}</b><small>${dDay(t.d)}${t.rm&&!tr&&t.rm!==t.d.slice(0,7)?`<span class="rmt" title="Zählt im Bericht und Budget für ${MONL[+t.rm.slice(5,7)-1]} ${t.rm.slice(0,4)}">→ ${rmLabel(t.rm)}</span>`:''}</small></div></div>`;
+ return `<div class="tx${check?'':' nock'}${S.sel.has(t.id)?' on':''}" data-act="tx" data-id="${esc(t.id)}">${check?`<input type="checkbox" data-act="sel" data-id="${esc(t.id)}" aria-label="Auswählen"${S.sel.has(t.id)?' checked':''}>`:''}<span class="av" style="--c:${col}" aria-hidden="true">${esc(ini)}</span><div class="tx-m"><b>${esc(title)}${!tr&&t.b==='gew'?' <span class="tag">Gewerbe</span>':''}</b><small>${esc([txt,where].filter(Boolean).join(' · '))}</small></div><div class="tx-c">${pill(t)}${t.m.length?`<span class="mems">${t.m.map(id=>`<span class="mem" title="${esc(memName(id))}" style="--c:${okColor(S.members[id]?.color)}">${esc(memName(id))}</span>`).join('')}</span>`:''}</div><div class="tx-r"><b class="amt ${cls}">${eur(a)}</b><small>${dDay(t.d)}${(()=>{const g=grpKey(t),G=g&&!tr?grpOf(g):[];return G.length>1?`<span class="rmt spl" title="Teil einer aufgeteilten Buchung über ${eur(G.reduce((a,x)=>a+x.a,0))}">⑂ ${G.indexOf(t)+1}/${G.length}</span>`:''})()}${t.rm&&!tr&&t.rm!==t.d.slice(0,7)?`<span class="rmt" title="Zählt im Bericht und Budget für ${MONL[+t.rm.slice(5,7)-1]} ${t.rm.slice(0,4)}">→ ${rmLabel(t.rm)}</span>`:''}</small></div></div>`;
 }
 function pillDlg(id){
  const t=txAll.find(x=>x.id===id);if(!t)return;
@@ -1311,11 +1347,13 @@ function vDarlehen(){
 function loanCard(id,l,i){
  const open=ui.openLoan===id;let body='';
  if(i.spar){
-  body=`<div class="lk"><div><span>Guthaben (hochgerechnet)</span><b class="pos">${eur(i.now)}</b></div><div><span>Bausparsumme</span><b>${+l.sum?eur0(+l.sum):'<span class="mut" style="font-weight:400">noch eintragen</span>'}</b></div><div><span>Sparrate</span><b>${eur(+l.save)}/Monat</b></div><div><span>Mindestguthaben ${+l.minPct||40}%</span><b>${!+l.sum?'–':i.now>=i.target?'erreicht':i.reach?'ca. '+ymLabel(i.reach):'–'}</b></div></div><div class="bar"><i style="width:${Math.min(100,i.pct*100)}%"></i></div><p class="mut" style="font-size:14px">${+l.sum?Math.round(i.pct*100)+' % der Bausparsumme angespart · ':''}Stand ${esc(dShort(l.balDate))}: ${eur(+l.bal)}</p>`;
+  body=`<div class="lk"><div><span>${i.ist?'Guthaben':'Guthaben (hochgerechnet)'}</span><b class="pos">${eur(i.now)}</b></div><div><span>Bausparsumme</span><b>${+l.sum?eur0(+l.sum):'<span class="mut" style="font-weight:400">noch eintragen</span>'}</b></div><div><span>Sparrate</span><b>${eur(+l.save)}/Monat</b></div><div><span>Mindestguthaben ${+l.minPct||40}%</span><b>${!+l.sum?'–':i.now>=i.target?'erreicht':i.reach?'ca. '+ymLabel(i.reach):'–'}</b></div></div><div class="bar"><i style="width:${Math.min(100,i.pct*100)}%"></i></div><p class="mut" style="font-size:14px">${+l.sum?Math.round(i.pct*100)+' % der Bausparsumme angespart · ':''}${i.ist?`Kontobuch gebucht bis ${esc(dShort(i.ist))}, danach mit ${eur(+l.save)}/Monat hochgerechnet`:`Stand ${esc(dShort(l.balDate))}: ${eur(+l.bal)}`}</p>`;
  }else{
-  body=`<div class="lk"><div><span>Ursprungsdarlehen</span><b>${eur0(+l.principal)}</b>${l.first?`<small class="mut" style="display:block;font-size:12px">seit ${esc(ymLabel(l.first))}</small>`:''}</div><div><span>Restschuld heute</span><b>${eur(i.rest)}</b></div><div><span>Rate</span><b>${eur(+l.pay)}</b></div><div><span>Sollzins</span><b>${String(+l.rate||0).replace('.',',')} %</b></div><div><span>Zinsen ${today().slice(0,4)}</span><b class="neg">${eur(i.zY)}</b></div><div><span>Tilgung ${today().slice(0,4)}</span><b class="pos">${eur(i.tY)}</b></div>${l.fixEnd?`<div><span>Restschuld Zinsbindung ${esc(l.fixEnd.slice(5,7)+'/'+l.fixEnd.slice(0,4))}</span><b>${eur0(i.fixRest)}</b></div>`:''}<div><span>Schuldenfrei</span><b>${i.end?ymLabel(i.end):i.never?'<span class="neg">Rate deckt Zinsen nicht</span>':+l.pay?'–':'freie Rückzahlung'}</b></div></div>
-  <div class="bar"><i style="width:${Math.min(100,Math.max(0,i.paidPct*100))}%"></i></div><p class="mut" style="font-size:14px">${Math.round(i.paidPct*100)} % von ${eur0(+l.principal)} getilgt</p>`;
-  if(open){
+  body=`<div class="lk"><div><span>Ursprungsdarlehen</span><b>${eur0(i.orig)}</b>${l.first?`<small class="mut" style="display:block;font-size:12px">seit ${esc(ymLabel(l.first))}</small>`:''}</div><div><span>Restschuld heute</span><b>${eur(i.rest)}</b></div><div><span>Rate</span><b>${eur(+l.pay)}</b></div><div><span>Sollzins</span><b>${String(+l.rate||0).replace('.',',')} %</b></div><div><span>Zinsen ${today().slice(0,4)}</span><b class="neg">${eur(i.zY)}</b></div><div><span>Tilgung ${today().slice(0,4)}</span><b class="pos">${eur(i.tY)}</b></div>${l.fixEnd?`<div><span>Restschuld Zinsbindung ${esc(l.fixEnd.slice(5,7)+'/'+l.fixEnd.slice(0,4))}</span><b>${eur0(i.fixRest)}</b></div>`:''}<div><span>Schuldenfrei</span><b>${i.end?ymLabel(i.end):i.never?'<span class="neg">Rate deckt Zinsen nicht</span>':+l.pay?'–':'freie Rückzahlung'}</b></div></div>
+  <div class="bar"><i style="width:${Math.min(100,Math.max(0,i.paidPct*100))}%"></i></div><p class="mut" style="font-size:14px">${Math.round(i.paidPct*100)} % von ${eur0(i.orig)} getilgt${i.ist?` · Kontobuch gebucht bis ${dShort(i.ist)}, danach berechnet`:''}</p>`;
+  if(open&&ui.loanTab==='buch')body+=ledgerHtml(id,l,i);
+  else if(open){
+   body+=loanTabs(id);
    const yrs={};for(const r of i.rows){const y=r.ym.slice(0,4);const o=yrs[y]??={z:0,t:0,bal:0,k:0};o.z+=r.z;o.t+=r.tilg+r.ex;o.bal=r.bal;o.k+=r.korr||0}const hasK=Object.values(yrs).some(o=>Math.abs(o.k)>=0.5),cy=today().slice(0,4);
    body+=`<div class="acts"><button class="btn" data-act="loan-ex" data-id="${esc(id)}">+ Sondertilgung / Zahlung</button><button class="btn" data-act="loan-ck" data-id="${esc(id)}">+ Stand laut Bank</button></div>
    ${(l.checks||[]).length?`<table class="plan"><thead><tr><th>Stand laut Bank</th><th>Restschuld</th><th></th></tr></thead><tbody>${l.checks.map((c,k)=>`<tr><td>${esc(dShort(c.d))}</td><td>${eur(+c.bal)}</td><td><button class="btn ghost danger" data-act="loan-ckdel" data-id="${esc(id)}" data-k="${k}">entfernen</button></td></tr>`).join('')}</tbody></table>`:''}
@@ -1326,7 +1364,63 @@ function loanCard(id,l,i){
  }
  if(l.cat){const y=today().slice(0,4);const b=-sum(txAll.filter(t=>t.cat===l.cat&&t.d.startsWith(y)));body+=`<p class="mut" style="font-size:14px">In Buchungen „${esc(catName(l.cat))}" ${y}: ${eur(b)}</p>`}
  return `<div class="loan"><div class="lh"><h4>${esc(l.name)}</h4><span class="tag">${LKIND[l.kind]||''}${l.kind==='bauspar'?(l.phase==='darlehen'?' · Darlehen':' · Sparphase'):''}</span>${l.lender?`<span class="mut">${esc(l.lender)}</span>`:''}</div>${body}
- <div class="acts">${i.spar?'':`<button class="btn ghost" data-act="loan-open" data-id="${esc(id)}">${open?'Tilgungsplan ausblenden':'Tilgungsplan &amp; Sondertilgungen'}</button>`}<span class="sp"></span><button class="btn ghost" data-act="loan-edit" data-id="${esc(id)}">Bearbeiten</button></div>${l.note?`<p class="mut" style="font-size:14px;margin:6px 0 0">${esc(l.note)}</p>`:''}</div>`;
+ ${i.spar&&open?ledgerHtml(id,l,i):''}
+ <div class="acts">${i.spar?`<button class="btn ghost" data-act="loan-open" data-id="${esc(id)}" data-tab="buch">${open?'Kontobuch ausblenden':'Kontobuch'}</button>`:open?`<button class="btn ghost" data-act="loan-open" data-id="${esc(id)}">Ausblenden</button>`:`<button class="btn ghost" data-act="loan-open" data-id="${esc(id)}" data-tab="buch">Kontobuch</button><button class="btn ghost" data-act="loan-open" data-id="${esc(id)}" data-tab="plan">Tilgungsplan</button>`}<span class="sp"></span><button class="btn ghost" data-act="loan-edit" data-id="${esc(id)}">Bearbeiten</button></div>${l.note?`<p class="mut" style="font-size:14px;margin:6px 0 0">${esc(l.note)}</p>`:''}</div>`;
+}
+
+function loanTabs(id){return `<div class="segc" style="margin:12px 0 4px;display:inline-flex"><button data-act="loan-tab" data-v="buch" aria-pressed="${ui.loanTab==='buch'}">Kontobuch</button><button data-act="loan-tab" data-v="plan" aria-pressed="${ui.loanTab!=='buch'}">Tilgungsplan &amp; Jahre</button></div>`}
+/* months that can be booked from the plan: from the month after the last booking up to the last finished month */
+function ledDue(l){const L=ledOf(l);if(!L.length)return [];const last=L[L.length-1].d.slice(0,7),cur=today().slice(0,7),out=[],rk=isSpar(l)?'einz':'tilg';let ym=L.some(e=>e.k===rk&&e.d.startsWith(last))?ymAdd(last,1):last;while(ym<cur&&out.length<240){out.push(ym);ym=ymAdd(ym,1)}return out}
+function ledgerHtml(id,l,i){
+ const sp=isSpar(l),K=ledKinds(l),L=ledOf(l),due=ledDue(l);
+ let run=0;const rows=L.map(e=>{run=r2(run+ledSig(l,e));return {e,bal:run}}).reverse();
+ const all=ui.ledAll===id,show=all?rows:rows.slice(0,24);
+ const head=`${sp?'':loanTabs(id)}<div class="ledacts">${L.length?`${sp?'':`<button class="btn pri" data-act="led-rate" data-id="${esc(id)}">+ Rate buchen</button>`}<button class="btn" data-act="led-new" data-id="${esc(id)}">+ Buchung</button>${due.length?`<button class="btn" data-act="led-fill" data-id="${esc(id)}" title="Bucht die fehlenden Monate so, wie sie laut Plan sein müssten – danach mit dem Kontoauszug vergleichen und bei Bedarf korrigieren">${sp?'Sparraten':'Raten'} bis ${ymLabel(due[due.length-1])} nachbuchen (${due.length})</button>`:''}<button class="btn ghost" data-act="loan-ck" data-id="${esc(id)}">Abgleich mit Kontoauszug</button>`
+  :`<button class="btn pri" data-act="led-init" data-id="${esc(id)}">Kontobuch anlegen</button><span class="mut" style="font-size:13.5px;flex-basis:100%">${sp?'Legt das Kontobuch mit dem eingetragenen Guthaben als Anfangsbestand an. Danach bucht ihr Einzahlungen, Zinsen, Prämien und Gebühren wie auf dem Kontoauszug.':'Erzeugt aus der bisherigen Berechnung alle Bewegungen seit der Auszahlung – Auszahlung, monatlich Zinsen und Tilgung, Sondertilgungen und Abgleiche mit der Bank. Danach könnt ihr jede Position anpassen und künftige Monate buchen.'}</span>`}</div>`;
+ if(!L.length)return head;
+ return head+`<div class="scroll"><table class="plan led"><thead><tr><th>Datum</th><th>Art</th><th>Notiz</th><th class="r">Betrag</th><th class="r">${sp?'Guthaben':'Restschuld'}</th></tr></thead><tbody>
+ ${show.map(({e,bal})=>{const v=ledSig(l,e),good=sp?v>0:v<0;return `<tr data-act="led-edit" data-id="${esc(id)}" data-e="${esc(e.id)}" style="cursor:pointer"><td>${esc(dShort(e.d))}</td><td>${esc(K[e.k]?.[0]||e.k)}${e.auto?' <small class="mut" title="aus dem Plan berechnet – mit dem Kontoauszug vergleichen">berechnet</small>':''}</td><td class="mut">${esc(e.t||'')}</td><td class="r ${Math.abs(v)<0.005?'':good?'pos':'neg'}">${v>0?'+':''}${eur(v)}</td><td class="r">${eur(bal)}</td></tr>`}).join('')}</tbody></table></div>
+ ${rows.length>24?`<button class="linkbtn" data-act="led-all" data-id="${esc(id)}">${all?'Nur die letzten 24 zeigen':`Alle ${rows.length} Buchungen zeigen`}</button>`:''}
+ <p class="mut" style="font-size:13px">${sp?'Plus = Guthaben steigt.':'Plus = Schuld steigt (Auszahlung, Zinsen, Gebühren), Minus = Schuld sinkt (Rate, Sondertilgung). Die Tilgung eines Monats ist Rate minus Zinsen.'} Zeile antippen zum Ändern oder Löschen. Nach der letzten Buchung rechnet die App mit dem Plan weiter.</p>`;
+}
+function ledDlg(id,eid){
+ const l=S.loans[id],K=ledKinds(l),e=eid?(l.led||[]).find(x=>x.id===eid):null;
+ formDlg({title:(e?'Buchung ändern':'Buchung')+' – '+l.name,val:{d:e?.d||today(),k:e?.k||(isSpar(l)?'einz':'sonder'),a:e?String(e.k==='korr'?+e.a:Math.abs(+e.a)).replace('.',','):'',t:e?.t||''},
+  fields:[{k:'d',label:'Datum',type:'date'},{k:'k',label:'Art',type:'select',opts:Object.entries(K).map(([k,v])=>[k,v[0]+(k==='korr'?' (Betrag mit Vorzeichen: + mehr, − weniger)':'')])},{k:'a',label:'Betrag in €',type:'text'},{k:'t',label:'Notiz (optional)',type:'text'}],
+  onDel:e?(async()=>{await setDoc('loans',id,{...l,led:(l.led||[]).filter(x=>x.id!==eid)})}):null,
+  onSave:v=>{let a=parseAmount(String(v.a));if(isNaN(a)||!a)return 'Bitte einen Betrag eingeben';if(v.k!=='korr')a=Math.abs(a);if(!v.d)return 'Bitte ein Datum wählen';
+   const n={id:e?.id||uid(),d:v.d,k:v.k,a:r2(a),t:(v.t||'').trim()};return setDoc('loans',id,{...l,led:[...(l.led||[]).filter(x=>x.id!==n.id),n]})}});
+}
+function ledRateDlg(id){
+ const l=S.loans[id],bal=ledBal(l),z=r2(bal*(+l.rate||0)/1200);
+ formDlg({title:'Rate buchen – '+l.name,val:{d:today(),pay:+l.pay||'',z},
+  fields:[{k:'d',label:'Datum',type:'date'},{k:'pay',label:'Rate gesamt in €',type:'num'},{k:'z',label:'davon Zinsen in € (Vorschlag aus Restschuld × Zinssatz – laut Kontoauszug anpassen)',type:'num'}],
+  onSave:v=>{if(!(v.pay>0)||!(v.z>=0)||v.z>v.pay)return 'Bitte Rate und Zinsanteil prüfen';const t='Rate '+eur(v.pay);
+   return setDoc('loans',id,{...l,led:[...(l.led||[]),{id:uid(),d:v.d,k:'zins',a:r2(v.z),t},{id:uid(),d:v.d,k:'tilg',a:r2(v.pay),t}]})}});
+}
+async function ledInit(id){
+ const l=S.loans[id],out=[],cur=today().slice(0,7);
+ if(isSpar(l)){out.push({id:uid(),d:l.balDate||today(),k:'korr',a:r2(+l.bal||0),t:'Anfangsbestand'})}
+ else{
+  if(!l.first||!+l.principal)return toast('Bitte zuerst Betrag und erste Rate eintragen');
+  out.push({id:uid(),d:l.first+'-01',k:'aus',a:r2(+l.principal),t:'Auszahlung'});
+  const exD={};for(const e of l.extras||[])(exD[e.d.slice(0,7)]??=[]).push(e);
+  for(const r of amort(l)){if(r.ym>=cur)break;
+   if(Math.abs(r.korr)>=0.005)out.push({id:uid(),d:r.ym+'-01',k:'korr',a:r2(r.korr),t:'Abgleich Stand laut Bank'});
+   if(r.z>=0.005)out.push({id:uid(),d:eomOf(r.ym),k:'zins',a:r2(r.z),t:'',auto:1});
+   if(r.pay>=0.005)out.push({id:uid(),d:eomOf(r.ym),k:'tilg',a:r2(r.pay),t:'',auto:1});
+   if(r.ex>=0.005){const E=exD[r.ym]||[];out.push({id:uid(),d:E[0]?.d||eomOf(r.ym),k:'sonder',a:r2(r.ex),t:''})}}
+  /* a bank figure from this month becomes the last booking */
+  const tmp={...l,led:out};for(const c of (l.checks||[]).filter(c=>c.d&&c.d.slice(0,7)===cur&&c.d<=today()).sort((a,b)=>a.d.localeCompare(b.d))){const diff=r2(+c.bal-ledBal(tmp,c.d));if(Math.abs(diff)>=0.005)out.push({id:uid(),d:c.d,k:'korr',a:diff,t:'Abgleich: laut Auszug '+eur(+c.bal)})}
+ }
+ await setDoc('loans',id,{...l,led:out});toast(`Kontobuch mit ${out.length} Buchungen angelegt`);
+}
+async function ledFill(id){
+ const l=S.loans[id],due=ledDue(l);if(!due.length)return;const out=[];
+ if(isSpar(l)){for(const ym of due)if(+l.save)out.push({id:uid(),d:eomOf(ym),k:'einz',a:r2(+l.save),t:'',auto:1})}
+ else{const ist=ledOf(l).pop().d;const rows=amort({...l,principal:ledBal(l),first:due[0],extras:(l.extras||[]).filter(e=>e.d>ist),checks:[]});
+  for(const r of rows){if(!due.includes(r.ym))break;if(r.z>=0.005)out.push({id:uid(),d:eomOf(r.ym),k:'zins',a:r2(r.z),t:'',auto:1});if(r.pay>=0.005)out.push({id:uid(),d:eomOf(r.ym),k:'tilg',a:r2(r.pay),t:'',auto:1});if(r.ex>=0.005)out.push({id:uid(),d:eomOf(r.ym),k:'sonder',a:r2(r.ex),t:''})}}
+ await setDoc('loans',id,{...l,led:[...(l.led||[]),...out]});toast(`${out.length} Buchungen ergänzt – bitte mit dem Kontoauszug vergleichen`);
 }
 
 function vEinstellungen(){
@@ -1367,15 +1461,19 @@ function render(){
 function txDlg(id,type){
  const t=id?txAll.find(x=>x.id===id):null;
  if(id&&!t)return;
+ const gk=t&&!t.to?grpKey(t):'',G0=gk?grpOf(gk).slice().sort((x,y)=>(x.h||x.id).localeCompare(y.h||y.id,undefined,{numeric:true})):[];
+ const isSplit=G0.length>1,tot0=isSplit?r2(G0.reduce((a,x)=>a+x.a,0)):t?.a;
+ const SP={on:isSplit,parts:isSplit?G0.map(x=>({id:x.id,a:Math.abs(x.a),cat:x.cat||'',m:[...(x.m||[])],t:x.t===G0[0].t?'':x.t||''})):[]};
  let ty=t?(t.to?'tr':t.a>=0?'in':'out'):(type||'out');
  const defAcc=ui.f.acc||accsOf()[0]?.[0]||'';
  const st={m:[...(t?.m||[])]};
  openDlg(`<h2>${t?'Buchung bearbeiten':'Neue Buchung'}</h2><form id="tf">
  <div class="typ" id="tf-typ"><button type="button" data-t="out">Ausgabe</button><button type="button" data-t="in">Einnahme</button><button type="button" data-t="tr">Umbuchung</button></div>
- <div class="two"><label>Betrag in €<input id="tf-a" class="bigamt" inputmode="decimal" autocomplete="off" required value="${t?String(Math.abs(t.a)).replace('.',','):''}" placeholder="0,00"></label><label>Datum<input id="tf-d" type="date" required value="${t?.d||today()}"></label></div>
+ <div class="two"><label>Betrag in €${isSplit?' <small class="mut">(gesamt)</small>':''}<input id="tf-a" class="bigamt" inputmode="decimal" autocomplete="off" required value="${t?String(Math.abs(tot0)).replace('.',','):''}" placeholder="0,00"></label><label>Datum<input id="tf-d" type="date" required value="${t?.d||today()}"></label></div>
  <div class="two"><label id="tf-accl">Konto<select id="tf-acc">${accOpts(t?.acc||defAcc)}</select></label><label id="tf-tol">Auf Konto<select id="tf-to">${accOpts(t?.to||'')}</select></label><label id="tf-catl">Kategorie <b id="tf-bk" class="pos"></b><select id="tf-cat"></select></label></div>
+ <div id="tf-spw"><button type="button" class="linkbtn" id="tf-spb">⑂ Auf Kategorien / Personen aufteilen …</button><div id="tf-sp" hidden></div></div>
  <label>Empfänger / Zahler<input id="tf-p" value="${esc(t?.p||'')}" autocomplete="off" list="tf-pl"></label><datalist id="tf-pl">${[...new Set(txAll.slice(0,400).map(x=>x.p).filter(Boolean))].slice(0,80).map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
- <label>Verwendungszweck / Notiz<input id="tf-t" value="${esc(t?.t||'')}" autocomplete="off"></label>
+ <label>Verwendungszweck / Notiz<input id="tf-t" value="${esc((isSplit?G0[0].t:t?.t)||'')}" autocomplete="off"></label>
  <div id="tf-rmw">${t?.rm?'':`<button type="button" class="linkbtn" id="tf-rmb">+ In einem anderen Monat auswerten …</button>`}<label id="tf-rml"${t?.rm?'':' hidden'}>Im Bericht und Budget zählen für Monat <small class="mut">(Kontoauszug bleibt beim Datum)</small><input id="tf-rm" type="month" placeholder="MM.JJJJ" value="${esc(t?.rm||'')}"></label></div>
  <label id="tf-meml">Für Person(en) – optional<div class="chips" id="tf-m">${mems().map(([mid,m])=>`<button type="button" data-v="${esc(mid)}" aria-pressed="${st.m.includes(mid)}"><i class="dot" style="background:${okColor(m.color)}"></i>${esc(m.name)}</button>`).join('')}</div></label>
  <label class="chk" id="tf-rl"><input type="checkbox" id="tf-rule"> Diese Kategorie künftig automatisch für diesen Empfänger setzen</label>
@@ -1383,14 +1481,31 @@ function txDlg(id,type){
  const fillCats=()=>{const cur=$('#tf-cat').value||t?.cat||'';$('#tf-cat').innerHTML=catOptsAll(cur,'– ohne Kategorie –',t?.b||ui.book);showBook()};
  const showBook=()=>{const c=$('#tf-cat').value;$('#tf-bk').textContent=c?'→ '+BOOKS[bookOfCat(c)]:'→ '+BOOKS[t?.b||ui.book]};
  const rmb=$('#tf-rmb');if(rmb)rmb.onclick=()=>{rmb.remove();$('#tf-rml').hidden=false;const i=$('#tf-rm');if(!i.value)i.value=($('#tf-d').value||today()).slice(0,7);i.focus()};
- const setTy=v=>{ty=v;$('#tf-rmw').hidden=v==='tr';document.querySelectorAll('#tf-typ button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===v));$('#tf-tol').hidden=v!=='tr';$('#tf-catl').hidden=v==='tr';$('#tf-meml').hidden=v==='tr';$('#tf-rl').hidden=v==='tr';$('#tf-accl').firstChild.textContent=v==='tr'?'Von Konto':'Konto'};
+ const total=()=>{const a=parseAmount($('#tf-a').value);return a>0?a:0};
+ const spRender=()=>{const w=$('#tf-sp');if(!SP.on){w.hidden=true;$('#tf-spb').hidden=ty==='tr';$('#tf-catl').hidden=ty==='tr';$('#tf-meml').hidden=ty==='tr';$('#tf-rl').hidden=ty==='tr';return}
+  $('#tf-spb').hidden=true;$('#tf-catl').hidden=true;$('#tf-meml').hidden=true;$('#tf-rl').hidden=true;w.hidden=false;
+  const others=SP.parts.slice(1).reduce((a,x)=>a+(+x.a||0),0);SP.parts[0].a=r2(total()-others);
+  w.innerHTML=`<div class="sph"><b>Aufteilung</b><span class="sp"></span><button type="button" class="linkbtn" data-sp="off">Aufteilung aufheben</button></div>
+  ${SP.parts.map((x,k)=>`<div class="spr" data-k="${k}"><div class="spr1"><input class="spa" data-k="${k}" inputmode="decimal" value="${x.a?String(r2(x.a)).replace('.',','):''}" placeholder="0,00" aria-label="Betrag Teil ${k+1}"${k===0?' readonly title="Rest – ergibt sich aus Gesamtbetrag minus die anderen Teile"':''}><select class="spc" data-k="${k}" aria-label="Kategorie Teil ${k+1}">${catOptsAll(x.cat,'– ohne Kategorie –',t?.b||ui.book)}</select>${k?`<button type="button" class="spx" data-sp="del" data-k="${k}" aria-label="Teil entfernen">×</button>`:'<span class="spx mut" title="Rest">Rest</span>'}</div>
+   <div class="spr2"><div class="chips sm">${mems().map(([mid,m])=>`<button type="button" data-sp="mem" data-k="${k}" data-v="${esc(mid)}" aria-pressed="${x.m.includes(mid)}"><i class="dot" style="background:${okColor(m.color)}"></i>${esc(m.name)}</button>`).join('')}</div><input class="spt" data-k="${k}" value="${esc(x.t)}" placeholder="Notiz (optional)" aria-label="Notiz Teil ${k+1}"></div></div>`).join('')}
+  <div class="sph"><button type="button" class="btn sm" data-sp="add">+ Teil</button><span class="sp"></span>${SP.parts[0].a<0?`<span class="neg">Die Teile sind ${eur(-SP.parts[0].a)} größer als der Gesamtbetrag</span>`:''}</div>`};
+ $('#tf-spb').onclick=()=>{SP.on=true;SP.parts=[{a:0,cat:$('#tf-cat').value,m:[...st.m],t:''},{a:0,cat:'',m:[],t:''}];spRender();$('#tf-sp .spa[data-k="1"]')?.focus()};
+ $('#tf-sp').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;const k=+b.dataset.k,a=b.dataset.sp;
+  if(a==='off'){const f=SP.parts[0];SP.on=false;$('#tf-cat').value=f.cat;st.m=[...f.m];document.querySelectorAll('#tf-m button').forEach(x=>x.setAttribute('aria-pressed',st.m.includes(x.dataset.v)));showBook()}
+  else if(a==='add')SP.parts.push({a:0,cat:'',m:[],t:''});else if(a==='del')SP.parts.splice(k,1);
+  else if(a==='mem'){const v=b.dataset.v,x=SP.parts[k];x.m=x.m.includes(v)?x.m.filter(y=>y!==v):[...x.m,v]}
+  spRender();if(a==='add')$(`#tf-sp .spa[data-k="${SP.parts.length-1}"]`)?.focus()});
+ $('#tf-sp').addEventListener('change',e=>{const el=e.target,k=+el.dataset.k;if(isNaN(k))return;const x=SP.parts[k];
+  if(el.classList.contains('spa')){const v=parseAmount(el.value);x.a=v>0?r2(v):0;spRender()}else if(el.classList.contains('spc'))x.cat=el.value;else if(el.classList.contains('spt'))x.t=el.value});
+ $('#tf-a').addEventListener('input',()=>{if(SP.on){const others=SP.parts.slice(1).reduce((a,x)=>a+(+x.a||0),0);SP.parts[0].a=r2(total()-others);const f=$('#tf-sp .spa[data-k="0"]');if(f)f.value=SP.parts[0].a?String(SP.parts[0].a).replace('.',','):''}});
+ const setTy=v=>{ty=v;$('#tf-rmw').hidden=v==='tr';document.querySelectorAll('#tf-typ button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===v));$('#tf-tol').hidden=v!=='tr';$('#tf-catl').hidden=v==='tr';$('#tf-meml').hidden=v==='tr';$('#tf-rl').hidden=v==='tr';$('#tf-accl').firstChild.textContent=v==='tr'?'Von Konto':'Konto';if(v==='tr')SP.on=false;spRender()};
  fillCats();setTy(ty);
  $('#tf-typ').onclick=e=>{const b=e.target.closest('button');if(b)setTy(b.dataset.t)};
  $('#tf-cat').onchange=showBook;
  $('#tf-m').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;const on=!st.m.includes(v);st.m=on?[...st.m,v]:st.m.filter(x=>x!==v);b.setAttribute('aria-pressed',on)};
  $('#tf-p').onchange=()=>{if(t||$('#tf-cat').value)return;const g=guess($('#tf-p').value,'');if(g){$('#tf-cat').value=g.cat||'';showBook()}};
  if(!t)setTimeout(()=>$('#tf-a')?.focus(),50);
- const del=$('#tf-del');if(del)del.onclick=async()=>{if(del.dataset.c){await delTxs([id]);closeDlg();toast('Buchung gelöscht')}else{del.dataset.c=1;del.textContent='Wirklich löschen?'}};
+ const del=$('#tf-del');if(del)del.onclick=async()=>{if(del.dataset.c){await delTxs(isSplit?G0.map(x=>x.id):[id]);closeDlg();toast(isSplit?`Buchung mit ${G0.length} Teilen gelöscht`:'Buchung gelöscht')}else{del.dataset.c=1;del.textContent=isSplit?'Alle Teile löschen?':'Wirklich löschen?'}};
  $('#tf').onsubmit=async e=>{e.preventDefault();
   const a=parseAmount($('#tf-a').value);if(!(a>0))return toast('Bitte einen Betrag größer 0 eingeben');
   const acc=$('#tf-acc').value,to=$('#tf-to').value,d=$('#tf-d').value;
@@ -1399,7 +1514,18 @@ function txDlg(id,type){
   if(ty==='tr'&&(!to||to===acc))return toast('Bitte ein anderes Zielkonto wählen');
   const cat=ty==='tr'?null:($('#tf-cat').value||null);
   const rmv=normRm($('#tf-rm')?.value),rm=ty!=='tr'&&rmv&&rmv!==d.slice(0,7)?rmv:null;
-  const n={d,rm,a:ty==='out'?-a:a,acc,to:ty==='tr'?to:null,cat,m:ty==='tr'?[]:st.m,p:$('#tf-p').value.trim(),t:$('#tf-t').value.trim(),b:ty==='tr'?(t?.b||ui.book):bookOfCat(cat,t?.b),h:t?.h||null};
+  const base=(t?.h||'').replace(/\/\d+$/,'')||null,sg=ty==='out'?-1:1;
+  if(SP.on&&ty!=='tr'){
+   const P=SP.parts.filter((x,k)=>k===0||x.a>0);if(P[0].a<=0)return toast('Die Teile sind größer als der Gesamtbetrag');
+   if(P.length<2)return toast('Bitte mindestens einen zweiten Teil mit Betrag eingeben');
+   const g=isSplit&&G0[0].g?G0[0].g:'s'+uid(),mainT=$('#tf-t').value.trim(),p=$('#tf-p').value.trim(),ids=P.map((x,k)=>x.id||(k===0&&t&&!isSplit?id:null)||uid());
+   const W={};for(const [k,x] of P.entries()){const n={d,rm,a:r2(sg*x.a),acc,to:null,cat:x.cat||null,m:x.m,p,t:x.t||mainT,b:bookOfCat(x.cat||null,t?.b),h:base?base+'/'+k:null,g};
+    const old=txAll.find(y=>y.id===ids[k]);if(old&&old.d.slice(0,7)!==d.slice(0,7))(W[old.d.slice(0,7)]??={})[ids[k]]=null;(W[d.slice(0,7)]??={})[ids[k]]=clean(n)}
+   for(const x of G0)if(!ids.includes(x.id))(W[x.d.slice(0,7)]??={})[x.id]=null;
+   try{for(const ym in W)await writeItems(ym,W[ym]);closeDlg();toast(`Gespeichert – aufgeteilt in ${P.length} Teile`)}catch(e){}
+   return}
+  const n={d,rm,a:ty==='out'?-a:a,acc,to:ty==='tr'?to:null,cat,m:ty==='tr'?[]:st.m,p:$('#tf-p').value.trim(),t:$('#tf-t').value.trim(),b:ty==='tr'?(t?.b||ui.book):bookOfCat(cat,t?.b),h:isSplit?base:(t?.h||null)};
+  if(isSplit){const W={};for(const x of G0)if(x.id!==id)(W[x.d.slice(0,7)]??={})[x.id]=null;for(const ym in W)await writeItems(ym,W[ym])}
   try{await saveTx(id||uid(),n,t);
    if($('#tf-rule')?.checked&&n.p&&cat)await setDoc('rules',uid(),{k:n.p.toLowerCase(),cat,m:n.m});
    closeDlg();toast(t?'Gespeichert':'Buchung erfasst')}catch(e){}
@@ -1502,8 +1628,11 @@ function loanDlg(id){
   onDel:id&&(()=>delDoc('loans',id))});
 }
 function loanCkDlg(id){
- const l=S.loans[id];formDlg({title:'Stand laut Bank – '+l.name,val:{d:today()},fields:[{k:'d',label:'Datum (Kontoauszug / Banking-App)',type:'date'},{k:'bal',label:'Restschuld in € (ohne Minus)',type:'num'}],
-  onSave:v=>{if(!v.d||!(v.bal>=0))return 'Bitte Datum und Restschuld angeben';return setDoc('loans',id,{...l,checks:[...(l.checks||[]).filter(c=>c.d.slice(0,7)!==v.d.slice(0,7)),{d:v.d,bal:r2(Math.abs(v.bal))}].sort((a,b)=>a.d.localeCompare(b.d))})}});
+ const l=S.loans[id];formDlg({title:'Stand laut Kontoauszug – '+l.name,val:{d:today()},fields:[{k:'d',label:'Datum (Kontoauszug / Banking-App)',type:'date'},{k:'bal',label:(isSpar(l)?'Guthaben':'Restschuld')+' in € (ohne Minus)',type:'num'}],
+  onSave:v=>{if(!v.d||!(v.bal>=0))return 'Bitte Datum und Betrag angeben';
+   if(ledOf(l).length){const b=Math.abs(v.bal),diff=r2(b-ledBal(l,v.d));if(Math.abs(diff)<0.005){toast('✓ Stimmt mit dem Kontobuch überein');return}
+    return setDoc('loans',id,{...l,led:[...(l.led||[]),{id:uid(),d:v.d,k:'korr',a:diff,t:'Abgleich: laut Auszug '+eur(b)}]})}
+   return setDoc('loans',id,{...l,checks:[...(l.checks||[]).filter(c=>c.d.slice(0,7)!==v.d.slice(0,7)),{d:v.d,bal:r2(Math.abs(v.bal))}].sort((a,b)=>a.d.localeCompare(b.d))})}});
 }
 function loanExDlg(id){
  const l=S.loans[id];
@@ -1570,7 +1699,7 @@ const cleanText=t=>t.replace(/\s+(EREF|MREF|CRED|IBAN|BIC|TAN|ABWA|ABWE|SVWZ|KRE
 function buildItems(){
  const M=IM.map,acc=IM.acc;
  // pool of bookings already in this account: imported ones (fingerprint), manual ones and transfers (amount + date)
- const pool=txAll.filter(t=>t.acc===acc||t.to===acc).map(t=>{const h=(t.h||'').split('|');return {t,key:t.h&&h[0]===acc&&h.length>=4?h.slice(3).join('|'):null,a:t.to?(t.acc===acc?-t.a:t.a):t.a,used:false}});
+ const pool=acctPool(acc).map(q=>{const h=(q.t.h||'').replace(/\/\d+$/,'').split('|');return {...q,key:q.t.h&&h[0]===acc&&h.length>=4?h.slice(3).join('|'):null}});
  let best=null;
  const rows=IM.data.map((r,i)=>{
   const d=parseDate(r[M.d]);let a=M.a!==''?parseAmount(r[M.a]):(parseAmount(r[M.haben])||0)-Math.abs(parseAmount(r[M.soll])||0);
@@ -1822,7 +1951,7 @@ function fbPlan(){
 function fbDupCheck(P,A){
  // existing bookings per target account: imported finanzblick hashes, plus bank-CSV/manual bookings matched by amount, date ±4 days and text
  const have=new Set(txAll.filter(t=>t.h).map(t=>t.h.replace(/\/\d+$/,'')));
- const pools={};const pool=acc=>pools[acc]??=txAll.filter(t=>t.acc===acc||t.to===acc).map(t=>({t,a:t.to?(t.acc===acc?-t.a:t.a):t.a,k:norm2(t.p+t.t).slice(0,14),used:false}));
+ const pools={};const pool=acc=>pools[acc]??=acctPool(acc).map(q=>({...q,k:norm2(q.t.p+q.t.t).slice(0,14)}));
  const occ={};const key=k=>{occ[k]=(occ[k]||0)+1;return k+'#'+occ[k]};
  let dup=0,enrich=[];
  const check=(acc,e,h)=>{if(have.has(h)){dup++;return 'dup'}
@@ -2038,8 +2167,10 @@ const A={
  'bud-new':el=>budDlg(null,!!el.dataset.mem,!!el.dataset.inc),bud:el=>budDlg(el.dataset.id),
  'acc-new':()=>accDlg(),'acc-edit':el=>accDlg(el.dataset.id),'cat-new':el=>catDlg(null,el.dataset.parent||''),'cat-edit':el=>catDlg(el.dataset.id),
  'mem-new':()=>memDlg(),'mem-edit':el=>memDlg(el.dataset.id),'rule-new':()=>ruleDlg(),'rule-edit':el=>ruleDlg(el.dataset.id),
- 'loan-new':()=>loanDlg(),'loan-edit':el=>loanDlg(el.dataset.id),'loan-open':el=>{ui.openLoan=ui.openLoan===el.dataset.id?'':el.dataset.id;render()},
- 'loan-ck':el=>loanCkDlg(el.dataset.id),'loan-ckdel':el=>{const l=S.loans[el.dataset.id];setDoc('loans',el.dataset.id,{...l,checks:(l.checks||[]).filter((_,k)=>k!==+el.dataset.k)})},
+ 'loan-new':()=>loanDlg(),'loan-edit':el=>loanDlg(el.dataset.id),'loan-open':el=>{if(el.dataset.tab)ui.loanTab=el.dataset.tab;ui.openLoan=ui.openLoan===el.dataset.id?'':el.dataset.id;render()},
+ 'loan-ck':el=>loanCkDlg(el.dataset.id),'loan-tab':el=>{ui.loanTab=el.dataset.v;render()},
+ 'led-new':el=>ledDlg(el.dataset.id),'led-edit':el=>ledDlg(el.dataset.id,el.dataset.e),'led-rate':el=>ledRateDlg(el.dataset.id),
+ 'led-init':el=>ledInit(el.dataset.id).catch(werr),'led-fill':el=>ledFill(el.dataset.id).catch(werr),'led-all':el=>{ui.ledAll=ui.ledAll===el.dataset.id?'':el.dataset.id;render()},'loan-ckdel':el=>{const l=S.loans[el.dataset.id];setDoc('loans',el.dataset.id,{...l,checks:(l.checks||[]).filter((_,k)=>k!==+el.dataset.k)})},
  'loan-ex':el=>loanExDlg(el.dataset.id),'loan-exdel':el=>{const l=S.loans[el.dataset.id];setDoc('loans',el.dataset.id,{...l,extras:(l.extras||[]).filter((_,k)=>k!==+el.dataset.k)})}
 };
 /* ---------- drag & drop: sort and nest categories ---------- */
