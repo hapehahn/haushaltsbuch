@@ -275,6 +275,32 @@ main .acts{position:static}
 .spr2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}.spr2 .chips{margin:0}.spr2 .spt{flex:1 1 160px;min-width:0}.chips.sm button{min-height:30px;padding:3px 10px;font-size:13px}
 .sph{display:flex;align-items:center;gap:8px;margin-top:6px}.rmt.spl{background:light-dark(#e7f0f7,#22303d);color:light-dark(#2b6a9a,#8cc4ee)}
 .led td,.led th{text-align:left}.led td.r,.led th.r{text-align:right;white-space:nowrap}.led tbody tr:hover{background:var(--bg)}.ledacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.lsec{margin-top:22px}.lsec h3{margin:0 0 10px}.lrows{padding:4px 0}
+.lrow{all:unset;box-sizing:border-box;display:flex;gap:14px;align-items:center;width:100%;padding:14px 18px;cursor:pointer;border-top:1px solid var(--line);position:relative}
+.lrow:first-child{border-top:0}.lrow:hover{background:var(--bg)}.lrow:focus-visible{outline:2px solid var(--p);outline-offset:-2px}
+.lrow::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0;background:var(--lc)}
+.lr-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:18px;font-weight:700;color:var(--lc);background:color-mix(in srgb,var(--lc) 14%,transparent)}
+.lr-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.lr-m>b{font-size:16px;font-weight:600}.lr-m>small{color:var(--mut);font-size:13px}
+.lr-bar{display:block;height:6px;border-radius:99px;background:color-mix(in srgb,var(--lc) 14%,transparent);margin-top:6px;max-width:520px}.lr-bar i{display:block;height:100%;border-radius:99px;background:var(--lc)}
+.lr-f{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut);margin-top:2px}.lr-f span:first-child{color:var(--ink);font-weight:500}
+.lr-r{flex:none;text-align:right;display:flex;flex-direction:column}.lr-v{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}.lr-r small{font-size:12px;color:var(--mut)}
+.lr-go{flex:none;font-size:22px;color:var(--mut)}
+@media(max-width:640px){.lrow{flex-wrap:wrap;padding:12px 14px}.lr-r{order:2;margin-left:auto}.lr-m{order:3;flex-basis:100%}.lr-go{display:none}.lr-v{font-size:18px}}
+.lback{margin:2px 0 10px;font-size:14.5px}
+.lhead{display:flex;gap:14px;align-items:center;margin-bottom:14px}.lhead .lr-ic{width:48px;height:48px;font-size:22px;border-radius:14px}.lh-m{flex:1;min-width:0}.lh-m h2{margin:0;font-size:24px}.lh-m span{font-size:14px}
+.ltiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
+.lt{background:var(--sheet);border-radius:var(--r);padding:12px 14px;box-shadow:0 1px 2px rgb(16 24 40/.05)}.lt:first-child{background:var(--lc);color:#fff}.lt:first-child span,.lt:first-child small{color:rgb(255 255 255/.8)}.lt:first-child b.pos{color:#fff}
+.lt span{display:block;font-size:12.5px;color:var(--mut)}.lt b{display:block;font-size:19px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}.lt small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.lbar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--lc) 14%,transparent);margin-top:14px}.lbar i{display:block;height:100%;border-radius:99px;background:var(--lc)}
+.lcard{margin-top:16px;padding:16px 18px}.lchart{margin-bottom:6px}.lbars{display:flex;gap:6px;align-items:stretch;height:130px}.lb{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;height:100%}.lb-c{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.lb i{display:block;width:100%;max-width:34px;border-radius:5px 5px 2px 2px;background:var(--lc)}.lb.lplan i{opacity:.28}.lb.cur i{box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--lc)}
+.lb-v{font-size:10.5px;color:var(--mut);margin-bottom:3px;white-space:nowrap}.lb-y{font-size:11px;color:var(--mut);margin-top:4px;text-align:center}
+.lchart-l{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:6px}.lchart-l i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--lc)}.lchart-l i.lplan{opacity:.3}
+@media(max-width:640px){.lb-v{display:none}.lbars{gap:3px;height:100px}}
+.ltabs{display:inline-flex;margin:10px 0 4px}.led tr.plan-y td{color:var(--mut)}
+.lsub{display:block;font-size:12px;color:var(--mut);margin-top:1px}.lyears{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}.lyears button{border:1px solid var(--line);background:var(--sheet);border-radius:999px;padding:3px 11px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}.lyears button[aria-pressed=true]{background:var(--lc,var(--p));border-color:var(--lc,var(--p));color:#fff}
+.lcard .led td{padding-top:7px;padding-bottom:7px;vertical-align:top}
+.lnote{margin-top:14px;font-size:14px;color:var(--mut)}.lnote p{margin:4px 0 0}
 .okline{display:block;width:100%;text-align:left;border:1px solid light-dark(#b7e0cf,#2b5a48);background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0);border-radius:8px;padding:9px 14px;margin-bottom:18px;font:inherit;font-weight:500;cursor:pointer}
 .ckhead{border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:16px}.ckhead.ok{background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0)}.ckhead.open{background:light-dark(#f1f4f8,#232a33)}.ckhead.bad{background:light-dark(#fff4e5,#3d3120)}
 .ckl{padding:4px 0}.ck{display:flex;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid var(--line,#e6e8ee)}.ck:first-child{border-top:0}
@@ -749,7 +775,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.55 · 19.12.2026 20:23';
+const APP_VERSION='1.59 · 19.12.2026 20:32';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1337,50 +1363,91 @@ function vAuswertung(){
 }
 
 function vDarlehen(){
+ if(ui.openLoan&&S.loans[ui.openLoan])return loanDetail(ui.openLoan);
  const L=Object.entries(S.loans).sort(byOrd);const w=wealth();
  let pay=0,zY=0;const infos=L.map(([id,l])=>{const i=loanInfo(l);pay+=i.pay;if(!i.spar)zY+=i.zY;return [id,l,i]});
  const y=today().slice(0,4);
  return `<div class="top"><h2>Darlehen &amp; Bausparen</h2><button class="btn pri" data-act="loan-new">+ Darlehen / Vertrag</button></div>
  <div class="kpis"><div class="kpi"><span>Ursprungsdarlehen</span><b>${eur0(Object.values(S.loans).filter(l=>!(l.kind==='bauspar'&&l.phase!=='darlehen')).reduce((a,l)=>a+(+l.principal||0),0))}</b></div><div class="kpi hero"><span>Restschuld heute</span><b>${eur0(w.debt)}</b></div><div class="kpi"><span>Monatliche Belastung</span><b>${eur0(pay)}</b></div><div class="kpi"><span>Zinsen ${y}</span><b class="neg">${eur0(zY)}</b></div><div class="kpi"><span>Bauspar-Guthaben</span><b class="pos">${eur0(w.assets)}</b></div></div>
- ${infos.map(([id,l,i])=>loanCard(id,l,i)).join('')||'<div class="empty">Lege eure Hausfinanzierung an: Bankdarlehen mit Zinsbindung, Privatdarlehen (z.&nbsp;B. von Eltern) und Bausparverträge. Die App rechnet Restschuld, Zinsen und Laufzeit aus.</div>'}`;
+ ${(()=>{const D=infos.filter(x=>!x[2].spar),B=infos.filter(x=>x[2].spar);
+  return (D.length?`<div class="lsec"><h3>Darlehen <small>${D.length} · Restschuld ${eur0(w.debt)}</small></h3><div class="card lrows">${D.map(([id,l,i])=>loanRow(id,l,i)).join('')}</div></div>`:'')
+   +(B.length?`<div class="lsec"><h3>Bausparverträge <small>${B.length} · Guthaben ${eur0(w.assets)}</small></h3><div class="card lrows">${B.map(([id,l,i])=>loanRow(id,l,i)).join('')}</div></div>`:'')})()||'<div class="empty">Lege eure Hausfinanzierung an: Bankdarlehen mit Zinsbindung, Privatdarlehen (z.&nbsp;B. von Eltern) und Bausparverträge. Die App rechnet Restschuld, Zinsen und Laufzeit aus.</div>'}`;
 }
-function loanCard(id,l,i){
- const open=ui.openLoan===id;let body='';
- if(i.spar){
-  body=`<div class="lk"><div><span>${i.ist?'Guthaben':'Guthaben (hochgerechnet)'}</span><b class="pos">${eur(i.now)}</b></div><div><span>Bausparsumme</span><b>${+l.sum?eur0(+l.sum):'<span class="mut" style="font-weight:400">noch eintragen</span>'}</b></div><div><span>Sparrate</span><b>${eur(+l.save)}/Monat</b></div><div><span>Mindestguthaben ${+l.minPct||40}%</span><b>${!+l.sum?'–':i.now>=i.target?'erreicht':i.reach?'ca. '+ymLabel(i.reach):'–'}</b></div></div><div class="bar"><i style="width:${Math.min(100,i.pct*100)}%"></i></div><p class="mut" style="font-size:14px">${+l.sum?Math.round(i.pct*100)+' % der Bausparsumme angespart · ':''}${i.ist?`Kontobuch gebucht bis ${esc(dShort(i.ist))}, danach mit ${eur(+l.save)}/Monat hochgerechnet`:`Stand ${esc(dShort(l.balDate))}: ${eur(+l.bal)}`}</p>`;
+/* ---------- loans: overview list + detail page ---------- */
+const LOAN_COL=['#714B67','#3b82c4','#c9822b','#7c5cbf','#d6457a','#4d8f2f'],SPAR_COL=['#0f8b8d','#2a9d8f','#3a8fb7','#5aa469'];
+function loanColor(id){const L=Object.entries(S.loans).sort(byOrd);const sp=isSpar(S.loans[id]||{});const grp=L.filter(([,l])=>isSpar(l)===sp).map(([k])=>k);const n=grp.indexOf(id);return (sp?SPAR_COL:LOAN_COL)[(n<0?0:n)%(sp?SPAR_COL:LOAN_COL).length]}
+const pctTxt=v=>String(+v||0).replace('.',',')+' %';
+function loanRow(id,l,i){
+ const c=loanColor(id),sp=i.spar;
+ const big=sp?`<b class="lr-v pos">${eur0(i.now)}</b><small>Guthaben</small>`:`<b class="lr-v">${eur0(i.rest)}</b><small>Restschuld</small>`;
+ const pct=sp?(+l.sum?Math.min(1,i.pct):null):Math.max(0,Math.min(1,i.paidPct));
+ const facts=sp?[`${eur0(+l.save)} / Monat`,+l.sum?`Bausparsumme ${eur0(+l.sum)}`:'Bausparsumme fehlt',i.reach&&+l.sum&&i.now<i.target?`Mindestguthaben ca. ${ymLabel(i.reach)}`:'']
+  :[+l.pay?`Rate ${eur(+l.pay)}`:'freie Rückzahlung',pctTxt(l.rate),i.end?`schuldenfrei ${ymLabel(i.end)}`:i.never?'Rate deckt Zinsen nicht':'',l.fixEnd?`Zinsbindung bis ${l.fixEnd.slice(5,7)}/${l.fixEnd.slice(0,4)}`:''];
+ return `<button type="button" class="lrow" data-act="loan-open" data-id="${esc(id)}" style="--lc:${c}">
+  <span class="lr-ic" aria-hidden="true">${sp?'⌂':l.kind==='privat'?'♥':'€'}</span>
+  <span class="lr-m"><b>${esc(l.name)}</b><small>${esc(l.lender||LKIND[l.kind]||'')}${sp?' · Sparphase':''}</small>
+   ${pct==null?'':`<span class="lr-bar"><i style="width:${Math.round(pct*100)}%"></i></span>`}
+   <span class="lr-f">${pct==null?'':`<span>${Math.round(pct*100)} % ${sp?'angespart':'getilgt'}</span>`}${facts.filter(Boolean).map(f=>`<span>${esc(f)}</span>`).join('')}</span></span>
+  <span class="lr-r">${big}</span><span class="lr-go" aria-hidden="true">›</span></button>`;
+}
+/* small bar chart: balance at each year end, booked years solid, plan years light */
+function loanChart(l,i,c){
+ let pts=[];const cy=today().slice(0,4);
+ if(i.spar){const L=ledOf(l);let b=0;const Y={};for(const e of L){b=r2(b+ledSig(l,e));Y[e.d.slice(0,4)]=b}pts=Object.entries(Y).map(([y,v])=>({y,v,plan:false}))}
+ else{const Y={};for(const r of i.rows)Y[r.ym.slice(0,4)]=r.bal;pts=Object.entries(Y).map(([y,v])=>({y,v,plan:y>cy}))}
+ if(pts.length<2)return '';
+ const mx=Math.max(...pts.map(p=>p.v),1);
+ return `<div class="lchart" role="img" aria-label="${i.spar?'Guthaben':'Restschuld'} je Jahresende"><div class="lbars">${pts.map(p=>`<div class="lb${p.plan?' lplan':''}${p.y===cy?' cur':''}" title="${p.y}${p.plan?' (Plan)':''}: ${eur0(p.v)}"><span class="lb-c"><span class="lb-v">${p.v>=1000?Math.round(p.v/1000)+'k':Math.round(p.v)}</span><i style="height:${Math.max(2,Math.round(p.v/mx*82))}%"></i></span><span class="lb-y">${p.y.slice(2)}</span></div>`).join('')}</div>
+ <div class="lchart-l"><span><i></i>${i.spar?'Guthaben':'Restschuld'} am Jahresende</span>${i.spar?'':'<span><i class="lplan"></i>Plan</span>'}</div></div>`;
+}
+function loanTile(label,val,cls='',sub=''){return `<div class="lt"><span>${label}</span><b class="${cls}">${val}</b>${sub?`<small>${sub}</small>`:''}</div>`}
+function loanDetail(id){
+ const l=S.loans[id],i=loanInfo(l),c=loanColor(id),sp=i.spar,y=today().slice(0,4);
+ const tab=sp?'buch':(['buch','jahre','sonder'].includes(ui.loanTab)?ui.loanTab:'buch');
+ const tiles=sp?[loanTile(i.ist?'Guthaben':'Guthaben (hochgerechnet)',eur(i.now),'pos',i.ist?'laut Kontobuch':`Stand ${dShort(l.balDate)} + Sparraten`),loanTile('Sparrate',eur(+l.save)+'/Monat'),loanTile('Bausparsumme',+l.sum?eur0(+l.sum):'–','',+l.sum?`${Math.round(i.pct*100)} % angespart`:'bitte unter Bearbeiten eintragen'),loanTile(`Mindestguthaben ${+l.minPct||40} %`,!+l.sum?'–':i.now>=i.target?'erreicht':i.reach?'ca. '+ymLabel(i.reach):'–','',+l.sum?eur0(i.target):'')]
+  :[loanTile('Restschuld heute',eur(i.rest),'',`von ${eur0(i.orig)}${l.first?' · seit '+ymLabel(l.first):''}`),loanTile('Rate',+l.pay?eur(+l.pay):'frei','',pctTxt(l.rate)+' Sollzins'),loanTile(`Zinsen ${y}`,eur(i.zY),'neg'),loanTile(`Tilgung ${y}`,eur(i.tY),'pos'),
+   ...(l.fixEnd?[loanTile('Restschuld Ende Zinsbindung',eur0(i.fixRest),'',`${l.fixEnd.slice(5,7)}/${l.fixEnd.slice(0,4)}`)]:[]),loanTile('Schuldenfrei',i.end?ymLabel(i.end):i.never?'<span class="neg">nie</span>':+l.pay?'–':'freie Rückzahlung','',i.end?`noch ${Math.max(0,(+i.end.slice(0,4)-+y)*12+(+i.end.slice(5,7))-(+today().slice(5,7)))} Monate`:'')];
+ const pct=sp?(+l.sum?Math.min(1,i.pct):0):Math.max(0,Math.min(1,i.paidPct));
+ let body='';
+ if(tab==='buch')body=ledgerHtml(id,l,i);
+ else if(tab==='jahre'){
+  const yrs={};for(const r of i.rows){const yy=r.ym.slice(0,4);const o=yrs[yy]??={z:0,t:0,bal:0,k:0};o.z+=r.z;o.t+=r.tilg+r.ex;o.bal=r.bal;o.k+=r.korr||0}const hasK=Object.values(yrs).some(o=>Math.abs(o.k)>=0.5);
+  body=`<div class="scroll"><table class="plan led"><thead><tr><th>Jahr</th><th class="r">Zinsen</th><th class="r">Tilgung</th>${hasK?'<th class="r" title="Korrekturen und Abgleiche mit der Bank">Abgleich</th>':''}<th class="r">Restschuld Jahresende</th></tr></thead><tbody>${Object.entries(yrs).map(([yy,o])=>`<tr class="${yy>y?'plan-y':''}"><td>${yy}${yy>y?' <small class="mut">Plan</small>':''}</td><td class="r">${eur0(o.z)}</td><td class="r">${eur0(o.t)}</td>${hasK?`<td class="r mut">${Math.abs(o.k)<0.5?'–':(o.k>0?'+':'−')+eur0(Math.abs(o.k))}</td>`:''}<td class="r"><b>${eur0(o.bal)}</b></td></tr>`).join('')}</tbody></table></div>`;
  }else{
-  body=`<div class="lk"><div><span>Ursprungsdarlehen</span><b>${eur0(i.orig)}</b>${l.first?`<small class="mut" style="display:block;font-size:12px">seit ${esc(ymLabel(l.first))}</small>`:''}</div><div><span>Restschuld heute</span><b>${eur(i.rest)}</b></div><div><span>Rate</span><b>${eur(+l.pay)}</b></div><div><span>Sollzins</span><b>${String(+l.rate||0).replace('.',',')} %</b></div><div><span>Zinsen ${today().slice(0,4)}</span><b class="neg">${eur(i.zY)}</b></div><div><span>Tilgung ${today().slice(0,4)}</span><b class="pos">${eur(i.tY)}</b></div>${l.fixEnd?`<div><span>Restschuld Zinsbindung ${esc(l.fixEnd.slice(5,7)+'/'+l.fixEnd.slice(0,4))}</span><b>${eur0(i.fixRest)}</b></div>`:''}<div><span>Schuldenfrei</span><b>${i.end?ymLabel(i.end):i.never?'<span class="neg">Rate deckt Zinsen nicht</span>':+l.pay?'–':'freie Rückzahlung'}</b></div></div>
-  <div class="bar"><i style="width:${Math.min(100,Math.max(0,i.paidPct*100))}%"></i></div><p class="mut" style="font-size:14px">${Math.round(i.paidPct*100)} % von ${eur0(i.orig)} getilgt${i.ist?` · Kontobuch gebucht bis ${dShort(i.ist)}, danach berechnet`:''}</p>`;
-  if(open&&ui.loanTab==='buch')body+=ledgerHtml(id,l,i);
-  else if(open){
-   body+=loanTabs(id);
-   const yrs={};for(const r of i.rows){const y=r.ym.slice(0,4);const o=yrs[y]??={z:0,t:0,bal:0,k:0};o.z+=r.z;o.t+=r.tilg+r.ex;o.bal=r.bal;o.k+=r.korr||0}const hasK=Object.values(yrs).some(o=>Math.abs(o.k)>=0.5),cy=today().slice(0,4);
-   body+=`<div class="acts"><button class="btn" data-act="loan-ex" data-id="${esc(id)}">+ Sondertilgung / Zahlung</button><button class="btn" data-act="loan-ck" data-id="${esc(id)}">+ Stand laut Bank</button></div>
-   ${(l.checks||[]).length?`<table class="plan"><thead><tr><th>Stand laut Bank</th><th>Restschuld</th><th></th></tr></thead><tbody>${l.checks.map((c,k)=>`<tr><td>${esc(dShort(c.d))}</td><td>${eur(+c.bal)}</td><td><button class="btn ghost danger" data-act="loan-ckdel" data-id="${esc(id)}" data-k="${k}">entfernen</button></td></tr>`).join('')}</tbody></table>`:''}
-   ${(l.extras||[]).length?`<table class="plan"><thead><tr><th>Sondertilgungen / Zahlungen</th><th>Betrag</th><th></th></tr></thead><tbody>${l.extras.map((e,k)=>`<tr><td>${esc(dShort(e.d))}</td><td>${eur(+e.a)}</td><td><button class="btn ghost danger" data-act="loan-exdel" data-id="${esc(id)}" data-k="${k}">entfernen</button></td></tr>`).join('')}</tbody></table>`:''}
-   <div class="scroll"><table class="plan"><thead><tr><th>Jahr</th><th>Zinsen</th><th>Tilgung</th>${hasK?'<th title="Unterschied zwischen Berechnung und Stand laut Bank">Abgleich Bank</th>':''}<th>Restschuld Jahresende</th></tr></thead><tbody>${Object.entries(yrs).map(([y,o])=>`<tr class="${y>cy?'mut':''}"><td>${y}${y>cy?' <small>Plan</small>':''}</td><td>${eur0(o.z)}</td><td>${eur0(o.t)}</td>${hasK?`<td class="${Math.abs(o.k)<0.5?'mut':''}" title="${o.k>0?'Bank zeigt mehr Restschuld als berechnet – z. B. weniger Sondertilgung':'Bank zeigt weniger Restschuld als berechnet'}">${Math.abs(o.k)<0.5?'–':(o.k>0?'+':'−')+eur0(Math.abs(o.k))}</td>`:''}<td>${eur0(o.bal)}</td></tr>`).join('')}</tbody></table></div>
-   ${hasK?'<p class="mut" style="font-size:13px">„Abgleich Bank“: So weit wich die Berechnung vom eingetragenen Stand laut Bank ab; ab dort rechnet die App mit dem Bankstand weiter.</p>':''}`;
-  }
+  body=`<p class="mut" style="font-size:14px;margin:4px 0 10px">Geplante Sondertilgungen und Bankstände fließen in die Berechnung ab dem Ende des Kontobuchs ein.</p><div class="ledacts"><button class="btn" data-act="loan-ex" data-id="${esc(id)}">+ Sondertilgung planen</button><button class="btn" data-act="loan-ck" data-id="${esc(id)}">+ Stand laut Bank</button></div>
+  ${(l.extras||[]).length?`<table class="plan led"><thead><tr><th>Sondertilgung</th><th class="r">Betrag</th><th></th></tr></thead><tbody>${l.extras.map((e,k)=>`<tr class="${i.ist&&e.d<=i.ist?'plan-y':''}"><td>${esc(dShort(e.d))}${i.ist&&e.d<=i.ist?' <small class="mut">im Kontobuch</small>':''}</td><td class="r">${eur(+e.a)}</td><td class="r"><button class="btn ghost danger sm" data-act="loan-exdel" data-id="${esc(id)}" data-k="${k}">entfernen</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut">Keine Sondertilgungen geplant.</p>'}
+  ${(l.checks||[]).length?`<table class="plan led"><thead><tr><th>Stand laut Bank</th><th class="r">Restschuld</th><th></th></tr></thead><tbody>${l.checks.map((cc,k)=>`<tr><td>${esc(dShort(cc.d))}</td><td class="r">${eur(+cc.bal)}</td><td class="r"><button class="btn ghost danger sm" data-act="loan-ckdel" data-id="${esc(id)}" data-k="${k}">entfernen</button></td></tr>`).join('')}</tbody></table>`:''}`;
  }
- if(l.cat){const y=today().slice(0,4);const b=-sum(txAll.filter(t=>t.cat===l.cat&&t.d.startsWith(y)));body+=`<p class="mut" style="font-size:14px">In Buchungen „${esc(catName(l.cat))}" ${y}: ${eur(b)}</p>`}
- return `<div class="loan"><div class="lh"><h4>${esc(l.name)}</h4><span class="tag">${LKIND[l.kind]||''}${l.kind==='bauspar'?(l.phase==='darlehen'?' · Darlehen':' · Sparphase'):''}</span>${l.lender?`<span class="mut">${esc(l.lender)}</span>`:''}</div>${body}
- ${i.spar&&open?ledgerHtml(id,l,i):''}
- <div class="acts">${i.spar?`<button class="btn ghost" data-act="loan-open" data-id="${esc(id)}" data-tab="buch">${open?'Kontobuch ausblenden':'Kontobuch'}</button>`:open?`<button class="btn ghost" data-act="loan-open" data-id="${esc(id)}">Ausblenden</button>`:`<button class="btn ghost" data-act="loan-open" data-id="${esc(id)}" data-tab="buch">Kontobuch</button><button class="btn ghost" data-act="loan-open" data-id="${esc(id)}" data-tab="plan">Tilgungsplan</button>`}<span class="sp"></span><button class="btn ghost" data-act="loan-edit" data-id="${esc(id)}">Bearbeiten</button></div>${l.note?`<p class="mut" style="font-size:14px;margin:6px 0 0">${esc(l.note)}</p>`:''}</div>`;
+ const tabs=sp?'':`<div class="segc ltabs">${[['buch','Kontobuch'],['jahre','Jahre'],['sonder','Sondertilgungen']].map(([k,t])=>`<button data-act="loan-tab" data-v="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div>`;
+ const catSum=l.cat?-sum(txAll.filter(t=>t.cat===l.cat&&t.d.startsWith(y))):null;
+ return `<button type="button" class="linkbtn lback" data-act="loan-open" data-id="">‹ Alle Darlehen &amp; Verträge</button>
+ <div class="lhead" style="--lc:${c}"><span class="lr-ic" aria-hidden="true">${sp?'⌂':l.kind==='privat'?'♥':'€'}</span><div class="lh-m"><h2>${esc(l.name)}</h2><span class="mut">${esc(l.lender||'')}${l.lender?' · ':''}${LKIND[l.kind]||''}${l.kind==='bauspar'?(l.phase==='darlehen'?' · Darlehensphase':' · Sparphase'):''}</span></div><button class="btn" data-act="loan-edit" data-id="${esc(id)}">Bearbeiten</button></div>
+ <div class="ltiles" style="--lc:${c}">${tiles.join('')}</div>
+ ${pct?`<div class="lbar" style="--lc:${c}"><i style="width:${Math.round(pct*100)}%"></i></div><p class="mut" style="font-size:13.5px;margin:6px 0 0">${Math.round(pct*100)} % ${sp?'der Bausparsumme angespart':'getilgt'}${i.ist?` · Kontobuch bis ${dShort(i.ist)}, danach berechnet`:' · berechnet (noch kein Kontobuch)'}${catSum!=null?` · in den Haushaltsbuchungen „${esc(catName(l.cat))}“ ${y}: ${eur(catSum)}`:''}</p>`:''}
+ <div class="card lcard" style="--lc:${c}">${loanChart(l,i,c)}${tabs}${body}</div>
+ ${l.note?`<div class="lnote"><b>Notiz</b><p>${esc(l.note)}</p></div>`:''}`;
 }
-
 function loanTabs(id){return `<div class="segc" style="margin:12px 0 4px;display:inline-flex"><button data-act="loan-tab" data-v="buch" aria-pressed="${ui.loanTab==='buch'}">Kontobuch</button><button data-act="loan-tab" data-v="plan" aria-pressed="${ui.loanTab!=='buch'}">Tilgungsplan &amp; Jahre</button></div>`}
 /* months that can be booked from the plan: from the month after the last booking up to the last finished month */
 function ledDue(l){const L=ledOf(l);if(!L.length)return [];const last=L[L.length-1].d.slice(0,7),cur=today().slice(0,7),out=[],rk=isSpar(l)?'einz':'tilg';let ym=L.some(e=>e.k===rk&&e.d.startsWith(last))?ymAdd(last,1):last;while(ym<cur&&out.length<240){out.push(ym);ym=ymAdd(ym,1)}return out}
 function ledgerHtml(id,l,i){
  const sp=isSpar(l),K=ledKinds(l),L=ledOf(l),due=ledDue(l);
- let run=0;const rows=L.map(e=>{run=r2(run+ledSig(l,e));return {e,bal:run}}).reverse();
- const all=ui.ledAll===id,show=all?rows:rows.slice(0,24);
- const head=`${sp?'':loanTabs(id)}<div class="ledacts">${L.length?`${sp?'':`<button class="btn pri" data-act="led-rate" data-id="${esc(id)}">+ Rate buchen</button>`}<button class="btn" data-act="led-new" data-id="${esc(id)}">+ Buchung</button>${due.length?`<button class="btn" data-act="led-fill" data-id="${esc(id)}" title="Bucht die fehlenden Monate so, wie sie laut Plan sein müssten – danach mit dem Kontoauszug vergleichen und bei Bedarf korrigieren">${sp?'Sparraten':'Raten'} bis ${ymLabel(due[due.length-1])} nachbuchen (${due.length})</button>`:''}<button class="btn ghost" data-act="loan-ck" data-id="${esc(id)}">Abgleich mit Kontoauszug</button><button class="btn ghost" data-act="led-imp" data-id="${esc(id)}" title="Bewegungen aus einer CSV- oder Excel-Datei übernehmen (Spalten Datum, Art, Betrag, Notiz)">Import</button>`
+ let run=0;const rows0=L.map(e=>{run=r2(run+ledSig(l,e));return {e,bal:run}});
+ /* a rate = interest + payment on the same day: one line */
+ const rows=[];for(let k=0;k<rows0.length;k++){const a=rows0[k],b=rows0[k+1];
+  if(!sp&&b&&a.e.d===b.e.d&&((a.e.k==='zins'&&b.e.k==='tilg')||(a.e.k==='tilg'&&b.e.k==='zins'))){const z=a.e.k==='zins'?a.e:b.e,t=a.e.k==='tilg'?a.e:b.e;rows.push({rate:true,z,t,e:t,bal:b.bal});k++}else rows.push(a)}
+ rows.reverse();
+ const years=[...new Set(rows.map(r=>r.e.d.slice(0,4)))],yy=ui.ledYear?.[id]&&(years.includes(ui.ledYear[id])||ui.ledYear[id]==='all')?ui.ledYear[id]:years[0];
+ const show=yy==='all'?rows:rows.filter(r=>r.e.d.startsWith(yy));
+ const head=`<div class="ledacts">${L.length?`${sp?'':`<button class="btn pri" data-act="led-rate" data-id="${esc(id)}">+ Rate buchen</button>`}<button class="btn" data-act="led-new" data-id="${esc(id)}">+ Buchung</button>${due.length?`<button class="btn" data-act="led-fill" data-id="${esc(id)}" title="Bucht die fehlenden Monate so, wie sie laut Plan sein müssten – danach mit dem Kontoauszug vergleichen und bei Bedarf korrigieren">${sp?'Sparraten':'Raten'} bis ${ymLabel(due[due.length-1])} nachbuchen (${due.length})</button>`:''}<button class="btn ghost" data-act="loan-ck" data-id="${esc(id)}">Abgleich mit Kontoauszug</button><button class="btn ghost" data-act="led-imp" data-id="${esc(id)}" title="Bewegungen aus einer CSV- oder Excel-Datei übernehmen (Spalten Datum, Art, Betrag, Notiz)">Import</button>`
   :`<button class="btn pri" data-act="led-init" data-id="${esc(id)}">Kontobuch anlegen</button><button class="btn" data-act="led-imp" data-id="${esc(id)}">Aus Datei übernehmen</button><span class="mut" style="font-size:13.5px;flex-basis:100%">${sp?'Legt das Kontobuch mit dem eingetragenen Guthaben als Anfangsbestand an. Danach bucht ihr Einzahlungen, Zinsen, Prämien und Gebühren wie auf dem Kontoauszug.':'Erzeugt aus der bisherigen Berechnung alle Bewegungen seit der Auszahlung – Auszahlung, monatlich Zinsen und Tilgung, Sondertilgungen und Abgleiche mit der Bank. Danach könnt ihr jede Position anpassen und künftige Monate buchen.'}</span>`}</div>`;
  if(!L.length)return head;
- return head+`<div class="scroll"><table class="plan led"><thead><tr><th>Datum</th><th>Art</th><th>Notiz</th><th class="r">Betrag</th><th class="r">${sp?'Guthaben':'Restschuld'}</th></tr></thead><tbody>
- ${show.map(({e,bal})=>{const v=ledSig(l,e),good=sp?v>0:v<0;return `<tr data-act="led-edit" data-id="${esc(id)}" data-e="${esc(e.id)}" style="cursor:pointer"><td>${esc(dShort(e.d))}</td><td>${esc(K[e.k]?.[0]||e.k)}${e.auto?' <small class="mut" title="aus dem Plan berechnet – mit dem Kontoauszug vergleichen">berechnet</small>':''}</td><td class="mut">${esc(e.t||'')}</td><td class="r ${Math.abs(v)<0.005?'':good?'pos':'neg'}">${v>0?'+':''}${eur(v)}</td><td class="r">${eur(bal)}</td></tr>`}).join('')}</tbody></table></div>
- ${rows.length>24?`<button class="linkbtn" data-act="led-all" data-id="${esc(id)}">${all?'Nur die letzten 24 zeigen':`Alle ${rows.length} Buchungen zeigen`}</button>`:''}
+ const ysel=years.length>1?`<div class="lyears">${years.map(y=>`<button data-act="led-year" data-id="${esc(id)}" data-v="${y}" aria-pressed="${yy===y}">${y}</button>`).join('')}<button data-act="led-year" data-id="${esc(id)}" data-v="all" aria-pressed="${yy==='all'}">alle</button></div>`:'';
+ const sumY=show.reduce((a,r)=>{if(r.rate){a.z+=Math.abs(+r.z.a);a.t+=Math.abs(+r.t.a)-Math.abs(+r.z.a)}else{const v=ledSig(l,r.e);if(r.e.k==='zins')a.z+=v;else if(r.e.k==='sonder')a.t+=-v;else if(r.e.k==='einz'||r.e.k==='praem'||r.e.k==='zinsg')a.t+=v}return a},{z:0,t:0});
+ return head+ysel+`<div class="scroll"><table class="plan led"><thead><tr><th>Datum</th><th>Art</th><th class="r">Betrag</th><th class="r">${sp?'Guthaben':'Restschuld'}</th></tr></thead><tbody>
+ ${show.map(r=>{if(r.rate){const z=Math.abs(+r.z.a),t=Math.abs(+r.t.a);return `<tr data-act="led-rateedit" data-id="${esc(id)}" data-z="${esc(r.z.id)}" data-t="${esc(r.t.id)}" style="cursor:pointer"><td>${esc(dShort(r.e.d))}</td><td>Rate${r.t.auto||r.z.auto?' <small class="mut" title="aus dem Plan berechnet – mit dem Kontoauszug vergleichen">berechnet</small>':''}<small class="lsub">Zinsen ${eur(z)} · Tilgung ${eur(t-z)}${r.t.t&&!/^Rate /.test(r.t.t)?' · '+esc(r.t.t):''}</small></td><td class="r pos">−${eur(t)}</td><td class="r">${eur(r.bal)}</td></tr>`}
+  const e=r.e,v=ledSig(l,e),good=sp?v>0:v<0;return `<tr data-act="led-edit" data-id="${esc(id)}" data-e="${esc(e.id)}" style="cursor:pointer"><td>${esc(dShort(e.d))}</td><td>${esc(K[e.k]?.[0]||e.k)}${e.auto?' <small class="mut" title="aus dem Plan berechnet – mit dem Kontoauszug vergleichen">berechnet</small>':''}${e.t?`<small class="lsub">${esc(e.t)}</small>`:''}</td><td class="r ${Math.abs(v)<0.005?'':good?'pos':'neg'}">${v>0?'+':''}${eur(v)}</td><td class="r">${eur(r.bal)}</td></tr>`}).join('')}</tbody></table></div>
+ ${yy!=='all'&&!sp?`<p class="mut" style="font-size:13px;margin:8px 0 0">${yy}: Zinsen ${eur(sumY.z)} · Tilgung ${eur(sumY.t)}</p>`:''}
  <p class="mut" style="font-size:13px">${sp?'Plus = Guthaben steigt.':'Plus = Schuld steigt (Auszahlung, Zinsen, Gebühren), Minus = Schuld sinkt (Rate, Sondertilgung). Die Tilgung eines Monats ist Rate minus Zinsen.'} Zeile antippen zum Ändern oder Löschen. Nach der letzten Buchung rechnet die App mit dem Plan weiter.</p>`;
 }
 function ledDlg(id,eid){
@@ -1391,12 +1458,14 @@ function ledDlg(id,eid){
   onSave:v=>{let a=parseAmount(String(v.a));if(isNaN(a)||!a)return 'Bitte einen Betrag eingeben';if(v.k!=='korr')a=Math.abs(a);if(!v.d)return 'Bitte ein Datum wählen';
    const n={id:e?.id||uid(),d:v.d,k:v.k,a:r2(a),t:(v.t||'').trim()};return setDoc('loans',id,{...l,led:[...(l.led||[]).filter(x=>x.id!==n.id),n]})}});
 }
-function ledRateDlg(id){
- const l=S.loans[id],bal=ledBal(l),z=r2(bal*(+l.rate||0)/1200);
- formDlg({title:'Rate buchen – '+l.name,val:{d:today(),pay:+l.pay||'',z},
+function ledRateDlg(id,zid,tid){
+ const l=S.loans[id],ez=zid&&(l.led||[]).find(x=>x.id===zid),et=tid&&(l.led||[]).find(x=>x.id===tid),ed=ez&&et;
+ const bal=ledBal(l),z=ed?Math.abs(+ez.a):r2(bal*(+l.rate||0)/1200);
+ formDlg({title:(ed?'Rate ändern – ':'Rate buchen – ')+l.name,val:{d:ed?et.d:today(),pay:ed?Math.abs(+et.a):+l.pay||'',z},
+  onDel:ed?(async()=>{await setDoc('loans',id,{...l,led:(l.led||[]).filter(x=>x.id!==zid&&x.id!==tid)})}):null,
   fields:[{k:'d',label:'Datum',type:'date'},{k:'pay',label:'Rate gesamt in €',type:'num'},{k:'z',label:'davon Zinsen in € (Vorschlag aus Restschuld × Zinssatz – laut Kontoauszug anpassen)',type:'num'}],
   onSave:v=>{if(!(v.pay>0)||!(v.z>=0)||v.z>v.pay)return 'Bitte Rate und Zinsanteil prüfen';const t='Rate '+eur(v.pay);
-   return setDoc('loans',id,{...l,led:[...(l.led||[]),{id:uid(),d:v.d,k:'zins',a:r2(v.z),t},{id:uid(),d:v.d,k:'tilg',a:r2(v.pay),t}]})}});
+   return setDoc('loans',id,{...l,led:[...(l.led||[]).filter(x=>x.id!==zid&&x.id!==tid),{id:zid||uid(),d:v.d,k:'zins',a:r2(v.z),t},{id:tid||uid(),d:v.d,k:'tilg',a:r2(v.pay),t}]})}});
 }
 /* import ledger rows from CSV/Excel: columns Datum, Art, Betrag, Notiz (optional Quelle = Ist/Plan) */
 const LED_SYN={einzahlung:'einz',zuzahlung:'einz',sparrate:'einz',guthabenzins:'zinsg',zinsgutschrift:'zinsg',praemie:'praem',prämie:'praem',zulage:'praem',wohnungsbauprämie:'praem',arbeitnehmersparzulage:'praem',
@@ -2200,9 +2269,10 @@ const A={
  'bud-new':el=>budDlg(null,!!el.dataset.mem,!!el.dataset.inc),bud:el=>budDlg(el.dataset.id),
  'acc-new':()=>accDlg(),'acc-edit':el=>accDlg(el.dataset.id),'cat-new':el=>catDlg(null,el.dataset.parent||''),'cat-edit':el=>catDlg(el.dataset.id),
  'mem-new':()=>memDlg(),'mem-edit':el=>memDlg(el.dataset.id),'rule-new':()=>ruleDlg(),'rule-edit':el=>ruleDlg(el.dataset.id),
- 'loan-new':()=>loanDlg(),'loan-edit':el=>loanDlg(el.dataset.id),'loan-open':el=>{if(el.dataset.tab)ui.loanTab=el.dataset.tab;ui.openLoan=ui.openLoan===el.dataset.id?'':el.dataset.id;render()},
+ 'loan-new':()=>loanDlg(),'loan-edit':el=>loanDlg(el.dataset.id),'loan-open':el=>{if(el.dataset.tab)ui.loanTab=el.dataset.tab;ui.openLoan=el.dataset.id||'';ui.ledAll='';render();scrollTo(0,0)},
  'loan-ck':el=>loanCkDlg(el.dataset.id),'loan-tab':el=>{ui.loanTab=el.dataset.v;render()},
  'led-new':el=>ledDlg(el.dataset.id),'led-edit':el=>ledDlg(el.dataset.id,el.dataset.e),'led-rate':el=>ledRateDlg(el.dataset.id),
+ 'led-rateedit':el=>ledRateDlg(el.dataset.id,el.dataset.z,el.dataset.t),'led-year':el=>{(ui.ledYear??={})[el.dataset.id]=el.dataset.v;render()},
  'led-imp':el=>ledImpDlg(el.dataset.id),'led-init':el=>ledInit(el.dataset.id).catch(werr),'led-fill':el=>ledFill(el.dataset.id).catch(werr),'led-all':el=>{ui.ledAll=ui.ledAll===el.dataset.id?'':el.dataset.id;render()},'loan-ckdel':el=>{const l=S.loans[el.dataset.id];setDoc('loans',el.dataset.id,{...l,checks:(l.checks||[]).filter((_,k)=>k!==+el.dataset.k)})},
  'loan-ex':el=>loanExDlg(el.dataset.id),'loan-exdel':el=>{const l=S.loans[el.dataset.id];setDoc('loans',el.dataset.id,{...l,extras:(l.extras||[]).filter((_,k)=>k!==+el.dataset.k)})}
 };
