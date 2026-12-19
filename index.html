@@ -749,7 +749,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.54 · 19.12.2026 20:17';
+const APP_VERSION='1.55 · 19.12.2026 20:23';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1375,8 +1375,8 @@ function ledgerHtml(id,l,i){
  const sp=isSpar(l),K=ledKinds(l),L=ledOf(l),due=ledDue(l);
  let run=0;const rows=L.map(e=>{run=r2(run+ledSig(l,e));return {e,bal:run}}).reverse();
  const all=ui.ledAll===id,show=all?rows:rows.slice(0,24);
- const head=`${sp?'':loanTabs(id)}<div class="ledacts">${L.length?`${sp?'':`<button class="btn pri" data-act="led-rate" data-id="${esc(id)}">+ Rate buchen</button>`}<button class="btn" data-act="led-new" data-id="${esc(id)}">+ Buchung</button>${due.length?`<button class="btn" data-act="led-fill" data-id="${esc(id)}" title="Bucht die fehlenden Monate so, wie sie laut Plan sein müssten – danach mit dem Kontoauszug vergleichen und bei Bedarf korrigieren">${sp?'Sparraten':'Raten'} bis ${ymLabel(due[due.length-1])} nachbuchen (${due.length})</button>`:''}<button class="btn ghost" data-act="loan-ck" data-id="${esc(id)}">Abgleich mit Kontoauszug</button>`
-  :`<button class="btn pri" data-act="led-init" data-id="${esc(id)}">Kontobuch anlegen</button><span class="mut" style="font-size:13.5px;flex-basis:100%">${sp?'Legt das Kontobuch mit dem eingetragenen Guthaben als Anfangsbestand an. Danach bucht ihr Einzahlungen, Zinsen, Prämien und Gebühren wie auf dem Kontoauszug.':'Erzeugt aus der bisherigen Berechnung alle Bewegungen seit der Auszahlung – Auszahlung, monatlich Zinsen und Tilgung, Sondertilgungen und Abgleiche mit der Bank. Danach könnt ihr jede Position anpassen und künftige Monate buchen.'}</span>`}</div>`;
+ const head=`${sp?'':loanTabs(id)}<div class="ledacts">${L.length?`${sp?'':`<button class="btn pri" data-act="led-rate" data-id="${esc(id)}">+ Rate buchen</button>`}<button class="btn" data-act="led-new" data-id="${esc(id)}">+ Buchung</button>${due.length?`<button class="btn" data-act="led-fill" data-id="${esc(id)}" title="Bucht die fehlenden Monate so, wie sie laut Plan sein müssten – danach mit dem Kontoauszug vergleichen und bei Bedarf korrigieren">${sp?'Sparraten':'Raten'} bis ${ymLabel(due[due.length-1])} nachbuchen (${due.length})</button>`:''}<button class="btn ghost" data-act="loan-ck" data-id="${esc(id)}">Abgleich mit Kontoauszug</button><button class="btn ghost" data-act="led-imp" data-id="${esc(id)}" title="Bewegungen aus einer CSV- oder Excel-Datei übernehmen (Spalten Datum, Art, Betrag, Notiz)">Import</button>`
+  :`<button class="btn pri" data-act="led-init" data-id="${esc(id)}">Kontobuch anlegen</button><button class="btn" data-act="led-imp" data-id="${esc(id)}">Aus Datei übernehmen</button><span class="mut" style="font-size:13.5px;flex-basis:100%">${sp?'Legt das Kontobuch mit dem eingetragenen Guthaben als Anfangsbestand an. Danach bucht ihr Einzahlungen, Zinsen, Prämien und Gebühren wie auf dem Kontoauszug.':'Erzeugt aus der bisherigen Berechnung alle Bewegungen seit der Auszahlung – Auszahlung, monatlich Zinsen und Tilgung, Sondertilgungen und Abgleiche mit der Bank. Danach könnt ihr jede Position anpassen und künftige Monate buchen.'}</span>`}</div>`;
  if(!L.length)return head;
  return head+`<div class="scroll"><table class="plan led"><thead><tr><th>Datum</th><th>Art</th><th>Notiz</th><th class="r">Betrag</th><th class="r">${sp?'Guthaben':'Restschuld'}</th></tr></thead><tbody>
  ${show.map(({e,bal})=>{const v=ledSig(l,e),good=sp?v>0:v<0;return `<tr data-act="led-edit" data-id="${esc(id)}" data-e="${esc(e.id)}" style="cursor:pointer"><td>${esc(dShort(e.d))}</td><td>${esc(K[e.k]?.[0]||e.k)}${e.auto?' <small class="mut" title="aus dem Plan berechnet – mit dem Kontoauszug vergleichen">berechnet</small>':''}</td><td class="mut">${esc(e.t||'')}</td><td class="r ${Math.abs(v)<0.005?'':good?'pos':'neg'}">${v>0?'+':''}${eur(v)}</td><td class="r">${eur(bal)}</td></tr>`}).join('')}</tbody></table></div>
@@ -1397,6 +1397,39 @@ function ledRateDlg(id){
   fields:[{k:'d',label:'Datum',type:'date'},{k:'pay',label:'Rate gesamt in €',type:'num'},{k:'z',label:'davon Zinsen in € (Vorschlag aus Restschuld × Zinssatz – laut Kontoauszug anpassen)',type:'num'}],
   onSave:v=>{if(!(v.pay>0)||!(v.z>=0)||v.z>v.pay)return 'Bitte Rate und Zinsanteil prüfen';const t='Rate '+eur(v.pay);
    return setDoc('loans',id,{...l,led:[...(l.led||[]),{id:uid(),d:v.d,k:'zins',a:r2(v.z),t},{id:uid(),d:v.d,k:'tilg',a:r2(v.pay),t}]})}});
+}
+/* import ledger rows from CSV/Excel: columns Datum, Art, Betrag, Notiz (optional Quelle = Ist/Plan) */
+const LED_SYN={einzahlung:'einz',zuzahlung:'einz',sparrate:'einz',guthabenzins:'zinsg',zinsgutschrift:'zinsg',praemie:'praem',prämie:'praem',zulage:'praem',wohnungsbauprämie:'praem',arbeitnehmersparzulage:'praem',
+ jahresgebühr:'geb',jahresgebuehr:'geb',jahresentgelt:'geb',abschlussgebühr:'geb',abschlussgebuehr:'geb',gebühr:'geb',gebuehr:'geb',entgelt:'geb',kontoführung:'geb',
+ auszahlung:'aus',zinsen:'zins',zins:'zins',rate:'tilg',tilgung:'tilg','rate (zahlung)':'tilg',sondertilgung:'sonder',korrektur:'korr',abgleich:'korr',anfangsbestand:'korr'};
+function ledKindOf(l,art){const a=String(art||'').trim().toLowerCase();if(!a)return null;const K=ledKinds(l);if(K[a])return a;
+ for(const [k,v] of Object.entries(K))if(v[0].toLowerCase()===a||v[0].toLowerCase().startsWith(a))return k;
+ let k=LED_SYN[a]||LED_SYN[Object.keys(LED_SYN).find(x=>a.startsWith(x))||''];if(!k)return null;
+ if(isSpar(l)){if(k==='zins')k='zinsg';if(k==='aus')k='ausz'}else{if(k==='zinsg')k='zins';if(k==='einz')k='tilg'}
+ return K[k]?k:null}
+function ledImpDlg(id){
+ const l=S.loans[id];
+ openDlg(`<h2>Kontobuch übernehmen – ${esc(l.name)}</h2><p class="mut" style="margin-top:0;font-size:15px">CSV- oder Excel-Datei mit den Spalten <b>Datum</b>, <b>Art</b>, <b>Betrag</b> und optional <b>Notiz</b> und <b>Quelle</b> (Ist/Plan). Arten z.&nbsp;B. ${Object.values(ledKinds(l)).map(v=>v[0]).join(', ')} – auch „Zuzahlung“, „Jahresgebühr“, „Abschlussgebühr“, „Zulage“ werden erkannt.</p>
+ <label>Datei<input type="file" id="li-file" accept=".csv,.txt,.xlsx,.xls"></label><div id="li-res"></div>
+ <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button type="button" class="btn" id="li-add" disabled>Anhängen</button><button type="button" class="btn pri" id="li-rep" disabled>Kontobuch ersetzen</button></div>`);
+ let rows=[];
+ $('#li-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{const buf=await f.arrayBuffer();let T;
+   if(/\.xlsx?$/i.test(f.name)){await loadX();const wb=XLSX.read(buf,{cellDates:true});T=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''})}
+   else{let txt;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(_){txt=new TextDecoder('windows-1252').decode(buf)}txt=txt.replace(/^\uFEFF/,'');const first=txt.split(/\r?\n/)[0];const del=[';','\t',','].sort((a,b)=>first.split(b).length-first.split(a).length)[0];T=parseCSV(txt,del)}
+   const hi=T.findIndex(r=>r.map(low).includes('datum')),H=(T[hi]||[]).map(low),c=n=>H.indexOf(n);
+   if(hi<0||c('art')<0||c('betrag')<0)throw new Error('Spalten Datum, Art und Betrag nicht gefunden');
+   const bad=[];rows=[];
+   for(const r of T.slice(hi+1)){if(!r.some(x=>String(x??'').trim()))continue;const d=parseDate(r[c('datum')]),k=ledKindOf(l,r[c('art')]);let a=parseAmount(String(r[c('betrag')]??''));if(a===0)continue;
+    if(!d||!k||isNaN(a)){bad.push(r[c('art')]||'?');continue}if(!a)continue;if(k!=='korr')a=Math.abs(a);
+    const q=c('quelle')>-1?low(r[c('quelle')]):'';rows.push({id:uid(),d,k,a:r2(a),t:String(c('notiz')>-1?r[c('notiz')]??'':'').trim(),...(q==='plan'?{auto:1}:{})})}
+   rows.sort((a,b)=>a.d.localeCompare(b.d));
+   const tmp={...l,led:rows},end=ledBal(tmp);
+   $('#li-res').innerHTML=`<p style="font-size:15px"><b>${rows.length} Buchungen</b> vom ${rows[0]?dShort(rows[0].d):'–'} bis ${rows.length?dShort(rows[rows.length-1].d):'–'}, Endstand ${eur(end)}.${bad.length?` <span class="neg">${bad.length} Zeilen nicht erkannt (${esc([...new Set(bad)].slice(0,5).join(', '))}).</span>`:''}</p><p class="mut" style="font-size:14px">„Kontobuch ersetzen“ löscht die bisherigen ${(l.led||[]).length} Buchungen dieses Kontobuchs; „Anhängen“ ergänzt sie.</p>`;
+   $('#li-add').disabled=$('#li-rep').disabled=!rows.length}
+  catch(err){console.error(err);$('#li-res').innerHTML=`<p class="neg">${esc(err.message||String(err))}</p>`}};
+ const go=async rep=>{await setDoc('loans',id,{...l,led:rep?rows:[...(l.led||[]),...rows]});closeDlg();toast(`${rows.length} Buchungen übernommen`)};
+ $('#li-add').onclick=()=>go(false).catch(werr);$('#li-rep').onclick=()=>go(true).catch(werr);
 }
 async function ledInit(id){
  const l=S.loans[id],out=[],cur=today().slice(0,7);
@@ -2170,7 +2203,7 @@ const A={
  'loan-new':()=>loanDlg(),'loan-edit':el=>loanDlg(el.dataset.id),'loan-open':el=>{if(el.dataset.tab)ui.loanTab=el.dataset.tab;ui.openLoan=ui.openLoan===el.dataset.id?'':el.dataset.id;render()},
  'loan-ck':el=>loanCkDlg(el.dataset.id),'loan-tab':el=>{ui.loanTab=el.dataset.v;render()},
  'led-new':el=>ledDlg(el.dataset.id),'led-edit':el=>ledDlg(el.dataset.id,el.dataset.e),'led-rate':el=>ledRateDlg(el.dataset.id),
- 'led-init':el=>ledInit(el.dataset.id).catch(werr),'led-fill':el=>ledFill(el.dataset.id).catch(werr),'led-all':el=>{ui.ledAll=ui.ledAll===el.dataset.id?'':el.dataset.id;render()},'loan-ckdel':el=>{const l=S.loans[el.dataset.id];setDoc('loans',el.dataset.id,{...l,checks:(l.checks||[]).filter((_,k)=>k!==+el.dataset.k)})},
+ 'led-imp':el=>ledImpDlg(el.dataset.id),'led-init':el=>ledInit(el.dataset.id).catch(werr),'led-fill':el=>ledFill(el.dataset.id).catch(werr),'led-all':el=>{ui.ledAll=ui.ledAll===el.dataset.id?'':el.dataset.id;render()},'loan-ckdel':el=>{const l=S.loans[el.dataset.id];setDoc('loans',el.dataset.id,{...l,checks:(l.checks||[]).filter((_,k)=>k!==+el.dataset.k)})},
  'loan-ex':el=>loanExDlg(el.dataset.id),'loan-exdel':el=>{const l=S.loans[el.dataset.id];setDoc('loans',el.dataset.id,{...l,extras:(l.extras||[]).filter((_,k)=>k!==+el.dataset.k)})}
 };
 /* ---------- drag & drop: sort and nest categories ---------- */
