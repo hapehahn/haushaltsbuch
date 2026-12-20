@@ -420,6 +420,20 @@ table.hm tr.pjrow td{font-size:12.5px;padding-top:1px;padding-bottom:3px;border-
 .lrres{margin:-4px 0 14px;padding:8px 12px;border-radius:6px;background:var(--sheet);font-size:14.5px;color:var(--mut)}
 .extab{table-layout:fixed;width:100%}.extab td:nth-child(2){width:150px}.extab td:nth-child(3){width:120px}
 .exh{font-size:15px;font-weight:500;margin:16px 0 4px}.exh small{font-weight:400;font-size:13px}
+.hlp{display:inline-grid;place-items:center;width:26px;height:26px;margin-left:10px;vertical-align:3px;border-radius:50%;border:1.5px solid var(--p);background:transparent;color:var(--p);font:600 14px/1 var(--font,inherit);cursor:pointer;padding:0;flex:none}
+.hlp:hover{background:var(--p);color:#fff}
+.ifo{display:inline-grid;place-items:center;width:18px;height:18px;margin:0 3px;vertical-align:1px;border-radius:50%;border:0;background:var(--soft);color:var(--p);font:italic 700 12px/1 Georgia,serif;cursor:pointer;padding:0;text-transform:none;letter-spacing:0}
+.ifo:hover{background:var(--p);color:#fff}
+.noinfo .ifo:not([aria-hidden]){display:none}
+#hdlg{width:min(520px,calc(100vw - 24px))}
+#hdlg .hbody{font-size:15px;line-height:1.55;color:var(--ink)}
+#hdlg .hbody p{margin:0 0 10px}#hdlg .hbody ul,#hdlg .hbody ol{margin:0 0 10px;padding-left:20px}#hdlg .hbody li{margin-bottom:6px}
+#hdlg .hrel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
+#hdlg .hrel span{font-size:12.5px;color:var(--mut);margin-right:4px}#hdlg .hrel .chip{cursor:pointer;border:1px solid var(--line);background:var(--bg);font:inherit;font-size:13.5px}
+#hdlg #h-q{width:100%;margin-bottom:10px}
+#hdlg .hlist{display:flex;flex-direction:column}
+#hdlg .hlist button{text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 4px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}
+#hdlg .hlist button:hover{background:var(--soft)}#hdlg .hlist small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
 .rmrow{display:flex;gap:8px;align-items:center}.rmrow input{flex:1;min-width:0}
 .okline{display:block;width:100%;text-align:left;border:1px solid light-dark(#b7e0cf,#2b5a48);background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0);border-radius:8px;padding:9px 14px;margin-bottom:18px;font:inherit;font-weight:500;cursor:pointer}
 .ckhead{border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:16px}
@@ -983,7 +997,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.80 · 20.12.2026 16:02';
+const APP_VERSION='1.81 · 20.12.2026 20:40';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1436,7 +1450,7 @@ function vPruefen(){
  <div class="segc" style="margin-bottom:14px;display:inline-flex"><button data-act="nav" data-v="aufraeumen">Aufräumen</button><button aria-pressed="true">Prüfen</button></div>
  <div class="ckhead ${C.problems?'bad':C.unchecked?'open':'ok'}">${C.problems?`<b>${C.problems} ${C.problems===1?'Punkt':'Punkte'} zu klären</b>`:C.unchecked?`<b>Keine Fehler gefunden</b> – ${C.unchecked} ${C.unchecked===1?'Konto ist':'Konten sind'} noch nicht mit der Bank abgeglichen`:'<b>✓ Alles in Ordnung</b> – alle Kontostände stimmen mit der Bank überein'}</div>
  <div class="card ckl">${items.join('')}</div>
- <h3 style="margin-top:26px">Kontostände abgleichen</h3><p class="mut">Datum und Stand vom Kontoauszug eintragen. Die App rechnet ihren Stand zu genau diesem Tag aus. Stimmt er, sind alle Buchungen bis dahin vollständig – auch die Umbuchungen. Ist die Differenz an jedem Datum gleich groß, fehlt nur der Anfangssaldo (Stand vor der ersten Buchung): dann „Anfangssaldo anpassen“.</p>
+ <h3 style="margin-top:26px">Kontostände abgleichen ${info('i-abgleich')}</h3><p class="mut">Datum und Stand vom Kontoauszug eintragen. Die App rechnet ihren Stand zu genau diesem Tag aus. Stimmt er, sind alle Buchungen bis dahin vollständig – auch die Umbuchungen. Ist die Differenz an jedem Datum gleich groß, fehlt nur der Anfangssaldo (Stand vor der ersten Buchung): dann „Anfangssaldo anpassen“.</p>
  <div class="card tblc"><div class="scroll"><table class="plan pct"><thead><tr><th>Konto</th><th class="r">Stand heute (App)</th><th>Datum</th><th>Stand laut Bank</th><th></th><th>Ergebnis</th></tr></thead><tbody>${accRows}</tbody></table></div></div>
  <h3 style="margin-top:26px">Umbuchungen ${y} <small>Jede Umbuchung ist eine Buchung für beide Konten. Zeile antippen zeigt die einzelnen Umbuchungen.</small></h3>${trTbl}`;
 }
@@ -1567,7 +1581,7 @@ function vBudgetTable(tog,copyBan=''){
  <div class="filters"><button class="btn" data-act="bud-ist" data-y="${y}" title="Die echten Einnahmen und Ausgaben eines Jahres als Budget eintragen">Aus Ist übernehmen …</button><div class="segc"><button data-act="bud-deep" data-v="0" aria-pressed="${!deep}">Oberkategorien</button><button data-act="bud-deep" data-v="1" aria-pressed="${deep}">mit Unterkategorien</button></div></div>
  <div class="card tblc"><div class="scroll"><table class="hm ptab"><thead><tr><th>Kategorie</th><th>je Monat</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>Plan Jahr</th><th>Ist ${y}</th><th>Ist Ø</th></tr></thead><tbody>
  ${I.h}${O.h}<tr class="res"><td>Geplantes Ergebnis</td><td></td>${res.map(x=>`<td class="${x<0?'neg':'pos'}">${x?n0b(x):'·'}</td>`).join('')}<td class="tt ${vsum(res)<0?'neg':'pos'}">${eur0(vsum(res))}</td><td class="mut">${eur0(vsum(M.ti)-vsum(M.to))}</td><td></td></tr></tbody></table></div>
- <p class="mut note2">Beträge pro Monat eintragen – gespeichert wird beim Verlassen des Feldes. „je Monat“ füllt alle zwölf Monate auf einmal; leer oder 0 löscht. Ein Budget auf einer Oberkategorie ist der Rahmen; Budgets auf Unterkategorien sind „davon“ und zählen in den Summen nicht doppelt. Jedes Jahr hat sein eigenes Budget – oben rechts das Jahr wechseln; ein leeres Jahr lässt sich aus dem Vorjahr übernehmen. „Ist“ zeigt zum Vergleich die echten Beträge ${y}${curM<12?` bis ${MON[curM-1]} (Ø über ${curM} Monate)`:''}. Mit „+ Person“ plant ihr eine Unterkategorie je Person (z.&nbsp;B. Kleidung); diese Budgets zählen markierte Buchungen und sind im Rahmen der Oberkategorie enthalten.</p></div>`;
+ <p class="mut note2">Beträge eintippen – gespeichert wird beim Verlassen des Feldes. „Ist“ = echte Beträge ${y}${curM<12?` bis ${MON[curM-1]} (Ø über ${curM} Monate)`:''}. ${info('i-rahmen')} Rahmen und „davon“ ${info('i-persbud')} Budgets je Person</p></div>`;
 }
 
 function planVec(b,cat,mem,y){
@@ -1655,7 +1669,7 @@ function vAuswertung(){
   ${M.projs.length?`<tr class="grp"><td colspan="${ncol}">Projekte &amp; Sonderausgaben</td></tr>${M.projs.map(pjRow).join('')}${totRow('Summe Projekte',M.tp,'tot',0,false)}
   ${totRow((s(M.resRun)>=0?'Überschuss':'Fehlbetrag')+' laufend',M.resRun,'res sub1',0,true)}${showPl?planRows(M.resRun,PVi.map((x,i)=>x-PVo[i]),true,0,'res'):''}
   ${totRow((res>=0?'Überschuss':'Fehlbetrag')+' inkl. Projekte',M.res,'res',0,true)}`
-  :`${totRow(res>=0?'Überschuss':'Fehlbetrag',M.res,'res',0,true)}${showPl?planRows(M.res,PVi.map((x,i)=>x-PVo[i]),true,0,'res'):''}`}</tbody></table></div><p class="mut note2">Beträge in €. Je kräftiger die Farbe, desto größer der Betrag im Vergleich zu den anderen Monaten. Tippen zeigt die Buchungen.${M.projs.length?' Projektbuchungen stehen nicht in ihrer Kategorie, sondern unter „Projekte & Sonderausgaben“ (ausschalten mit „Projekte getrennt“); in der Projektzeile rechts die Kosten über alle Jahre und das Projektbudget.':''}${showPl?' <b>Plan</b> zeigt das Budget je Monat (kommende Monate grau), <b>Abweichung</b>: + (grün) heißt besser als geplant, − (rot) schlechter. In der Summe steht es ausgeschrieben: <span class=\"vd ok\">✓ gespart</span> bzw. <span class=\"vd ok\">✓ mehr</span> eingenommen, <span class=\"vd bad\">⚠ überzogen</span> bzw. <span class=\"vd bad\">⚠ weniger</span> eingenommen – gerechnet bis '+MONL[Math.max(0,mcount-1)]+'.':''}</p></div>`;
+  :`${totRow(res>=0?'Überschuss':'Fehlbetrag',M.res,'res',0,true)}${showPl?planRows(M.res,PVi.map((x,i)=>x-PVo[i]),true,0,'res'):''}`}</tbody></table></div><p class="mut note2">Beträge in €. Betrag antippen zeigt die Buchungen.${showPl?` Abweichung: + heißt besser als geplant – gerechnet bis ${MONL[Math.max(0,mcount-1)]}.`:''}</p></div>`;
  /* ---- plan vs actual with month columns ---- */
  const pmRow=(r,inc,lvl)=>{const PV=r.pv||Array(12).fill(r.plan/12),t=s(r.v),done=mcount,uni=PV.every(x=>Math.abs(x-PV[0])<0.005),nzM=PV.map((x,i)=>x?i:-1).filter(i=>i>=0);
   const pmLab=!r.plan?'–':uni?n0(PV[0]):nzM.length<=3?nzM.map(i=>`${MON[i]} ${n0(PV[i])}`).join(' · '):'Ø '+n0(r.plan/12);
@@ -1684,7 +1698,7 @@ function vAuswertung(){
  const graf=`${chart}<div class="grid2 rep"><div class="card"><h3>Ausgaben <small>${eur0(tOut)}</small></h3>${catList(M.outs,false)}</div><div class="card"><h3>Einnahmen <small>${eur0(tIn)}</small></h3>${catList(M.ins,true)}</div></div>`;
  return `<div class="top"><h2>Bericht ${BOOKS[b]}</h2>${ynav(y)}</div>
  <div class="kpis slim"><div class="kpi"><span>Einnahmen ${y}</span><b class="pos">${eur0(tIn)}</b></div><div class="kpi"><span>Ausgaben ${y}</span><b class="neg">${eur0(tOut)}</b>${sep&&nz(tPrj)?`<small>davon Projekte ${eur0(tPrj)}</small>`:''}</div><div class="kpi hero"><span>${res>=0?'Überschuss':'Fehlbetrag'}</span><b>${eur0(res)}</b></div><div class="kpi"><span>${b==='gew'?'Gewinnmarge':'Sparquote'}</span><b>${tIn>0?Math.round(rate*100)+' %':'–'}</b>${sep&&nz(tPrj)&&tIn>0?`<small>ohne Projekte ${Math.round((tIn-tRun)/tIn*100)} %</small>`:''}</div></div>
- <div class="filters rfil"><div class="segc"><button data-act="rep-view" data-v="eur" aria-pressed="${view==='eur'}">EÜR</button><button data-act="rep-view" data-v="plan" aria-pressed="${view==='plan'}">Plan / Ist</button><button data-act="rep-view" data-v="grafik" aria-pressed="${view==='grafik'}">Grafik</button></div><div class="segc" title="Berichtstiefe"><button data-act="rep-depth" data-v="ober" aria-pressed="${!deep}">Oberkategorien</button><button data-act="rep-depth" data-v="alle" aria-pressed="${deep}">mit Unterkategorien</button></div><select id="f-rm" data-rm="1" aria-label="Person">${memOpts(ui.repMem,'Alle Personen')}</select>${anyProj?`<label class="chk btn" title="Projektbuchungen nicht in ihrer Kategorie, sondern in einem eigenen Block zeigen"><input type="checkbox" id="f-pj" data-pj="1"${ui.repProj!==false?' checked':''}> Projekte getrennt</label>`:''}${view==='eur'&&hasPlan?`<label class="chk btn"><input type="checkbox" id="f-pl" data-pl="1"${ui.repPlan?' checked':''}> Plan zeigen</label>`:''}${view==='eur'&&!ui.repMem?`<label class="chk btn"><input type="checkbox" id="f-split" data-split="1"${ui.repSplit?' checked':''}> nach Personen</label>`:''}<button class="btn" data-act="xlsx">Excel</button></div>
+ <div class="filters rfil"><div class="segc"><button data-act="rep-view" data-v="eur" aria-pressed="${view==='eur'}">EÜR</button><button data-act="rep-view" data-v="plan" aria-pressed="${view==='plan'}">Plan / Ist</button><button data-act="rep-view" data-v="grafik" aria-pressed="${view==='grafik'}">Grafik</button></div><div class="segc" title="Berichtstiefe"><button data-act="rep-depth" data-v="ober" aria-pressed="${!deep}">Oberkategorien</button><button data-act="rep-depth" data-v="alle" aria-pressed="${deep}">mit Unterkategorien</button></div><select id="f-rm" data-rm="1" aria-label="Person">${memOpts(ui.repMem,'Alle Personen')}</select>${anyProj?`<label class="chk btn" title="Projektbuchungen nicht in ihrer Kategorie, sondern in einem eigenen Block zeigen"><input type="checkbox" id="f-pj" data-pj="1"${ui.repProj!==false?' checked':''}> Projekte getrennt</label>${info('i-projtrenn')}`:''}${view==='eur'&&hasPlan?`<label class="chk btn"><input type="checkbox" id="f-pl" data-pl="1"${ui.repPlan?' checked':''}> Plan zeigen</label>${info('i-plan')}`:''}${view==='eur'&&!ui.repMem?`<label class="chk btn"><input type="checkbox" id="f-split" data-split="1"${ui.repSplit?' checked':''}> nach Personen</label>`:''}<button class="btn" data-act="xlsx">Excel</button></div>
  ${view==='plan'?plan:view==='grafik'?graf:eurTbl}${view==='eur'&&!sep?pjCard:''}
  <p class="mut note2">Umbuchungen zwischen eigenen Konten zählen nicht.</p>`;
 }
@@ -1743,7 +1757,7 @@ function loanDetail(id){
  }else{
   /* done = actual special repayments from the ledger; planned = extras after the end of the ledger (older plan values are ignored by the calculation) */
   const done=ledOf(l).filter(e=>e.k==='sonder'),EX=(l.extras||[]).map((e,k)=>({...e,k})),old=i.ist?EX.filter(e=>e.d<=i.ist):[],plan=EX.filter(e=>!old.includes(e));
-  body=`<p class="mut" style="font-size:14px;margin:4px 0 10px">Erfolgte Sondertilgungen stehen im Kontobuch. Geplante Sondertilgungen und Bankstände fließen ab dem Ende des Kontobuchs${i.ist?` (${dShort(i.ist)})`:''} in die Berechnung ein.</p><div class="ledacts"><button class="btn" data-act="loan-ex" data-id="${esc(id)}">+ Sondertilgung planen</button><button class="btn" data-act="loan-ck" data-id="${esc(id)}">+ Stand laut Bank</button></div>
+  body=`<p class="mut" style="font-size:14px;margin:4px 0 10px">Geplante Sondertilgungen und Bankstände zählen ab dem Ende des Kontobuchs${i.ist?` (${dShort(i.ist)})`:''}. ${info('i-sonder')} ${info('i-bankstand')}</p><div class="ledacts"><button class="btn" data-act="loan-ex" data-id="${esc(id)}">+ Sondertilgung planen</button><button class="btn" data-act="loan-ck" data-id="${esc(id)}">+ Stand laut Bank</button></div>
   ${ledOf(l).length?`<h3 class="exh">Erfolgt <small class="mut">laut Kontobuch · ${eur(done.reduce((a,e)=>a+Math.abs(+e.a),0))}</small></h3>${done.length?`<table class="plan led extab"><tbody>${done.map(e=>`<tr><td>${esc(dShort(e.d))}${e.t?` <small class="mut">${esc(e.t)}</small>`:''}</td><td class="r">${eur(Math.abs(+e.a))}</td><td class="r"></td></tr>`).join('')}</tbody></table>`:'<p class="mut">Keine Sondertilgungen im Kontobuch.</p>'}`:''}
   <h3 class="exh">Geplant${plan.length?` <small class="mut">${eur(plan.reduce((a,e)=>a+(+e.a||0),0))}</small>`:''}</h3>${plan.length?`<table class="plan led extab"><tbody>${plan.map(e=>`<tr><td>${esc(dShort(e.d))}</td><td class="r">${eur(+e.a)}</td><td class="r"><button class="btn ghost danger sm" data-act="loan-exdel" data-id="${esc(id)}" data-k="${e.k}">entfernen</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut">Keine Sondertilgungen geplant.</p>'}
   ${old.length?`<p class="mut" style="font-size:13.5px">${old.length} ältere Planwerte (bis ${dShort(old[old.length-1].d)}) liegen vor dem Ende des Kontobuchs und werden nicht mehr berücksichtigt. <button type="button" class="linkbtn" data-act="loan-exclean" data-id="${esc(id)}">Entfernen</button></p>`:''}
@@ -1781,7 +1795,7 @@ function ledgerHtml(id,l,i){
  ${show.map(r=>{if(r.rate){const z=Math.abs(+r.z.a),t=Math.abs(+r.t.a);return `<tr data-act="led-rateedit" data-id="${esc(id)}" data-z="${esc(r.z.id)}" data-t="${esc(r.t.id)}" style="cursor:pointer"><td>${esc(dShort(r.e.d))}</td><td>Rate${r.t.auto||r.z.auto?' <small class="mut" title="aus dem Plan berechnet – mit dem Kontoauszug vergleichen">berechnet</small>':''}<small class="lsub">Zinsen ${eur(z)} · Tilgung ${eur(t-z)}${r.t.t&&!/^Rate /.test(r.t.t)?' · '+esc(r.t.t):''}</small></td><td class="r pos">−${eur(t)}</td><td class="r">${eur(r.bal)}</td></tr>`}
   const e=r.e,v=ledSig(l,e),good=sp?v>0:v<0;return `<tr data-act="led-edit" data-id="${esc(id)}" data-e="${esc(e.id)}" style="cursor:pointer"><td>${esc(dShort(e.d))}</td><td>${esc(K[e.k]?.[0]||e.k)}${e.auto?' <small class="mut" title="aus dem Plan berechnet – mit dem Kontoauszug vergleichen">berechnet</small>':''}${e.t?`<small class="lsub">${esc(e.t)}</small>`:''}</td><td class="r ${Math.abs(v)<0.005?'':good?'pos':'neg'}">${v>0?'+':''}${eur(v)}</td><td class="r">${eur(r.bal)}</td></tr>`}).join('')}</tbody></table></div>
  ${yy!=='all'&&!sp?`<p class="mut" style="font-size:13px;margin:8px 0 0">${yy}: Zinsen ${eur(sumY.z)} · Tilgung ${eur(sumY.t)}</p>`:''}
- <p class="mut" style="font-size:13px">${sp?'Plus = Guthaben steigt.':'Plus = Schuld steigt (Auszahlung, Zinsen, Gebühren), Minus = Schuld sinkt (Rate, Sondertilgung). Die Tilgung eines Monats ist Rate minus Zinsen.'} Zeile antippen zum Ändern oder Löschen. Nach der letzten Buchung rechnet die App mit dem Plan weiter.</p>`;
+ <p class="mut" style="font-size:13px">${sp?'Plus = Guthaben steigt.':'Plus = Schuld steigt, Minus = Schuld sinkt.'} Zeile antippen zum Ändern oder Löschen. ${info(sp?'i-bauspar':'i-zinsen')}</p>`;
 }
 function ledDlg(id,eid){
  const l=S.loans[id],K=ledKinds(l),e=eid?(l.led||[]).find(x=>x.id===eid):null;
@@ -1794,7 +1808,7 @@ function ledDlg(id,eid){
 function ledRateDlg(id,zid,tid){
  const l=S.loans[id],ez=zid&&(l.led||[]).find(x=>x.id===zid),et=tid&&(l.led||[]).find(x=>x.id===tid),ed=ez&&et;
  const bal=ledBal(l),z=ed?Math.abs(+ez.a):r2(bal*(+l.rate||0)/1200);
- formDlg({title:(ed?'Rate ändern – ':'Rate buchen – ')+l.name,val:{d:ed?et.d:today(),pay:ed?Math.abs(+et.a):+l.pay||'',z},
+ formDlg({title:(ed?'Rate ändern – ':'Rate buchen – ')+l.name,help:'i-zinsen',val:{d:ed?et.d:today(),pay:ed?Math.abs(+et.a):+l.pay||'',z},
   onDel:ed?(async()=>{await setDoc('loans',id,{...l,led:(l.led||[]).filter(x=>x.id!==zid&&x.id!==tid)})}):null,
   intro:`<p class="mut" style="margin:0 0 12px;font-size:14.5px;line-height:1.45">Die Bank bucht zwei getrennte Posten: Sie <b>belastet die Zinsen</b> (Schuld steigt) und <b>zieht die Rate ein</b> (Schuld sinkt). Die Tilgung ist der Rest: Rate − Zinsen.</p>`,
   fields:[{k:'d',label:'Datum',type:'date'},{k:'z',label:'Zinsen belastet in €'+(ed?'':' (Vorschlag: Restschuld × Zinssatz ÷ 12 – Wert laut Kontoauszug eintragen)'),type:'num'},{k:'pay',label:'Rate gezahlt in €',type:'num'}],
@@ -1817,7 +1831,7 @@ function ledKindOf(l,art){const a=String(art||'').trim().toLowerCase();if(!a)ret
  return K[k]?k:null}
 function ledImpDlg(id){
  const l=S.loans[id];
- openDlg(`<h2>Kontobuch übernehmen – ${esc(l.name)}</h2><p class="mut" style="margin-top:0;font-size:15px">CSV- oder Excel-Datei mit den Spalten <b>Datum</b>, <b>Art</b>, <b>Betrag</b> und optional <b>Notiz</b> und <b>Quelle</b> (Ist/Plan). Arten z.&nbsp;B. ${Object.values(ledKinds(l)).map(v=>v[0]).join(', ')} – auch „Zuzahlung“, „Jahresgebühr“, „Abschlussgebühr“, „Zulage“ werden erkannt.</p>
+ openDlg(`<h2>Kontobuch übernehmen – ${esc(l.name)}${helpBtn('kontobuch')}</h2><p class="mut" style="margin-top:0;font-size:15px">CSV- oder Excel-Datei mit den Spalten <b>Datum</b>, <b>Art</b>, <b>Betrag</b> und optional <b>Notiz</b> und <b>Quelle</b> (Ist/Plan). Arten z.&nbsp;B. ${Object.values(ledKinds(l)).map(v=>v[0]).join(', ')} – auch „Zuzahlung“, „Jahresgebühr“, „Abschlussgebühr“, „Zulage“ werden erkannt.</p>
  <label>Datei<input type="file" id="li-file" accept=".csv,.txt,.xlsx,.xls"></label><div id="li-res"></div>
  <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button type="button" class="btn" id="li-add" disabled>Anhängen</button><button type="button" class="btn pri" id="li-rep" disabled>Kontobuch ersetzen</button></div>`);
  let rows=[];
@@ -1874,9 +1888,10 @@ function vEinstellungen(){
  <section><h3>Konten <small><button class="btn" data-act="acc-new">+ Konto</button></small></h3><div class="list">${Object.entries(S.accounts).sort(byOrd).map(([id,a])=>`<div class="row" data-act="acc-edit" data-id="${esc(id)}"><div class="main"><b>${esc(a.name)}${a.arch?' <span class="tag">archiviert</span>':''}</b><small>${AKIND[a.kind]||''}${a.iban?' · '+esc(a.iban):''}</small></div><div class="amt">${eur(balance(id))}</div></div>`).join('')}</div></section>
  <section><h3>Kategorien · ${BOOKS[b]} <small><button class="btn ghost" data-act="cat-fold">${ui.catFold?'Unterkategorien zeigen':'Nur Hauptkategorien'}</button><button class="btn" data-act="cat-new">+ Kategorie</button></small></h3><p class="mut" style="font-size:13.5px;margin:0 0 6px">Gebucht wird auf Kategorien ohne Unterkategorien. Budgets und Berichte gehen auch auf Oberkategorien. <b>Sortieren:</b> am Griff <span class="dragh-i">⠿</span> ziehen – zwischen zwei Zeilen loslassen ordnet um, auf der Mitte einer Hauptkategorie loslassen macht sie zur Unterkategorie.</p><div class="list catl">${['out','in'].map(k=>`<div class="dhead">${k==='in'?'Einnahmen':'Ausgaben'}</div>`+tops(b,k).map(([id,c])=>{const ch=kidsOf(id),direct=ch.length?txAll.filter(t=>t.cat===id).length:0;
   return `<div class="row" data-act="cat-edit" data-id="${esc(id)}" data-cid="${esc(id)}"><span class="dragh" data-act="drag" title="Ziehen zum Sortieren" aria-hidden="true">⠿</span><div class="main"><b><i class="dot" style="background:${catColor(id)}"></i>${esc(c.name)}${direct?` <span class="tag" style="background:#fdecea;color:#c1121f">${direct} direkt gebucht</span>`:''}</b>${ch.length?`<small>${ch.length} Unterkategorien</small>`:''}</div><button type="button" class="btn ghost sm" data-act="cat-new" data-parent="${esc(id)}" title="Unterkategorie anlegen">+ Unter</button></div>`+(ui.catFold?'':ch.map(([cid,cc])=>`<div class="row sub" data-act="cat-edit" data-id="${esc(cid)}" data-cid="${esc(cid)}"><span class="dragh" data-act="drag" title="Ziehen zum Sortieren" aria-hidden="true">⠿</span><div class="main"><b><i class="dot" style="background:${catColor(cid)}"></i>${esc(cc.name)}</b></div></div>`).join(''))}).join('')).join('')}</div><p class="mut" style="font-size:14px">Oben zwischen Familie und Gewerbe wechseln, um die anderen Kategorien zu sehen.</p></section>
- <section><h3>Projekte <small><button class="btn" data-act="proj-new">+ Projekt</button></small></h3><p class="mut" style="font-size:13.5px;margin:0 0 6px">Ein Projekt (z.&nbsp;B. „Garagensanierung“) fasst Buchungen über Kategorien hinweg zusammen. Im Bericht erscheint es unter der jeweiligen Kategorie und als eigene Übersicht – nur dort, wo es Buchungen hat.</p><div class="list">${projs(true).map(([id,x])=>{const T=txAll.filter(t=>t.pr===id&&!t.to),sum=T.reduce((a,t)=>a+t.a,0);return `<div class="row" data-act="proj-edit" data-id="${esc(id)}"><div class="main"><b><i class="dot" style="background:${okColor(x.color)}"></i>${esc(x.name)}${x.done?' <span class="tag">abgeschlossen</span>':''}</b><small>${T.length} Buchungen${T.length?' · '+eur(sum):''}${+x.budget?' · Budget '+eur0(+x.budget):''}</small></div></div>`}).join('')||'<div class="empty">Noch keine Projekte.</div>'}</div></section>
+ <section><h3>Projekte <small><button class="btn" data-act="proj-new">+ Projekt</button></small></h3><p class="mut" style="font-size:13.5px;margin:0 0 6px">Ein Projekt fasst Buchungen über Kategorien hinweg zusammen, z.&nbsp;B. „Garagensanierung“. ${info('i-projekt')}</p><div class="list">${projs(true).map(([id,x])=>{const T=txAll.filter(t=>t.pr===id&&!t.to),sum=T.reduce((a,t)=>a+t.a,0);return `<div class="row" data-act="proj-edit" data-id="${esc(id)}"><div class="main"><b><i class="dot" style="background:${okColor(x.color)}"></i>${esc(x.name)}${x.done?' <span class="tag">abgeschlossen</span>':''}</b><small>${T.length} Buchungen${T.length?' · '+eur(sum):''}${+x.budget?' · Budget '+eur0(+x.budget):''}</small></div></div>`}).join('')||'<div class="empty">Noch keine Projekte.</div>'}</div></section>
  <section><h3>Personen <small><button class="btn" data-act="mem-new">+ Person</button></small></h3><div class="list">${mems().map(([id,m])=>`<div class="row" data-act="mem-edit" data-id="${esc(id)}"><div class="main"><b><i class="dot" style="background:${okColor(m.color)}"></i>${esc(m.name)}</b></div></div>`).join('')}</div></section>
- <section><h3>Automatische Zuordnung <small><button class="btn" data-act="rule-new">+ Regel</button></small></h3><p class="mut" style="font-size:14px;margin-top:0">Enthält Empfänger oder Verwendungszweck den Suchtext, wird die Kategorie beim CSV-Import automatisch gesetzt. Ohne Regel nimmt die App die Kategorie der letzten Buchung beim gleichen Empfänger.</p><div class="list">${rules.map(([id,r])=>`<div class="row" data-act="rule-edit" data-id="${esc(id)}"><div class="main"><b>„${esc(r.k)}" → ${esc(catPath(r.cat))}</b><small>${BOOKS[S.cats[r.cat]?.b]||''}${r.m?.length?' · '+r.m.map(memName).map(esc).join(', '):''}</small></div></div>`).join('')||'<p class="mut">Noch keine Regeln.</p>'}</div></section>
+ <section><h3>Automatische Zuordnung <small><button class="btn" data-act="rule-new">+ Regel</button></small></h3><p class="mut" style="font-size:14px;margin-top:0">Enthält Empfänger oder Verwendungszweck den Suchtext, wird die Kategorie beim Import automatisch gesetzt. ${info('i-regel')}</p><div class="list">${rules.map(([id,r])=>`<div class="row" data-act="rule-edit" data-id="${esc(id)}"><div class="main"><b>„${esc(r.k)}" → ${esc(catPath(r.cat))}</b><small>${BOOKS[S.cats[r.cat]?.b]||''}${r.m?.length?' · '+r.m.map(memName).map(esc).join(', '):''}</small></div></div>`).join('')||'<p class="mut">Noch keine Regeln.</p>'}</div></section>
+ <section><h3>Hilfe</h3><p class="mut" style="font-size:14px;margin:0 0 8px">Auf jeder Seite öffnet <span class="hlp" aria-hidden="true" style="pointer-events:none">?</span> die Hilfe zu dieser Seite; die kleinen <span class="ifo" aria-hidden="true" style="pointer-events:none">i</span> erklären einzelne Funktionen.</p><div class="filters"><button class="btn" data-act="help" data-v="index">Alle Hilfethemen</button><label class="chk"><input type="checkbox" data-act="info-tog"${noInfo()?'':' checked'}> Info-Symbole <span class="ifo" aria-hidden="true" style="pointer-events:none">i</span> anzeigen</label></div></section>
  <section><h3>Name der App</h3><label for="set-name" style="display:block;font-size:13px;font-weight:500;margin:0 0 4px">Steht oben links in der Kopfzeile und als Titel im Browser bzw. auf dem Startbildschirm – gilt für alle</label><div class="filters"><input id="set-name" maxlength="40" autocomplete="off" placeholder="Haushaltsbuch" value="${esc(S.settings?.appName||'')}" style="flex:1 1 260px"><button class="btn" data-act="name-save">Speichern</button></div></section>
  ${(()=>{const h=window.HHB?.info()||{};return `<section><h3>Speicherort</h3>${h.local?`<p>Das Haushaltsbuch läuft gerade <b>nur auf diesem Gerät</b>. Verbindet es mit eurem OneDrive-Ordner, damit ihr beide dieselben Daten habt.</p><div class="filters"><button class="btn pri" data-act="hhb-change">Mit OneDrive verbinden</button></div>`:`<p style="margin:6px 0">Datei <b>${esc(h.file)}</b> im Ordner <b>${esc(h.folder||'?')}</b>${h.link?` · <a href="${esc(h.link)}" target="_blank" rel="noopener" class="pos">in OneDrive öffnen ↗</a>`:''}</p><p style="margin:6px 0">Angemeldet als <b>${esc(h.name||h.user||'?')}</b>${h.user&&h.name?` (${esc(h.user)})`:''}</p><p style="margin:6px 0">${h.pending?`<span class="neg">${h.pending} Änderungen noch nicht gespeichert</span>`:'Alles gespeichert'}${h.at?` · zuletzt geändert ${esc(new Date(h.at).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}))}${h.by?' von '+esc(h.by):''}`:''}</p>${h.err?`<p class="neg" style="margin:6px 0">${esc(h.err)}</p>`:''}<div class="filters"><button class="btn pri" data-act="hhb-sync">Jetzt synchronisieren</button><button class="btn" data-act="hhb-change">Ordner ändern</button><button class="btn" data-act="hhb-out">Abmelden</button></div>`}<div class="filters"><button class="btn" data-act="json">Kopie herunterladen (JSON)</button><button class="btn" data-act="restore">Sicherung einspielen</button></div><div class="note"><ol><li>OneDrive hebt jede Änderung im <b>Versionsverlauf</b> der Datei auf – ein älterer Stand lässt sich dort jederzeit wiederherstellen.</li><li>Ändern zwei Personen gleichzeitig, führt die App die Änderungen automatisch zusammen.</li><li>Ohne Internet wird auf dem Gerät weitergebucht und später gespeichert.</li></ol></div></section>`})()}
  <section><h3>Daten übernehmen &amp; exportieren</h3><div class="filters"><button class="btn" data-act="xlsx">Alle Buchungen als Excel</button><button class="btn" data-act="nav" data-v="aufraeumen">Zuordnungen aufräumen</button><button class="btn" data-act="fb-import">Aus finanzblick übernehmen</button><button class="btn" data-act="xls-import">Alte Excel-Buchhaltung übernehmen</button></div></section>
@@ -1895,9 +1910,135 @@ function render(){
  let html=fn();
  if(S.status==='loading')html=`<p class="mut">Daten werden geladen …</p>`+html;
  if(S.status==='slow')html=`<div class="note" style="margin-bottom:12px">Der Speicher antwortet noch nicht – die Anzeige ist evtl. nicht aktuell.</div>`+html;
- main.innerHTML=html;
+ main.innerHTML=html;applyInfo();
+ {const hk=helpOf(ui.view),h2=main.querySelector('h2');if(hk&&h2&&!h2.querySelector('.hlp'))h2.insertAdjacentHTML('beforeend',helpBtn(hk))}
  if(aid){const el=document.getElementById(aid);if(el){if(av!=null)el.value=av;S.refocus=1;el.focus();S.refocus=0;try{if(ss!=null)el.setSelectionRange(ss,av!=null?ase:ss)}catch(e){}}}
 }
+
+/* ---------- help: one text per topic; "?" per page, small ⓘ at tricky spots ---------- */
+const HELP={
+ start:{t:'Startseite',b:`<p>Die Startseite zeigt auf einen Blick, wie es im gewählten Monat und im Jahr bis zu diesem Monat steht. Mit ‹ › oben wechselst du den Monat.</p>
+<ul><li><b>Kontoauszüge importieren</b> – die wichtigste Aufgabe, damit alles aktuell ist. Darunter steht, wie alt die neueste Buchung ist; Konten, die länger als 14 Tage nicht aktualisiert wurden, sind rot.</li>
+<li><b>Kennzahlen</b> – groß der Monat, klein „Jan–…“ für das Jahr bis zu diesem Monat. „laufend“ heißt: ohne Projekte.</li>
+<li><b>Zu erledigen</b> – Buchungen ohne Kategorie, offene Prüfpunkte, fehlende Raten im Kontobuch. Antippen führt direkt hin.</li>
+<li><b>Budget</b> – je Kategorie ein Balken für den Monat und einer für das Jahr bis heute (Plan anteilig). ✓ gespart / ⚠ überzogen bezieht sich aufs Jahr.</li>
+<li><b>Projekte, Darlehen &amp; Vermögen, Konten</b> – Antippen öffnet die Details.</li></ul>`,rel:['import','budget','i-projtrenn','darlehen']},
+ buchungen:{t:'Buchungen',b:`<p>Alle Buchungen des gewählten Zeitraums. Oben filterst du nach Text, Konto, Kategorie, Person oder Projekt; „Ohne Person“ zeigt Buchungen ohne Personen-Markierung.</p>
+<ul><li><b>Antippen</b> öffnet eine Buchung zum Ändern.</li>
+<li><b>Mehrere auswählen</b> (Kästchen links): dann unten Kategorie, Personen, Projekt oder Berichtsmonat für alle auf einmal setzen oder löschen.</li>
+<li><b>Kennzeichen</b>: ⑂ 1/3 = Teil einer Aufteilung, ▣ = Projekt, → Nov 26 = wird in einem anderen Monat ausgewertet, ⇄ = Umbuchung.</li>
+<li><b>Aufräumen</b> gruppiert Buchungen nach Empfänger, damit du viele auf einmal zuordnen kannst.</li></ul>`,rel:['buchung','import','aufraeumen']},
+ buchung:{t:'Buchung erfassen',b:`<ol><li><b>Art</b> wählen: Ausgabe, Einnahme oder Umbuchung (Geld zwischen zwei eigenen Konten – zählt weder als Einnahme noch als Ausgabe).</li>
+<li><b>Betrag und Datum</b> eintragen (Komma oder Punkt, ohne Vorzeichen).</li>
+<li><b>Empfänger und Konto</b> – der Empfänger wird beim Tippen aus früheren Buchungen vorgeschlagen.</li>
+<li><b>Zuordnung</b>: Kategorie, optional Projekt und Personen.</li>
+<li><b>Speichern</b>.</li></ol>
+<p>Ein Einkauf betrifft mehrere Kategorien oder Personen? Mit „⑂ Aufteilen“ auf Teile verteilen.</p>`,rel:['i-split','i-buch','i-projekt','i-rm','i-regel']},
+ import:{t:'Kontoauszüge importieren',b:`<ol><li>Im Online-Banking die Umsätze als <b>CSV</b> herunterladen – der Zeitraum ist egal, gern großzügig.</li>
+<li>„Importieren“ antippen und die Datei wählen (mehrere auf einmal gehen).</li>
+<li>Das Konto wird an der IBAN erkannt. Bereits vorhandene Umsätze werden ausgeblendet.</li>
+<li>Kategorien prüfen – Vorschläge kommen aus den Regeln und der letzten Buchung beim selben Empfänger.</li>
+<li>„Übernehmen“.</li></ol>
+<p>Für die Übernahme aus finanzblick gibt es unter Einstellungen › Daten übernehmen einen eigenen Import.</p>`,rel:['i-dup','i-paypal','i-regel','aufraeumen']},
+ aufraeumen:{t:'Aufräumen',b:`<p>Hier ordnest du viele Buchungen auf einmal zu. Buchungen sind nach Empfänger gruppiert.</p>
+<ul><li><b>Ohne Kategorie</b> – das sollte am Ende leer sein.</li>
+<li><b>Uneinheitlich</b> – ein Empfänger mit verschiedenen Kategorien. Das kann richtig sein (Supermarkt: Lebensmittel und Kleidung) – dann „✓ Passt so“.</li>
+<li>Kategorie wählen und mit OK für die ganze Gruppe setzen; auf Wunsch gleich als Regel merken.</li></ul>`,rel:['i-regel','pruefen']},
+ pruefen:{t:'Prüfen',b:`<p>Eine Checkliste, ob die Buchhaltung in sich stimmt: Buchungen ohne Kategorie, Umbuchungen ohne Gegenbuchung, doppelte Umbuchungen, Bargeld im Minus und der Abgleich der Kontostände mit der Bank.</p>
+<p>Ist alles grün, steht auf der Startseite „Alles in Ordnung“.</p>`,rel:['i-abgleich','aufraeumen']},
+ budget:{t:'Budget',b:`<p>Das Budget ist dein Plan je Kategorie. Die Liste zeigt den gewählten Monat und das Jahr bis heute.</p>
+<ul><li><b>+ Budget</b>: Kategorie, Betrag und wie oft (pro Monat, pro Jahr, nur in bestimmten Monaten).</li>
+<li><b>Planen als Tabelle</b>: alle Kategorien × 12 Monate auf einmal – praktisch zum Jahresanfang.</li>
+<li>Budgets gelten je <b>Jahr</b>. Für ein neues Jahr: „Budget aus Vorjahr übernehmen“ oder „Aus Ist übernehmen“.</li>
+<li>Projektbuchungen zählen nicht gegen die Kategorie-Budgets – Projekte haben ihr eigenes Budget.</li></ul>`,rel:['i-rahmen','i-persbud','i-monate','budtab']},
+ budtab:{t:'Budget als Tabelle',b:`<p>Kategorien × Monate wie im Bericht. Felder direkt eintippen; gespeichert wird beim Verlassen des Feldes, Enter springt in die nächste Zeile.</p>
+<ul><li>„je Monat“ füllt alle 12 Monate mit demselben Betrag; leer oder 0 löscht.</li>
+<li>„+ Person“ an einer Kategorie blendet Zeilen für Personenbudgets ein.</li>
+<li>„Aus Ist übernehmen …“ trägt die tatsächlichen Ausgaben eines Jahres als Plan ein (gleichmäßig oder monatsgenau, gerundet).</li>
+<li>Rechts: Plan im Jahr, Ist im Jahr und Ist-Durchschnitt.</li></ul>`,rel:['budget','i-rahmen','i-persbud']},
+ bericht:{t:'Bericht',b:`<p>Die <b>EÜR</b> (Einnahmen-Überschuss-Rechnung) zeigt Kategorien × Monate. Je kräftiger die Farbe, desto größer der Betrag im Vergleich zu den anderen Monaten. Ein Betrag antippen zeigt die Buchungen dahinter.</p>
+<ul><li><b>Plan / Ist</b> und <b>Grafik</b> sind weitere Ansichten desselben Jahres.</li>
+<li><b>Tiefe</b>: nur Oberkategorien oder mit Unterkategorien.</li>
+<li><b>nach Personen</b> teilt die Beträge auf die markierten Personen auf.</li>
+<li><b>Excel</b> exportiert den Bericht.</li></ul>`,rel:['i-plan','i-projtrenn','i-rm']},
+ darlehen:{t:'Darlehen & Bausparen',b:`<p>Übersicht über alle Darlehen und Bausparverträge mit Restschuld bzw. Guthaben, Fortschritt und Eckdaten. Antippen öffnet die Detailseite mit Kontobuch, Jahresübersicht und Sondertilgungen.</p>
+<p>Darlehen sind bewusst <b>nicht mit den Buchungen verbunden</b>: Die Raten laufen als normale Ausgaben über den Kontoimport (Kategorie Wohnen › Hausfinanzierung bzw. Bauspardarlehen). Auf der Darlehen-Seite führst du zusätzlich das Kontobuch der Bank.</p>`,rel:['kontobuch','i-bauspar']},
+ kontobuch:{t:'Darlehen im Detail',b:`<p>Die <b>Kontobuch</b>-Ansicht ist das Konto des Darlehens wie bei der Bank. Plus = Schuld steigt (Auszahlung, Zinsen, Gebühren), Minus = Schuld sinkt (Rate, Sondertilgung). Bei Bausparverträgen: Plus = Guthaben steigt.</p>
+<ul><li><b>+ Rate buchen</b> – monatlich: Zinsen und Rate laut Kontoauszug.</li>
+<li><b>… nachbuchen</b> – fehlende Monate aus dem Plan eintragen (markiert „berechnet“).</li>
+<li><b>Abgleich mit Kontoauszug</b> – Bankstand eintragen, die Differenz wird als Korrektur gebucht.</li>
+<li><b>Import</b> – Kontobuch aus einer CSV/Excel-Datei (Datum, Art, Betrag) übernehmen oder ersetzen.</li></ul>
+<p>Nach der letzten Buchung rechnet die App mit dem Plan weiter (Rate, Zinssatz, geplante Sondertilgungen). Zeile antippen zum Ändern oder Löschen.</p>`,rel:['i-zinsen','i-sonder','i-bankstand']},
+ einstellungen:{t:'Einstellungen',b:`<ul><li><b>Konten</b> – Bankkonten, Bargeld usw. mit Anfangssaldo; IBAN für die Erkennung beim Import.</li>
+<li><b>Kategorien</b> – mit dem Griff ⠿ sortieren und verschieben: zwischen zwei Zeilen loslassen = umsortieren, auf einer Hauptkategorie = wird Unterkategorie.</li>
+<li><b>Projekte, Personen, Regeln</b> – siehe die jeweiligen Hilfethemen.</li>
+<li><b>Name der App</b>, <b>Sicherung</b>, <b>Daten übernehmen &amp; exportieren</b> (finanzblick, Excel, JSON).</li>
+<li><b>Hilfe</b> – hier schaltest du die kleinen ⓘ-Symbole ein oder aus.</li></ul>`,rel:['i-projekt','i-regel','i-buch']},
+ 'i-split':{t:'Aufteilen',b:`<p>Eine Zahlung betrifft mehrere Kategorien, Personen oder Projekte (z. B. Supermarkt: Lebensmittel und Kleidung für ein Kind)? Mit <b>⑂ Aufteilen</b> verteilst du den Betrag auf Teile.</p>
+<ul><li>Der erste Teil ist immer der <b>Rest</b>: Gesamtbetrag minus die anderen Teile.</li>
+<li>Jeder Teil hat eigene Kategorie, Personen, Projekt und optional eine Notiz.</li>
+<li>„Aufheben“ fasst die Teile wieder zu einer Buchung zusammen.</li></ul>
+<p>Kontostand und Import zählen die Aufteilung als eine Zahlung.</p>`},
+ 'i-buch':{t:'Familie oder Gewerbe',b:`<p>Alle Konten sind gemeinsam. Ob eine Buchung zur Familie oder zum Gewerbe zählt, entscheidet allein die <b>Kategorie</b> – das kleine Etikett neben „Zuordnung“ zeigt es an.</p>
+<p>Oben rechts in der Kopfzeile wechselst du, welche Buchhaltung Startseite, Budget und Bericht zeigen.</p>`},
+ 'i-projekt':{t:'Projekte',b:`<p>Ein Projekt (z. B. „Garagensanierung“) fasst Buchungen über mehrere Kategorien zusammen. Die Buchung behält ihre Kategorie, bekommt aber zusätzlich das Projekt.</p>
+<ul><li>Projekte legst du unter Einstellungen › Projekte an, optional mit Gesamtbudget.</li>
+<li>Zuordnen im Buchungsdialog oder für viele Buchungen über die Mehrfachauswahl.</li>
+<li>Im Bericht stehen Projekte in einem eigenen Block, damit sie z. B. „Wohnen“ nicht verfälschen.</li></ul>`,rel:['i-projtrenn']},
+ 'i-rm':{t:'In einem anderen Monat auswerten',b:`<p>Manche Zahlungen gehören wirtschaftlich in einen anderen Monat – z. B. eine Erstattung, die erst Wochen später kommt, oder das Gehalt, das am 30. für den Folgemonat eingeht.</p>
+<p>Der <b>Berichtsmonat</b> legt fest, in welchem Monat die Buchung in Bericht, Budget und Startseite zählt. Kontostand und Buchungsliste bleiben beim echten Datum. „Zurücksetzen“ hebt es wieder auf.</p>`},
+ 'i-regel':{t:'Kategorie merken (Regeln)',b:`<p>Ist der Haken „Kategorie für diesen Empfänger merken“ gesetzt, legt die App eine Regel an: Enthält Empfänger oder Verwendungszweck den Suchtext, wird die Kategorie beim nächsten Import automatisch gesetzt.</p>
+<p>Regeln verwaltest du unter Einstellungen › Automatische Zuordnung. Ohne Regel schlägt die App die Kategorie der letzten Buchung beim selben Empfänger vor.</p>`},
+ 'i-dup':{t:'Doppelte Umsätze',b:`<p>Du kannst Kontoauszüge mit überlappenden Zeiträumen importieren. Umsätze, die schon vorhanden sind (gleiches Konto, gleicher Betrag, Buchungstag bis zu 4 Tage verschoben), werden erkannt und ausgeblendet. Aufgeteilte Buchungen zählen mit ihrer Summe.</p>
+<p>Enthält die Datei einen Saldo, gleicht die App den Kontostand ab und bietet bei Abweichung an, den Anfangssaldo anzupassen.</p>`},
+ 'i-paypal':{t:'PayPal & finanzblick',b:`<p>PayPal wird nicht als eigenes Konto geführt. Beim Import aus finanzblick wird jede PayPal-Zahlung mit der passenden Abbuchung vom Girokonto zusammengeführt – Händler, Kategorie und Person kommen aus PayPal, gebucht wird beim Girokonto.</p>
+<p>finanzblick-Splitbuchungen werden in ihre Teile zerlegt, Schlagworte mit Personennamen werden zur Personen-Markierung.</p>`},
+ 'i-rahmen':{t:'Budget-Rahmen und „davon“',b:`<p>Ein Budget auf einer <b>Oberkategorie</b> ist ein Rahmen für alle Unterkategorien, z. B. Haushalt &amp; Lebensunterhalt 1.850 €.</p>
+<p>Budgets auf einzelnen Unterkategorien erscheinen darunter als <b>„davon“</b> (z. B. Lebensmittel 1.200 €). „Übrige Unterkategorien“ ist der Rest des Rahmens. In Summen zählt nur der Rahmen – nichts doppelt.</p>`},
+ 'i-persbud':{t:'Budgets je Person',b:`<p>Ein Personenbudget zählt nur Buchungen, bei denen die Person markiert ist, z. B. Kleidung 100 € pro Kind. „Jede Person einzeln“ legt in einem Schritt für jede Person ein Budget an.</p>
+<p>Ist eine Buchung mehreren Personen zugeordnet, wird der Betrag gleichmäßig aufgeteilt.</p>`},
+ 'i-monate':{t:'Pro Monat, pro Jahr, bestimmte Monate',b:`<ul><li><b>pro Monat</b> – jeden Monat gleich.</li>
+<li><b>pro Jahr</b> – wird gleichmäßig auf 12 Monate verteilt.</li>
+<li><b>nur in bestimmten Monaten</b> – z. B. Baukindergeld einmal im April oder Grundsteuer vierteljährlich; der Betrag gilt je gewähltem Monat.</li></ul>
+<p>In den anderen Monaten erscheint das Budget nicht. Unterschiedliche Beträge je Monat trägst du in der Tabelle ein.</p>`},
+ 'i-plan':{t:'Plan und Abweichung',b:`<p>„Plan zeigen“ blendet unter jeder Kategorie mit Budget zwei Zeilen ein: <b>Plan</b> (Budget je Monat, kommende Monate grau) und <b>Abweichung</b>.</p>
+<p>Plus heißt besser als geplant (mehr Einnahmen oder weniger Ausgaben). Die Summe rechts zählt nur bis zum aktuellen Monat; ✓ gespart / ⚠ überzogen fasst sie zusammen.</p>`},
+ 'i-projtrenn':{t:'Projekte getrennt',b:`<p>Ist „Projekte getrennt“ an, zählen Projektbuchungen nicht in ihrer Kategorie, sondern im eigenen Block <b>„Projekte &amp; Sonderausgaben“</b>. So bleibt z. B. „Wohnen“ vergleichbar.</p>
+<ul><li>„Laufende Ausgaben“ = ohne Projekte, „Überschuss laufend“ und „inkl. Projekte“ als zwei Ergebnisse.</li>
+<li>Rechts in der Projektzeile: Kosten über alle Jahre und das Projektbudget.</li>
+<li>Ausgeschaltet stehen Projekte wieder in ihrer Kategorie, mit „davon“-Zeile.</li></ul>`},
+ 'i-zinsen':{t:'Zinsen und Rate',b:`<p>Die Bank bucht jeden Monat zwei getrennte Posten: Sie <b>belastet die Zinsen</b> (Schuld steigt) und <b>zieht die Rate ein</b> (Schuld sinkt). Die Tilgung ist der Rest: Rate − Zinsen.</p>
+<p>Beim Buchen schlägt die App die Zinsen aus Restschuld × Zinssatz ÷ 12 vor – trage den Wert laut Kontoauszug ein.</p>`},
+ 'i-bankstand':{t:'Stand laut Bank',b:`<p>Mit „+ Stand laut Bank“ trägst du die Restschuld laut Kontoauszug an einem Datum ein. Ab dann rechnet der Plan mit diesem Stand weiter – nützlich ohne vollständiges Kontobuch.</p>
+<p>Führst du ein Kontobuch, nimm lieber „Abgleich mit Kontoauszug“ im Kontobuch: die Differenz wird dort als Korrektur gebucht.</p>`},
+ 'i-sonder':{t:'Sondertilgungen',b:`<p><b>Erfolgt</b> – die tatsächlichen Sondertilgungen aus dem Kontobuch. Neue trägst du im Kontobuch mit „+ Buchung“ ein.</p>
+<p><b>Geplant</b> – künftige Sondertilgungen für die Vorausberechnung. Planwerte, die vor dem Ende des Kontobuchs liegen, werden nicht mehr berücksichtigt und können entfernt werden.</p>`},
+ 'i-bauspar':{t:'Bausparverträge',b:`<p>In der Sparphase zeigt die App das Guthaben aus Kontobuch bzw. letztem Stand plus monatlicher Sparrate. Prämien, Zulagen und Gebühren trägst du im Kontobuch ein; im Plan sind sie nicht enthalten.</p>`},
+ 'i-abgleich':{t:'Kontostand-Abgleich',b:`<p>Trage je Konto ein Datum und den Stand laut Bank (bzw. Geldbeutel) ein. Die App rechnet ihren eigenen Stand zu diesem Tag aus. Weicht er ab, fehlen meist Buchungen oder der Anfangssaldo stimmt nicht – „Anfangssaldo anpassen“ gleicht ihn an.</p>`}
+};
+const HELP_PAGE={uebersicht:'start',buchungen:'buchungen',auswertung:'bericht',einstellungen:'einstellungen',aufraeumen:'aufraeumen',pruefen:'pruefen'};
+const helpOf=v=>v==='budget'?(ui.budView==='table'?'budtab':'budget'):v==='darlehen'?(ui.openLoan?'kontobuch':'darlehen'):HELP_PAGE[v];
+const info=k=>`<button type="button" class="ifo" data-act="help" data-v="${k}" aria-label="Info: ${esc(HELP[k]?.t||'')}" title="${esc(HELP[k]?.t||'')}">i</button>`;
+const helpBtn=k=>`<button type="button" class="hlp" data-act="help" data-v="${k}" aria-label="Hilfe zu dieser Seite" title="Hilfe zu dieser Seite">?</button>`;
+let hdlg=null;
+function helpShow(k,q=''){
+ if(!hdlg){hdlg=document.createElement('dialog');hdlg.id='hdlg';document.body.appendChild(hdlg);hdlg.addEventListener('click',e=>{if(e.target===hdlg)hdlg.close()})}
+ const strip=h=>h.replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&');
+ let body;
+ if(k==='index'){
+  const all=Object.entries(HELP),ql=q.trim().toLowerCase(),hit=all.filter(([,x])=>!ql||(x.t+' '+strip(x.b)).toLowerCase().includes(ql));
+  body=`<h2>Hilfe</h2><div class="hbody"><input id="h-q" type="search" placeholder="Suchen, z. B. Budget, Import, Zinsen …" value="${esc(q)}" autocomplete="off"><div class="hlist">${hit.map(([id,x])=>`<button type="button" data-act="help" data-v="${id}">${esc(x.t)}<small>${esc(strip(x.b).replace(/\s+/g,' ').trim().slice(0,90))}…</small></button>`).join('')||'<p class="mut">Nichts gefunden.</p>'}</div></div>`;
+ }else{
+  const x=HELP[k];if(!x)return;
+  body=`<h2>${esc(x.t)}</h2><div class="hbody">${x.b}${x.rel?.length?`<div class="hrel"><span>Siehe auch</span>${x.rel.filter(r=>HELP[r]).map(r=>`<button type="button" class="chip" data-act="help" data-v="${r}">${esc(HELP[r].t)}</button>`).join('')}</div>`:''}</div>`;
+ }
+ hdlg.innerHTML=`${body}<div class="acts"><button type="button" class="btn ghost" data-act="help" data-v="index">Alle Hilfethemen</button><span class="sp"></span><button type="button" class="btn pri" data-act="help-close">Schließen</button></div>`;
+ if(!hdlg.open)hdlg.showModal();
+ const qi=hdlg.querySelector('#h-q');if(qi){qi.oninput=()=>{const v=qi.value,p=qi.selectionStart;helpShow('index',v);const n=hdlg.querySelector('#h-q');n.focus();n.setSelectionRange(p,p)};if(!q)qi.focus()}
+ hdlg.scrollTop=0;
+}
+const noInfo=()=>{try{return localStorage.getItem('hhb-noinfo')==='1'}catch(e){return false}};
+const applyInfo=()=>document.body.classList.toggle('noinfo',noInfo());
 
 /* ---------- transaction dialog ---------- */
 function txDlg(id,type){
@@ -1910,18 +2051,18 @@ function txDlg(id,type){
  const defAcc=ui.f.acc||accsOf()[0]?.[0]||'';
  const st={m:[...(t?.m||[])]};
  const hasPj=projs(true).length>0;
- openDlg(`<h2>${t?'Buchung bearbeiten':'Neue Buchung'}</h2><form id="tf" class="tf">
+ openDlg(`<h2>${t?'Buchung bearbeiten':'Neue Buchung'}${helpBtn('buchung')}</h2><form id="tf" class="tf">
  <div class="typ" id="tf-typ"><button type="button" data-t="out">Ausgabe</button><button type="button" data-t="in">Einnahme</button><button type="button" data-t="tr">Umbuchung</button></div>
  <div class="tfhero"><label>Betrag${isSplit?' <small class="mut">(gesamt)</small>':''}<span class="amtw"><span class="amts" id="tf-sg" aria-hidden="true">−</span><input id="tf-a" class="bigamt" inputmode="decimal" autocomplete="off" required value="${t?String(Math.abs(tot0)).replace('.',','):''}" placeholder="0,00"><span class="cur">€</span></span></label><label>Datum<input id="tf-d" type="date" required value="${t?.d||today()}"></label></div>
  <div class="tfg"><label id="tf-pw">Empfänger / Zahler<input id="tf-p" value="${esc(t?.p||'')}" autocomplete="off" list="tf-pl"></label><label id="tf-accl">Konto<select id="tf-acc">${accOpts(t?.acc||defAcc)}</select></label><label id="tf-tol">Auf Konto<select id="tf-to">${accOpts(t?.to||'')}</select></label></div><datalist id="tf-pl">${[...new Set(txAll.slice(0,400).map(x=>x.p).filter(Boolean))].slice(0,80).map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
- <div class="tfsec" id="tf-zu"><div class="tfsh">Zuordnung <b id="tf-bk"></b><span class="sp"></span><button type="button" class="linkbtn" id="tf-spb" title="Auf mehrere Kategorien, Personen oder Projekte aufteilen">⑂ Aufteilen</button></div>
-  <div class="${hasPj?'two':''}"><label id="tf-catl">Kategorie<select id="tf-cat"></select></label>${hasPj?`<label id="tf-prl">Projekt<select id="tf-pr">${projOpts(isSplit?G0[0].pr||'':t?.pr||'','– kein Projekt –')}</select></label>`:''}</div>
+ <div class="tfsec" id="tf-zu"><div class="tfsh">Zuordnung ${info('i-buch')}<b id="tf-bk"></b><span class="sp"></span><button type="button" class="linkbtn" id="tf-spb" title="Auf mehrere Kategorien, Personen oder Projekte aufteilen">⑂ Aufteilen</button>${info('i-split')}</div>
+  <div class="${hasPj?'two':''}"><label id="tf-catl">Kategorie<select id="tf-cat"></select></label>${hasPj?`<label id="tf-prl">Projekt ${info('i-projekt')}<select id="tf-pr">${projOpts(isSplit?G0[0].pr||'':t?.pr||'','– kein Projekt –')}</select></label>`:''}</div>
   <div id="tf-meml" class="tff"><span class="tfl">Personen</span><div class="chips" id="tf-m">${mems().map(([mid,m])=>`<button type="button" data-v="${esc(mid)}" aria-pressed="${st.m.includes(mid)}"><i class="dot" style="background:${okColor(m.color)}"></i>${esc(m.name)}</button>`).join('')}</div></div>
-  <label class="chk" id="tf-rl"><input type="checkbox" id="tf-rule"> Kategorie für diesen Empfänger merken</label>
+  <label class="chk" id="tf-rl"><input type="checkbox" id="tf-rule"> Kategorie für diesen Empfänger merken ${info('i-regel')}</label>
   <div id="tf-sp" hidden></div></div>
  <div class="tfsec"><div class="tfsh">Details</div>
   <label>Verwendungszweck / Notiz<textarea id="tf-t" rows="2" autocomplete="off">${esc((isSplit?G0[0].t:t?.t)||'')}</textarea></label>
-  <div id="tf-rmw">${t?.rm?'':`<button type="button" class="linkbtn" id="tf-rmb">＋ In einem anderen Monat auswerten</button>`}<label id="tf-rml"${t?.rm?'':' hidden'}>Zählt im Bericht und Budget für Monat <small class="mut">(Kontoauszug bleibt beim Datum)</small><span class="rmrow"><input id="tf-rm" type="month" placeholder="MM.JJJJ" value="${esc(t?.rm||'')}"><button type="button" class="btn ghost sm" id="tf-rmx" title="Wieder im Monat des Buchungsdatums auswerten">Zurücksetzen</button></span></label></div></div>
+  <div id="tf-rmw">${t?.rm?'':`<button type="button" class="linkbtn" id="tf-rmb">＋ In einem anderen Monat auswerten</button>${info('i-rm')}`}<label id="tf-rml"${t?.rm?'':' hidden'}>Zählt im Bericht und Budget für Monat ${info('i-rm')} <small class="mut">(Kontoauszug bleibt beim Datum)</small><span class="rmrow"><input id="tf-rm" type="month" placeholder="MM.JJJJ" value="${esc(t?.rm||'')}"><button type="button" class="btn ghost sm" id="tf-rmx" title="Wieder im Monat des Buchungsdatums auswerten">Zurücksetzen</button></span></label></div></div>
  <div class="acts">${t?'<button type="button" class="btn ghost danger" id="tf-del">Löschen</button>':''}<span class="sp"></span><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button class="btn pri">Speichern</button></div></form>`);
  const fillCats=()=>{const cur=$('#tf-cat').value||t?.cat||'';$('#tf-cat').innerHTML=catOptsAll(cur,'– ohne Kategorie –',t?.b||ui.book);showBook()};
  const showBook=()=>{const c=$('#tf-cat').value;$('#tf-bk').textContent=BOOKS[c?bookOfCat(c):t?.b||ui.book]};
@@ -1989,7 +2130,7 @@ function guess(p,txt){
 }
 
 /* ---------- generic form dialog ---------- */
-function formDlg({title,fields,val={},onSave,onDel,intro=''}){
+function formDlg({title,fields,val={},onSave,onDel,intro='',help=''}){
  const fh=f=>{const v=val[f.k]??f.def??'';const id='ff-'+f.k;let inp;
   if(f.type==='select')inp=`<select id="${id}">${typeof f.opts==='string'?f.opts:f.opts.map(([o,l])=>`<option value="${esc(o)}"${String(o)===String(v)?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
   else if(f.type==='chips')inp=`<div class="chips" id="${id}">${f.opts.map(([o,l])=>`<button type="button" data-v="${esc(o)}" aria-pressed="${(v||[]).includes(o)}">${esc(l)}</button>`).join('')}</div>`;
@@ -1997,7 +2138,7 @@ function formDlg({title,fields,val={},onSave,onDel,intro=''}){
   else if(f.type==='check')return `<label class="chk" data-row="${f.k}"><input type="checkbox" id="${id}"${v?' checked':''}> ${esc(f.label)}</label>`;
   else inp=`<input id="${id}" type="${f.type||'text'}" autocomplete="off" value="${esc(v)}"${f.ph?` placeholder="${esc(f.ph)}"`:''}${f.req?' required':''}>`;
   return `<label data-row="${f.k}">${esc(f.label)}${inp}</label>`};
- openDlg(`<h2>${esc(title)}</h2>${intro}<form id="ff">${fields.map(fh).join('')}<div class="acts">${onDel?'<button type="button" class="btn ghost danger" id="ff-del">Löschen</button>':''}<span class="sp"></span><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button class="btn pri">Speichern</button></div></form>`);
+ openDlg(`<h2>${esc(title)}${help?helpBtn(help):''}</h2>${intro}<form id="ff">${fields.map(fh).join('')}<div class="acts">${onDel?'<button type="button" class="btn ghost danger" id="ff-del">Löschen</button>':''}<span class="sp"></span><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button class="btn pri">Speichern</button></div></form>`);
  const form=$('#ff');
  const read=()=>{const o={};for(const f of fields){const el=$('#ff-'+f.k);if(f.type==='chips')o[f.k]=[...el.querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.v);else if(f.type==='num')o[f.k]=el.value.trim()===''?0:parseAmount(el.value);else if(f.type==='check')o[f.k]=el.checked;else o[f.k]=el.value.trim()}return o};
  const upd=()=>{const v=read();for(const f of fields)if(f.show)form.querySelector(`[data-row="${f.k}"]`).hidden=!f.show(v)};
@@ -2057,7 +2198,7 @@ function ruleDlg(id){
 function budDlg(id,withMem,inc){
  const bu=id?S.budgets[id]:{b:ui.book,y:curPY(),mem:withMem?(mems()[0]?.[0]||''):'',per:'m',cat:inc?(catsOf(ui.book,'in')[0]?.[0]||''):''};
  const val={...bu,per:bu.per||'m',mons:(bu.mons||[+ui.ym.slice(5,7)]).map(String),v:bu.per==='y'?r2((+bu.amt||0)*12):(+bu.amt||'')};
- formDlg({title:(id?'Budget bearbeiten':inc?'Einnahme planen':'Neues Budget')+' · '+budY(bu),val,fields:[{k:'cat',label:'Kategorie (Ausgabe oder Einnahme)',type:'select',opts:catOpts(bu.b,bu.cat||'','Alle Ausgaben')},{k:'mem',label:'Für Person (optional – zählt markierte Buchungen)',type:'select',opts:memOpts(bu.mem||'','Ganze Familie / alle')+(id?'':'<option value="_each">Jede Person einzeln (Betrag je Person)</option>')},
+ formDlg({title:(id?'Budget bearbeiten':inc?'Einnahme planen':'Neues Budget')+' · '+budY(bu),help:'i-monate',val,fields:[{k:'cat',label:'Kategorie (Ausgabe oder Einnahme)',type:'select',opts:catOpts(bu.b,bu.cat||'','Alle Ausgaben')},{k:'mem',label:'Für Person (optional – zählt markierte Buchungen)',type:'select',opts:memOpts(bu.mem||'','Ganze Familie / alle')+(id?'':'<option value="_each">Jede Person einzeln (Betrag je Person)</option>')},
   {k:'per',label:'Betrag gilt',type:'select',opts:[['m','pro Monat (jeden Monat gleich)'],['y','pro Jahr (wird auf 12 Monate verteilt)'],['x','nur in bestimmten Monaten (z. B. einmal im April)'],...(bu.per==='v'?[['v','je Monat unterschiedlich (in der Tabelle bearbeiten)']]:[])]},
   {k:'mons',label:'In welchen Monaten?',type:'chips',opts:MON.map((m,i)=>[String(i+1),m]),show:v=>v.per==='x'},
   {k:'v',label:'Betrag in € (je Monat bzw. Jahr)',type:'num',ph:'z. B. 150',show:v=>v.per!=='v'}],
@@ -2085,7 +2226,7 @@ function loanDlg(id){
   onDel:id&&(()=>delDoc('loans',id))});
 }
 function loanCkDlg(id){
- const l=S.loans[id];formDlg({title:'Stand laut Kontoauszug – '+l.name,val:{d:today()},fields:[{k:'d',label:'Datum (Kontoauszug / Banking-App)',type:'date'},{k:'bal',label:(isSpar(l)?'Guthaben':'Restschuld')+' in € (ohne Minus)',type:'num'}],
+ const l=S.loans[id];formDlg({help:'i-bankstand',title:'Stand laut Kontoauszug – '+l.name,val:{d:today()},fields:[{k:'d',label:'Datum (Kontoauszug / Banking-App)',type:'date'},{k:'bal',label:(isSpar(l)?'Guthaben':'Restschuld')+' in € (ohne Minus)',type:'num'}],
   onSave:v=>{if(!v.d||!(v.bal>=0))return 'Bitte Datum und Betrag angeben';
    if(ledOf(l).length){const b=Math.abs(v.bal),diff=r2(b-ledBal(l,v.d));if(Math.abs(diff)<0.005){toast('✓ Stimmt mit dem Kontobuch überein');return}
     return setDoc('loans',id,{...l,led:[...(l.led||[]),{id:uid(),d:v.d,k:'korr',a:diff,t:'Abgleich: laut Auszug '+eur(b)}]})}
@@ -2093,7 +2234,7 @@ function loanCkDlg(id){
 }
 function loanExDlg(id){
  const l=S.loans[id];
- formDlg({title:'Sondertilgung / Zahlung – '+l.name,val:{d:today()},fields:[{k:'d',label:'Datum',type:'date'},{k:'a',label:'Betrag in €',type:'num'}],
+ formDlg({help:'i-sonder',title:'Sondertilgung / Zahlung – '+l.name,val:{d:today()},fields:[{k:'d',label:'Datum',type:'date'},{k:'a',label:'Betrag in €',type:'num'}],
   onSave:v=>{if(!(v.a>0)||!v.d)return 'Bitte Datum und Betrag angeben';return setDoc('loans',id,{...l,extras:[...(l.extras||[]),{d:v.d,a:v.a}].sort((a,b)=>a.d.localeCompare(b.d))})}});
 }
 
@@ -2127,7 +2268,7 @@ const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9äöüß]/g,'').slice
 const IM={head:[],data:[],map:{},items:[],acc:''};
 function importDlg(){
  IM.acc=ui.f.acc&&S.accounts[ui.f.acc]?ui.f.acc:(accsOf()[0]?.[0]||'');IM.items=[];IM.head=[];IM.showDup=false;IM.fix=null;IM.saldo=null;IM.found=false;IM.iban='';
- openDlg(`<h2>Kontoauszug importieren</h2><p class="mut" style="margin-top:0;font-size:15px">Im Online-Banking die Umsätze als <b>CSV</b> herunterladen (Volksbank, Sparkasse, ING, DKB, comdirect u.&nbsp;a.). Der Zeitraum ist egal: Was schon im Haushaltsbuch steht, erkennt die App und lässt es weg – auch wenn die Bank den Buchungstag um ein paar Tage verschiebt.</p>
+ openDlg(`<h2>Kontoauszug importieren${helpBtn('import')}</h2><p class="mut" style="margin-top:0;font-size:15px">Im Online-Banking die Umsätze als <b>CSV</b> herunterladen (Volksbank, Sparkasse, ING, DKB, comdirect u.&nbsp;a.). Der Zeitraum ist egal: Was schon im Haushaltsbuch steht, erkennt die App und lässt es weg – auch wenn die Bank den Buchungstag um ein paar Tage verschiebt.</p>
  <div class="two"><label>In Konto<select id="im-acc">${accOpts(IM.acc)}</select></label><label>CSV-Datei<input type="file" id="im-file" accept=".csv,.txt,text/csv"></label></div><div id="im-body"></div>`,true);
  $('#im-acc').onchange=e=>{IM.acc=e.target.value;IM.found=false;IM.fix=null;if(IM.head.length){buildItems();renderIm()}};
  $('#im-file').onchange=async e=>{const file=e.target.files[0];if(!file)return;const buf=await file.arrayBuffer();let txt;
@@ -2422,7 +2563,7 @@ function fbDupCheck(P,A){
 }
 function fbImportDlg(){
  FB.files=[];FB.map={acc:{},cat:{}};FB.enrich=true;
- openDlg(`<h2>Aus finanzblick übernehmen</h2><p class="mut" style="margin-top:0;font-size:15px">In finanzblick die <b>Buchungsliste</b> je Konto exportieren (CSV oder Excel) und hier <b>alle Dateien auf einmal</b> auswählen. Splitbuchungen werden in ihre Teile mit eigener Kategorie zerlegt, Umbuchungen zwischen euren Konten zusammengefasst. Was schon im Haushaltsbuch steht – auch aus dem Kontoauszug-Import –, wird erkannt und nicht doppelt gebucht.</p><label>finanzblick-Dateien<input type="file" id="fb-file" multiple accept=".csv,.txt,.xlsx,.xls"></label><div id="fb-body"></div>`,true);
+ openDlg(`<h2>Aus finanzblick übernehmen${helpBtn('i-paypal')}</h2><p class="mut" style="margin-top:0;font-size:15px">In finanzblick die <b>Buchungsliste</b> je Konto exportieren (CSV oder Excel) und hier <b>alle Dateien auf einmal</b> auswählen. Splitbuchungen werden in ihre Teile mit eigener Kategorie zerlegt, Umbuchungen zwischen euren Konten zusammengefasst. Was schon im Haushaltsbuch steht – auch aus dem Kontoauszug-Import –, wird erkannt und nicht doppelt gebucht.</p><label>finanzblick-Dateien<input type="file" id="fb-file" multiple accept=".csv,.txt,.xlsx,.xls"></label><div id="fb-body"></div>`,true);
  $('#fb-file').onchange=async e=>{const files=[...e.target.files];if(!files.length)return;$('#fb-body').innerHTML='<p class="mut">Lese Dateien …</p>';
   const errs=[];FB.files=[];
   for(const f of files){try{FB.files.push({name:f.name,rows:await fbReadFile(f)})}catch(x){errs.push(x.message||String(x))}}
@@ -2628,7 +2769,7 @@ const A={
  'proj-new':()=>projDlg(),'proj-edit':el=>projDlg(el.dataset.id),'pdrill':el=>{const m=+el.dataset.m;ui.ym=`${ui.year}-${p2(m+1)}`;ui.f={q:'',acc:'',cat:'',mem:'',pr:el.dataset.id,per:'month'};go('buchungen')},
  'proj-show':el=>{ui.f={q:'',acc:'',cat:'',mem:'',pr:el.dataset.id,per:'all'};go('buchungen')},
  'mem-new':()=>memDlg(),'mem-edit':el=>memDlg(el.dataset.id),'rule-new':()=>ruleDlg(),'rule-edit':el=>ruleDlg(el.dataset.id),
- 'loan-new':()=>loanDlg(),'loan-go':el=>{ui.openLoan=el.dataset.id||'';go('darlehen')},'home-bud':()=>{ui.homeBudAll=!ui.homeBudAll;render()},'loan-edit':el=>loanDlg(el.dataset.id),'loan-open':el=>{if(el.dataset.tab)ui.loanTab=el.dataset.tab;ui.openLoan=el.dataset.id||'';render();scrollTo(0,0)},
+ 'loan-new':()=>loanDlg(),'help':el=>helpShow(el.dataset.v),'help-close':()=>hdlg?.close(),'info-tog':el=>{try{localStorage.setItem('hhb-noinfo',el.checked?'0':'1')}catch(e){}applyInfo()},'loan-go':el=>{ui.openLoan=el.dataset.id||'';go('darlehen')},'home-bud':()=>{ui.homeBudAll=!ui.homeBudAll;render()},'loan-edit':el=>loanDlg(el.dataset.id),'loan-open':el=>{if(el.dataset.tab)ui.loanTab=el.dataset.tab;ui.openLoan=el.dataset.id||'';render();scrollTo(0,0)},
  'loan-ck':el=>loanCkDlg(el.dataset.id),'loan-tab':el=>{ui.loanTab=el.dataset.v;render()},
  'led-new':el=>ledDlg(el.dataset.id),'led-edit':el=>ledDlg(el.dataset.id,el.dataset.e),'led-rate':el=>ledRateDlg(el.dataset.id),
  'led-rateedit':el=>ledRateDlg(el.dataset.id,el.dataset.z,el.dataset.t),'led-year':el=>{(ui.ledYear??={})[el.dataset.id]=el.dataset.v;render()},
