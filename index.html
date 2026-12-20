@@ -909,7 +909,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.60 · 19.12.2026 20:37';
+const APP_VERSION='1.62 · 20.12.2026 11:21';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1195,7 +1195,7 @@ function filtered(){
   if(f.per==='month'&&!t.d.startsWith(ui.ym)&&t.rm!==ui.ym)return false;
   if(f.per==='year'&&!t.d.startsWith(String(ui.year))&&!(t.rm||'').startsWith(String(ui.year)))return false;
   if(f.cat==='_none'){if(t.cat||t.to)return false}else if(f.cat==='_tr'){if(!t.to)return false}else if(f.cat&&!inCat(t.cat,f.cat))return false;
-  if(f.mem&&!t.m.includes(f.mem))return false;
+  if(f.mem==='_none'){if(t.to||(t.m||[]).length)return false}else if(f.mem&&!t.m.includes(f.mem))return false;
   if(q){const s=(t.p+' '+t.t+' '+catPath(t.cat)+' '+accName(t.acc)+' '+String(t.a).replace('.',',')).toLowerCase();if(!s.includes(q))return false}
   return true;
  });
@@ -1212,7 +1212,7 @@ function vBuchungen(){
   <select id="f-per" data-f="per" aria-label="Zeitraum"><option value="month"${f.per==='month'?' selected':''}>Monat</option><option value="year"${f.per==='year'?' selected':''}>Jahr</option><option value="all"${f.per==='all'?' selected':''}>Alle</option></select>
   <select id="f-acc" data-f="acc" aria-label="Konto"><option value="">Alle Konten</option>${accOpts(f.acc)}</select>
   <select id="f-cat" data-f="cat" aria-label="Kategorie">${catOpts(ui.book,f.cat,'Alle Kategorien').replace('<optgroup',`<option value="_none"${f.cat==='_none'?' selected':''}>Ohne Kategorie</option><option value="_tr"${f.cat==='_tr'?' selected':''}>Nur Umbuchungen</option><optgroup`)}</select>
-  <select id="f-mem" data-f="mem" aria-label="Person">${memOpts(f.mem,'Alle Personen')}</select>
+  <select id="f-mem" data-f="mem" aria-label="Person">${memOpts(f.mem==='_none'?'':f.mem,'Alle Personen')}<option value="_none"${f.mem==='_none'?' selected':''}>Ohne Person</option></select>
  </div>
  <div class="filters acts2"><button class="btn pri dk" data-act="new-tx">+ Buchung</button><button class="btn" data-act="new-tr">↔ Umbuchung</button><button class="btn" data-act="import">Import</button><button class="btn" data-act="nav" data-v="aufraeumen">Aufräumen</button><button class="btn dk" data-act="xlsx">Excel-Export</button></div>
  ${S.sel.size?`<div class="bulk"><b>${S.sel.size} ausgewählt</b><button class="btn" data-act="bulk-cat">Kategorie</button><button class="btn" data-act="bulk-mem">Personen</button><button class="btn" data-act="bulk-rm" title="In einem anderen Monat auswerten">Berichtsmonat</button><button class="btn" data-act="bulk-tr" title="Gegenbuchungen auf zwei Konten zu einer Umbuchung zusammenfassen">↔ Umbuchung</button><button class="btn" data-act="bulk-del" id="bulkdel">Löschen</button><button class="btn" data-act="bulk-none">Aufheben</button></div>`:''}
@@ -1342,7 +1342,8 @@ function vBudget(){
   return budHtml(r)+`<div class="davon"><small class="mut">davon</small>${kids.map(x=>budHtml(leaf(x))).join('')}${pk.map(x=>budHtml(leaf(x))).join('')}${al>r.amt+0.005?`<p class="neg" style="font-size:13.5px;margin:6px 0">Die Einzelbudgets (${eur0(al)}) sind höher als der Rahmen (${eur0(r.amt)}).</p>`:budHtml(rest)}</div>`};
  const byMem={};for(const r of per)(byMem[r.mem]??=[]).push(r);
  const tog=`<div class="segc" style="margin-bottom:14px;display:inline-flex"><button data-act="bud-view" data-v="list" aria-pressed="${ui.budView!=='table'}">Übersicht</button><button data-act="bud-view" data-v="table" aria-pressed="${ui.budView==='table'}">Planen als Tabelle</button></div>`;
- const py=curPY(),copyBan=!budsY(ui.book,py).length&&budsY(ui.book,py-1).length?`<div class="banner"><span>Für <b>${py}</b> ist noch kein Budget festgelegt.</span><button class="btn pri" data-act="bud-copy" data-y="${py}" data-from="${py-1}">Budget aus ${py-1} übernehmen</button></div>`:'';
+ const py=curPY(),hasPrevIst=txAll.some(t=>t.b===ui.book&&!t.to&&rmOf(t).startsWith(String(py-1)));
+ const copyBan=!budsY(ui.book,py).length&&(budsY(ui.book,py-1).length||hasPrevIst)?`<div class="banner"><span>Für <b>${py}</b> ist noch kein Budget festgelegt.</span>${budsY(ui.book,py-1).length?`<button class="btn" data-act="bud-copy" data-y="${py}" data-from="${py-1}">Budget aus ${py-1} übernehmen</button>`:''}${hasPrevIst?`<button class="btn pri" data-act="bud-ist" data-y="${py}">Aus Ist ${py-1} übernehmen …</button>`:''}</div>`:'';
  if(ui.budView==='table')return vBudgetTable(tog,copyBan);
  return `<div class="top"><h2>Budget · ${BOOKS[b]}</h2>${mnav(ym)}</div>${tog}${copyBan}
  <div class="kpis"><div class="kpi hero"><span>Noch verfügbar im ${MONL[+ym.slice(5,7)-1]}</span><b>${eur0(ta-ts)}</b></div><div class="kpi"><span>Verbraucht</span><b class="${ts>ta?'neg':''}">${eur0(ts)} <small class="mut" style="font-size:16px">von ${eur0(ta)}</small></b></div><div class="kpi"><span>Jahr bis ${MON[+ym.slice(5,7)-1]}</span><b class="${ys>ya?'neg':''}">${eur0(ys)} <small class="mut" style="font-size:16px">von ${eur0(ya)}</small></b></div></div>
@@ -1370,6 +1371,28 @@ async function savePlanVec(b,cat,vec,mem='',y=curPY()){
  else d={...base,per:'v',vals:vec,amt:r2(vsum(vec)/12)};
  await setDoc('budgets',keep||uid(),d);
 }
+/* budget from the actual figures of an earlier year: per leaf category, evenly (Ø) or month by month */
+function budIstDlg(y){
+ const b=ui.book,yrs=[...new Set(txAll.filter(t=>t.b===b&&!t.to).map(t=>rmOf(t).slice(0,4)))].filter(x=>+x<y||+x===y).sort().reverse();
+ if(!yrs.length)return toast('Keine Buchungen zum Übernehmen');
+ const from0=yrs.includes(String(y-1))?String(y-1):yrs[0];
+ formDlg({title:`Budget ${y} aus dem Ist übernehmen`,val:{from:from0,mode:'avg',rnd:'10',scope:'all'},fields:[
+  {k:'from',label:'Ist aus dem Jahr',type:'select',opts:yrs.map(x=>[x,x])},
+  {k:'mode',label:'Wie verteilen?',type:'select',opts:[['avg','Gleichmäßig – Ø pro Monat jeden Monat'],['month','Monatsgenau – jeder Monat wie im Ist']]},
+  {k:'rnd',label:'Runden',type:'select',opts:[['1','auf 1 €'],['10','auf 10 €'],['50','auf 50 €']]},
+  {k:'scope',label:'Welche Kategorien?',type:'select',opts:[['all','Einnahmen und Ausgaben'],['out','nur Ausgaben'],['empty','nur Kategorien, die noch kein Budget haben']]}],
+  intro:`<p class="mut" style="margin:0 0 10px;font-size:14px">Für jede Kategorie mit Buchungen wird ein Budget für die ganze Familie eingetragen (bei Unterkategorien auf der Unterkategorie). Ein vorhandenes Familienbudget dieser Kategorie wird ersetzt, Personenbudgets bleiben. Ist das Jahr noch nicht vorbei, zählt der Ø über die vergangenen Monate.</p>`,
+  onSave:async v=>{const fy=+v.from,M=matrix(b,fy,''),rnd=+v.rnd||1,cy=+today().slice(0,4),months=fy===cy?Math.max(1,+today().slice(5,7)-(+today().slice(8,10)<25?1:0)):12;
+   const R=x=>Math.max(0,Math.round(x/rnd)*rnd);const todo=[];const cut=fy===cy?months:12;/* running year: only finished months count */
+   const take=(r,inc)=>{if(!r.id||r.id.startsWith('_')||!S.cats[r.id])return;if(r.kids&&r.kids.length){for(const k of r.kids)if(!k.direct)take(k,inc);return}
+    if(v.scope==='out'&&inc)return;if(v.scope==='empty'&&budsY(b,y).some(([,x])=>x.cat===r.id))return;
+    const vals=r.v.map((x,i)=>i<cut?Math.max(0,x):0);const tot=vals.reduce((a,x)=>a+x,0);if(tot<0.5)return;
+    const vec=v.mode==='month'?vals.map(R):Array(12).fill(R(tot/months));if(vec.some(Boolean))todo.push([r.id,vec])};
+   for(const r of M.ins)take(r,true);for(const r of M.outs)take(r,false);
+   if(!todo.length)return 'Keine passenden Buchungen gefunden';
+   for(const [cat,vec] of todo)await savePlanVec(b,cat,vec,'',y);
+   ui.budView='table';toast(`${todo.length} Budgets für ${y} aus dem Ist ${fy} eingetragen`)}});
+}
 function vBudgetTable(tog,copyBan=''){
  const b=ui.book,y=+ui.ym.slice(0,4),M=matrix(b,y,''),deep=ui.budDeep!==false;
  const ist={};for(const r of [...M.ins,...M.outs]){ist[r.id]=vsum(r.v);for(const k of r.kids)ist[k.id]=vsum(k.v)}
@@ -1393,7 +1416,7 @@ function vBudgetTable(tog,copyBan=''){
  const n0b=v=>eur0(v).replace(/\s*€/,'');
  const I=block('in','Einnahmen'),O=block('out','Ausgaben'),res=I.tv.map((x,i)=>x-O.tv[i]);
  return `<div class="top"><h2>Budget ${y} · ${BOOKS[b]}</h2><div class="mnav"><button data-act="pt-yr" data-n="-1" aria-label="Vorjahr">‹</button><b>${y}</b><button data-act="pt-yr" data-n="1" aria-label="Nächstes Jahr">›</button></div></div>${tog}${copyBan}
- <div class="filters"><div class="segc"><button data-act="bud-deep" data-v="0" aria-pressed="${!deep}">Oberkategorien</button><button data-act="bud-deep" data-v="1" aria-pressed="${deep}">mit Unterkategorien</button></div></div>
+ <div class="filters"><button class="btn" data-act="bud-ist" data-y="${y}" title="Die echten Einnahmen und Ausgaben eines Jahres als Budget eintragen">Aus Ist übernehmen …</button><div class="segc"><button data-act="bud-deep" data-v="0" aria-pressed="${!deep}">Oberkategorien</button><button data-act="bud-deep" data-v="1" aria-pressed="${deep}">mit Unterkategorien</button></div></div>
  <div class="card tblc"><div class="scroll"><table class="hm ptab"><thead><tr><th>Kategorie</th><th>je Monat</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>Plan Jahr</th><th>Ist ${y}</th><th>Ist Ø</th></tr></thead><tbody>
  ${I.h}${O.h}<tr class="res"><td>Geplantes Ergebnis</td><td></td>${res.map(x=>`<td class="${x<0?'neg':'pos'}">${x?n0b(x):'·'}</td>`).join('')}<td class="tt ${vsum(res)<0?'neg':'pos'}">${eur0(vsum(res))}</td><td class="mut">${eur0(vsum(M.ti)-vsum(M.to))}</td><td></td></tr></tbody></table></div>
  <p class="mut note2">Beträge pro Monat eintragen – gespeichert wird beim Verlassen des Feldes. „je Monat“ füllt alle zwölf Monate auf einmal; leer oder 0 löscht. Ein Budget auf einer Oberkategorie ist der Rahmen; Budgets auf Unterkategorien sind „davon“ und zählen in den Summen nicht doppelt. Jedes Jahr hat sein eigenes Budget – oben rechts das Jahr wechseln; ein leeres Jahr lässt sich aus dem Vorjahr übernehmen. „Ist“ zeigt zum Vergleich die echten Beträge ${y}${curM<12?` bis ${MON[curM-1]} (Ø über ${curM} Monate)`:''}. Mit „+ Person“ plant ihr eine Unterkategorie je Person (z.&nbsp;B. Kleidung); diese Budgets zählen markierte Buchungen und sind im Rahmen der Oberkategorie enthalten.</p></div>`;
@@ -2396,6 +2419,7 @@ const A={
   if(budsY(b,y).length&&!confirm(`Für ${y} gibt es schon Budgets. Trotzdem alle ${L.length} Budgets aus ${from} dazukopieren?`))return;
   for(const [,x] of L)await setDoc('budgets',uid(),{...x,y});toast(`${L.length} Budgets aus ${from} nach ${y} übernommen`)},
  'pt-yr':el=>{const y=curPY()+(+el.dataset.n);ui.ym=y+ui.ym.slice(4);render()},
+ 'bud-ist':el=>budIstDlg(+el.dataset.y),
  'bud-view':el=>{ui.budView=el.dataset.v;render()},'bud-deep':el=>{ui.budDeep=el.dataset.v==='1';render()},
  'bud-new':el=>budDlg(null,!!el.dataset.mem,!!el.dataset.inc),bud:el=>budDlg(el.dataset.id),
  'acc-new':()=>accDlg(),'acc-edit':el=>accDlg(el.dataset.id),'cat-new':el=>catDlg(null,el.dataset.parent||''),'cat-edit':el=>catDlg(el.dataset.id),
