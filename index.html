@@ -980,7 +980,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.74 · 20.12.2026 13:24';
+const APP_VERSION='1.75 · 20.12.2026 13:28';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1248,7 +1248,10 @@ function vUebersicht(){
  const isTop=r=>!r.mem&&!(r.bu.cat&&parentOf(r.bu.cat)&&R.some(x=>!x.mem&&x.bu.cat===parentOf(r.bu.cat)));
  const top=R.filter(isTop),sY=top.reduce((a,r)=>a+r.sy,0),aY=top.reduce((a,r)=>a+r.ay,0);
  const diffY=r=>r.ay-r.sy;
- const ord=R.slice().sort((x,y)=>(diffY(x)<-0.5?0:1)-(diffY(y)<-0.5?0:1)||(diffY(x)<-0.5?diffY(x)-diffY(y):0)||(isTop(y)-isTop(x))||y.ay-x.ay);
+ /* same order as the category list: main category, then its subcategories; family budget before person budgets */
+ const rank={};let ri=0;for(const [id] of tops(b,'out')){rank[id]=ri++;for(const [k] of kidsOf(id))rank[k]=ri++}
+ const rk=r=>r.bu.cat?(rank[r.bu.cat]??9999):-1;
+ const ord=R.slice().sort((x,y)=>rk(x)-rk(y)||(x.mem?1:0)-(y.mem?1:0)||memName(x.mem||'').localeCompare(memName(y.mem||''),'de'));
  const bar=(v,p)=>{const w=p>0?Math.min(100,v/p*100):v>0?100:0;return `<span class="hb"><i class="${v>p+0.005?'over':''}" style="width:${w}%"></i></span>`};
  const bRow=r=>{const d=diffY(r);return `<div class="hbud" data-act="bud" data-id="${esc(r.id)}"><div class="hb-n"><b title="${esc(r.label)}">${esc(r.bu.cat?catName(r.bu.cat):r.label)}</b>${r.mem?`<span class="chip"><i class="dot" style="background:${okColor(S.members[r.mem]?.color)}"></i>${esc(memName(r.mem))}</span>`:''}${!isTop(r)&&!r.mem?'<small class="mut">davon</small>':''}</div>
   <div class="hb-c">${r.off&&!r.s?`<span class="hb-x">nicht in ${MON[mi]}</span>`:`${bar(r.s,r.amt)}<small><span class="${r.s>r.amt+0.005?'neg':''}">${eur0(r.s)}</span> / ${eur0(r.amt)}</small>`}</div>
