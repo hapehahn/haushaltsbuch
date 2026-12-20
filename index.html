@@ -417,6 +417,7 @@ table.hm tr.pjrow td{font-size:12.5px;padding-top:1px;padding-bottom:3px;border-
 @media(max-width:760px){.hbud{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 12px}.hb-n{grid-column:1}.hb-v{grid-column:2;grid-row:1}.hb-head{display:none}
  .hb-c::before{display:block;font-size:11px;color:var(--mut);margin-bottom:3px}.hb-c:nth-child(2)::before{content:var(--ml)}.hb-c:nth-child(3)::before{content:var(--yl)}
  .impbar{padding:10px 12px;gap:10px}.imp-ic{display:none!important}}
+.lrres{margin:-4px 0 14px;padding:8px 12px;border-radius:6px;background:var(--sheet);font-size:14.5px;color:var(--mut)}
 .rmrow{display:flex;gap:8px;align-items:center}.rmrow input{flex:1;min-width:0}
 .okline{display:block;width:100%;text-align:left;border:1px solid light-dark(#b7e0cf,#2b5a48);background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0);border-radius:8px;padding:9px 14px;margin-bottom:18px;font:inherit;font-weight:500;cursor:pointer}
 .ckhead{border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:16px}
@@ -980,7 +981,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.76 · 20.12.2026 13:33';
+const APP_VERSION='1.78 · 20.12.2026 15:58';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1092,7 +1093,8 @@ function loanInfo(l){
  if(isSpar(l)){const b=bauspar(l);return {spar:true,...b,rest:0,pay:+l.save||0,ist:ledOf(l).pop()?.d||''}}
  const LR=ledRows(l),rows=LR.rows;let rest=LR.orig;
  for(const r of rows){if(r.ym<=cur)rest=r.bal;else break}
- if(LR.ist&&LR.ist.slice(0,7)===cur)rest=LR.istBal;
+ /* ledger up to last month: the current month's rate is not paid yet, so today's balance is the ledger balance */
+ if(LR.ist&&LR.ist.slice(0,7)>=ymAdd(cur,-1))rest=LR.istBal;
  const zY=rows.filter(r=>r.ym.startsWith(y)).reduce((s,r)=>s+r.z,0);
  const tY=rows.filter(r=>r.ym.startsWith(y)).reduce((s,r)=>s+r.tilg+r.ex,0);
  const last=rows[rows.length-1];
@@ -1788,9 +1790,15 @@ function ledRateDlg(id,zid,tid){
  const bal=ledBal(l),z=ed?Math.abs(+ez.a):r2(bal*(+l.rate||0)/1200);
  formDlg({title:(ed?'Rate ändern – ':'Rate buchen – ')+l.name,val:{d:ed?et.d:today(),pay:ed?Math.abs(+et.a):+l.pay||'',z},
   onDel:ed?(async()=>{await setDoc('loans',id,{...l,led:(l.led||[]).filter(x=>x.id!==zid&&x.id!==tid)})}):null,
-  fields:[{k:'d',label:'Datum',type:'date'},{k:'pay',label:'Rate gesamt in €',type:'num'},{k:'z',label:'davon Zinsen in € (Vorschlag aus Restschuld × Zinssatz – laut Kontoauszug anpassen)',type:'num'}],
+  intro:`<p class="mut" style="margin:0 0 12px;font-size:14.5px;line-height:1.45">Die Bank bucht zwei getrennte Posten: Sie <b>belastet die Zinsen</b> (Schuld steigt) und <b>zieht die Rate ein</b> (Schuld sinkt). Die Tilgung ist der Rest: Rate − Zinsen.</p>`,
+  fields:[{k:'d',label:'Datum',type:'date'},{k:'z',label:'Zinsen belastet in €'+(ed?'':' (Vorschlag: Restschuld × Zinssatz ÷ 12 – Wert laut Kontoauszug eintragen)'),type:'num'},{k:'pay',label:'Rate gezahlt in €',type:'num'}],
   onSave:v=>{if(!(v.pay>0)||!(v.z>=0)||v.z>v.pay)return 'Bitte Rate und Zinsanteil prüfen';const t='Rate '+eur(v.pay);
    return setDoc('loans',id,{...l,led:[...(l.led||[]).filter(x=>x.id!==zid&&x.id!==tid),{id:zid||uid(),d:v.d,k:'zins',a:r2(v.z),t},{id:tid||uid(),d:v.d,k:'tilg',a:r2(v.pay),t}]})}});
+ /* live result: Tilgung = Rate − Zinsen (and the new balance for a new entry) */
+ const before=bal,out=document.createElement('p');out.className='lrres';$('#ff [data-row="pay"]').after(out);
+ const show=()=>{const z=parseAmount($('#ff-z').value||'0')||0,p=parseAmount($('#ff-pay').value||'0')||0;
+  out.innerHTML=`Tilgung (Rate − Zinsen): <b class="${p-z<0?'neg':'pos'}">${eur(p-z)}</b>${ed?'':` · Restschuld danach: <b>${eur(before+z-p)}</b>`}`};
+ $('#ff').addEventListener('input',show);show();
 }
 /* import ledger rows from CSV/Excel: columns Datum, Art, Betrag, Notiz (optional Quelle = Ist/Plan) */
 const LED_SYN={einzahlung:'einz',zuzahlung:'einz',sparrate:'einz',guthabenzins:'zinsg',zinsgutschrift:'zinsg',praemie:'praem',prämie:'praem',zulage:'praem',wohnungsbauprämie:'praem',arbeitnehmersparzulage:'praem',
