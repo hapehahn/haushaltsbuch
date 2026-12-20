@@ -980,7 +980,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.75 · 20.12.2026 13:28';
+const APP_VERSION='1.76 · 20.12.2026 13:33';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1751,7 +1751,10 @@ function loanDetail(id){
  ${l.note?`<div class="lnote"><b>Notiz</b><p>${esc(l.note)}</p></div>`:''}`;
 }
 /* months that can be booked from the plan: from the month after the last booking up to the last finished month */
-function ledDue(l){const L=ledOf(l);if(!L.length)return [];const last=L[L.length-1].d.slice(0,7),cur=today().slice(0,7),out=[],rk=isSpar(l)?'einz':'tilg';let ym=L.some(e=>e.k===rk&&e.d.startsWith(last))?ymAdd(last,1):last;while(ym<cur&&out.length<240){out.push(ym);ym=ymAdd(ym,1)}return out}
+function ledDue(l){const L=ledOf(l);if(!L.length)return [];
+ /* no fixed monthly rate (e.g. interest-free private loan with free repayment) or saving amount: nothing is ever missing */
+ if(!(+(isSpar(l)?l.save:l.pay)>0))return [];
+ const last=L[L.length-1].d.slice(0,7),cur=today().slice(0,7),out=[],rk=isSpar(l)?'einz':'tilg';let ym=L.some(e=>e.k===rk&&e.d.startsWith(last))?ymAdd(last,1):last;while(ym<cur&&out.length<240){out.push(ym);ym=ymAdd(ym,1)}return out}
 function ledgerHtml(id,l,i){
  const sp=isSpar(l),K=ledKinds(l),L=ledOf(l),due=ledDue(l);
  let run=0;const rows0=L.map(e=>{run=r2(run+ledSig(l,e));return {e,bal:run}});
