@@ -418,6 +418,8 @@ table.hm tr.pjrow td{font-size:12.5px;padding-top:1px;padding-bottom:3px;border-
  .hb-c::before{display:block;font-size:11px;color:var(--mut);margin-bottom:3px}.hb-c:nth-child(2)::before{content:var(--ml)}.hb-c:nth-child(3)::before{content:var(--yl)}
  .impbar{padding:10px 12px;gap:10px}.imp-ic{display:none!important}}
 .lrres{margin:-4px 0 14px;padding:8px 12px;border-radius:6px;background:var(--sheet);font-size:14.5px;color:var(--mut)}
+.extab{table-layout:fixed;width:100%}.extab td:nth-child(2){width:150px}.extab td:nth-child(3){width:120px}
+.exh{font-size:15px;font-weight:500;margin:16px 0 4px}.exh small{font-weight:400;font-size:13px}
 .rmrow{display:flex;gap:8px;align-items:center}.rmrow input{flex:1;min-width:0}
 .okline{display:block;width:100%;text-align:left;border:1px solid light-dark(#b7e0cf,#2b5a48);background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0);border-radius:8px;padding:9px 14px;margin-bottom:18px;font:inherit;font-weight:500;cursor:pointer}
 .ckhead{border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:16px}
@@ -981,7 +983,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.78 · 20.12.2026 15:58';
+const APP_VERSION='1.80 · 20.12.2026 16:02';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1739,8 +1741,12 @@ function loanDetail(id){
   const yrs={};for(const r of i.rows){const yy=r.ym.slice(0,4);const o=yrs[yy]??={z:0,t:0,bal:0,k:0};o.z+=r.z;o.t+=r.tilg+r.ex;o.bal=r.bal;o.k+=r.korr||0}const hasK=Object.values(yrs).some(o=>Math.abs(o.k)>=0.5);
   body=`<div class="scroll"><table class="plan led"><thead><tr><th>Jahr</th><th class="r">Zinsen</th><th class="r">Tilgung</th>${hasK?'<th class="r" title="Korrekturen und Abgleiche mit der Bank">Abgleich</th>':''}<th class="r">Restschuld Jahresende</th></tr></thead><tbody>${Object.entries(yrs).map(([yy,o])=>`<tr class="${yy>y?'plan-y':''}"><td>${yy}${yy>y?' <small class="mut">Plan</small>':''}</td><td class="r">${eur0(o.z)}</td><td class="r">${eur0(o.t)}</td>${hasK?`<td class="r mut">${Math.abs(o.k)<0.5?'–':(o.k>0?'+':'−')+eur0(Math.abs(o.k))}</td>`:''}<td class="r"><b>${eur0(o.bal)}</b></td></tr>`).join('')}</tbody></table></div>`;
  }else{
-  body=`<p class="mut" style="font-size:14px;margin:4px 0 10px">Geplante Sondertilgungen und Bankstände fließen in die Berechnung ab dem Ende des Kontobuchs ein.</p><div class="ledacts"><button class="btn" data-act="loan-ex" data-id="${esc(id)}">+ Sondertilgung planen</button><button class="btn" data-act="loan-ck" data-id="${esc(id)}">+ Stand laut Bank</button></div>
-  ${(l.extras||[]).length?`<table class="plan led"><thead><tr><th>Sondertilgung</th><th class="r">Betrag</th><th></th></tr></thead><tbody>${l.extras.map((e,k)=>`<tr class="${i.ist&&e.d<=i.ist?'plan-y':''}"><td>${esc(dShort(e.d))}${i.ist&&e.d<=i.ist?' <small class="mut">im Kontobuch</small>':''}</td><td class="r">${eur(+e.a)}</td><td class="r"><button class="btn ghost danger sm" data-act="loan-exdel" data-id="${esc(id)}" data-k="${k}">entfernen</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut">Keine Sondertilgungen geplant.</p>'}
+  /* done = actual special repayments from the ledger; planned = extras after the end of the ledger (older plan values are ignored by the calculation) */
+  const done=ledOf(l).filter(e=>e.k==='sonder'),EX=(l.extras||[]).map((e,k)=>({...e,k})),old=i.ist?EX.filter(e=>e.d<=i.ist):[],plan=EX.filter(e=>!old.includes(e));
+  body=`<p class="mut" style="font-size:14px;margin:4px 0 10px">Erfolgte Sondertilgungen stehen im Kontobuch. Geplante Sondertilgungen und Bankstände fließen ab dem Ende des Kontobuchs${i.ist?` (${dShort(i.ist)})`:''} in die Berechnung ein.</p><div class="ledacts"><button class="btn" data-act="loan-ex" data-id="${esc(id)}">+ Sondertilgung planen</button><button class="btn" data-act="loan-ck" data-id="${esc(id)}">+ Stand laut Bank</button></div>
+  ${ledOf(l).length?`<h3 class="exh">Erfolgt <small class="mut">laut Kontobuch · ${eur(done.reduce((a,e)=>a+Math.abs(+e.a),0))}</small></h3>${done.length?`<table class="plan led extab"><tbody>${done.map(e=>`<tr><td>${esc(dShort(e.d))}${e.t?` <small class="mut">${esc(e.t)}</small>`:''}</td><td class="r">${eur(Math.abs(+e.a))}</td><td class="r"></td></tr>`).join('')}</tbody></table>`:'<p class="mut">Keine Sondertilgungen im Kontobuch.</p>'}`:''}
+  <h3 class="exh">Geplant${plan.length?` <small class="mut">${eur(plan.reduce((a,e)=>a+(+e.a||0),0))}</small>`:''}</h3>${plan.length?`<table class="plan led extab"><tbody>${plan.map(e=>`<tr><td>${esc(dShort(e.d))}</td><td class="r">${eur(+e.a)}</td><td class="r"><button class="btn ghost danger sm" data-act="loan-exdel" data-id="${esc(id)}" data-k="${e.k}">entfernen</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut">Keine Sondertilgungen geplant.</p>'}
+  ${old.length?`<p class="mut" style="font-size:13.5px">${old.length} ältere Planwerte (bis ${dShort(old[old.length-1].d)}) liegen vor dem Ende des Kontobuchs und werden nicht mehr berücksichtigt. <button type="button" class="linkbtn" data-act="loan-exclean" data-id="${esc(id)}">Entfernen</button></p>`:''}
   ${(l.checks||[]).length?`<table class="plan led"><thead><tr><th>Stand laut Bank</th><th class="r">Restschuld</th><th></th></tr></thead><tbody>${l.checks.map((cc,k)=>`<tr><td>${esc(dShort(cc.d))}</td><td class="r">${eur(+cc.bal)}</td><td class="r"><button class="btn ghost danger sm" data-act="loan-ckdel" data-id="${esc(id)}" data-k="${k}">entfernen</button></td></tr>`).join('')}</tbody></table>`:''}`;
  }
  const tabs=sp?'':`<div class="segc ltabs">${[['buch','Kontobuch'],['jahre','Jahre'],['sonder','Sondertilgungen']].map(([k,t])=>`<button data-act="loan-tab" data-v="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div>`;
@@ -2627,7 +2633,7 @@ const A={
  'led-new':el=>ledDlg(el.dataset.id),'led-edit':el=>ledDlg(el.dataset.id,el.dataset.e),'led-rate':el=>ledRateDlg(el.dataset.id),
  'led-rateedit':el=>ledRateDlg(el.dataset.id,el.dataset.z,el.dataset.t),'led-year':el=>{(ui.ledYear??={})[el.dataset.id]=el.dataset.v;render()},
  'led-imp':el=>ledImpDlg(el.dataset.id),'led-init':el=>ledInit(el.dataset.id).catch(werr),'led-fill':el=>ledFill(el.dataset.id).catch(werr),'loan-ckdel':el=>{const l=S.loans[el.dataset.id];setDoc('loans',el.dataset.id,{...l,checks:(l.checks||[]).filter((_,k)=>k!==+el.dataset.k)})},
- 'loan-ex':el=>loanExDlg(el.dataset.id),'loan-exdel':el=>{const l=S.loans[el.dataset.id];setDoc('loans',el.dataset.id,{...l,extras:(l.extras||[]).filter((_,k)=>k!==+el.dataset.k)})}
+ 'loan-ex':el=>loanExDlg(el.dataset.id),'loan-exclean':el=>{const l=S.loans[el.dataset.id],ist=loanInfo(l).ist;if(!ist)return;setDoc('loans',el.dataset.id,{...l,extras:(l.extras||[]).filter(e=>e.d>ist)}).then(()=>toast('Alte Planwerte entfernt'))},'loan-exdel':el=>{const l=S.loans[el.dataset.id];setDoc('loans',el.dataset.id,{...l,extras:(l.extras||[]).filter((_,k)=>k!==+el.dataset.k)})}
 };
 /* ---------- drag & drop: sort and nest categories ---------- */
 let DG=null,DGend=0;
