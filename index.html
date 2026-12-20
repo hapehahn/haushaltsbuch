@@ -347,6 +347,7 @@ span.spx{font-size:12px}
 .lcard .led td{padding-top:7px;padding-bottom:7px;vertical-align:top}
 .lnote{margin-top:14px;font-size:14px;color:var(--mut)}
 .lnote p{margin:4px 0 0}
+.rmrow{display:flex;gap:8px;align-items:center}.rmrow input{flex:1;min-width:0}
 .okline{display:block;width:100%;text-align:left;border:1px solid light-dark(#b7e0cf,#2b5a48);background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0);border-radius:8px;padding:9px 14px;margin-bottom:18px;font:inherit;font-weight:500;cursor:pointer}
 .ckhead{border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:16px}
 .ckhead.ok{background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0)}
@@ -909,7 +910,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.62 · 20.12.2026 11:21';
+const APP_VERSION='1.63 · 20.12.2026 12:36';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1057,7 +1058,7 @@ function writeItems(ym,items){
   }catch(e){werr(e)}
  });
 }
-const clean=t=>({d:t.d,a:r2(+t.a),acc:t.acc,to:t.to||null,cat:t.cat||null,m:t.m||[],p:t.p||'',t:t.t||'',b:t.b,h:t.h||null,...(t.rm?{rm:t.rm}:{}),...(t.g?{g:t.g}:{})});
+const clean=t=>({d:t.d,a:r2(+t.a),acc:t.acc,to:t.to||null,cat:t.cat||null,m:t.m||[],p:t.p||'',t:t.t||'',b:t.b,h:t.h||null,...(t.rm||'rm' in t?{rm:t.rm||null}:{}),...(t.g||'g' in t?{g:t.g||null}:{})});/* explicit null clears the field: stored items are merged field by field */
 /* split bookings: one bank movement stored as several bookings sharing a group key g (finanzblick parts: hash ending in /n) */
 const grpKey=t=>t.g||(t.h&&/\/\d+$/.test(t.h)?'h:'+t.h.replace(/\/\d+$/,''):'');
 let GCsrc=null,GC={};const grpOf=k=>{if(GCsrc!==txAll){GC={};for(const x of txAll){const g=grpKey(x);if(g)(GC[g]??=[]).push(x)}for(const L of Object.values(GC))L.sort((x,y)=>(x.h||x.id).localeCompare(y.h||y.id,undefined,{numeric:true}));GCsrc=txAll}return GC[k]||[]};
@@ -1730,12 +1731,13 @@ function txDlg(id,type){
  <div id="tf-spw"><button type="button" class="linkbtn" id="tf-spb">⑂ Auf Kategorien / Personen aufteilen …</button><div id="tf-sp" hidden></div></div>
  <label>Empfänger / Zahler<input id="tf-p" value="${esc(t?.p||'')}" autocomplete="off" list="tf-pl"></label><datalist id="tf-pl">${[...new Set(txAll.slice(0,400).map(x=>x.p).filter(Boolean))].slice(0,80).map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
  <label>Verwendungszweck / Notiz<input id="tf-t" value="${esc((isSplit?G0[0].t:t?.t)||'')}" autocomplete="off"></label>
- <div id="tf-rmw">${t?.rm?'':`<button type="button" class="linkbtn" id="tf-rmb">+ In einem anderen Monat auswerten …</button>`}<label id="tf-rml"${t?.rm?'':' hidden'}>Im Bericht und Budget zählen für Monat <small class="mut">(Kontoauszug bleibt beim Datum)</small><input id="tf-rm" type="month" placeholder="MM.JJJJ" value="${esc(t?.rm||'')}"></label></div>
+ <div id="tf-rmw">${t?.rm?'':`<button type="button" class="linkbtn" id="tf-rmb">+ In einem anderen Monat auswerten …</button>`}<label id="tf-rml"${t?.rm?'':' hidden'}>Im Bericht und Budget zählen für Monat <small class="mut">(Kontoauszug bleibt beim Datum)</small><span class="rmrow"><input id="tf-rm" type="month" placeholder="MM.JJJJ" value="${esc(t?.rm||'')}"><button type="button" class="btn ghost sm" id="tf-rmx" title="Wieder im Monat des Buchungsdatums auswerten">Zurücksetzen</button></span></label></div>
  <label id="tf-meml">Für Person(en) – optional<div class="chips" id="tf-m">${mems().map(([mid,m])=>`<button type="button" data-v="${esc(mid)}" aria-pressed="${st.m.includes(mid)}"><i class="dot" style="background:${okColor(m.color)}"></i>${esc(m.name)}</button>`).join('')}</div></label>
  <label class="chk" id="tf-rl"><input type="checkbox" id="tf-rule"> Diese Kategorie künftig automatisch für diesen Empfänger setzen</label>
  <div class="acts">${t?'<button type="button" class="btn ghost danger" id="tf-del">Löschen</button>':''}<span class="sp"></span><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button class="btn pri">Speichern</button></div></form>`);
  const fillCats=()=>{const cur=$('#tf-cat').value||t?.cat||'';$('#tf-cat').innerHTML=catOptsAll(cur,'– ohne Kategorie –',t?.b||ui.book);showBook()};
  const showBook=()=>{const c=$('#tf-cat').value;$('#tf-bk').textContent=c?'→ '+BOOKS[bookOfCat(c)]:'→ '+BOOKS[t?.b||ui.book]};
+ $('#tf-rmx').onclick=e=>{e.preventDefault();$('#tf-rm').value='';$('#tf-rml').hidden=true;const w=$('#tf-rmw');if(!$('#tf-rmb')){const b=document.createElement('button');b.type='button';b.className='linkbtn';b.id='tf-rmb';b.textContent='+ In einem anderen Monat auswerten …';w.prepend(b);b.onclick=()=>{b.remove();$('#tf-rml').hidden=false;$('#tf-rm').value=($('#tf-d').value||today()).slice(0,7);$('#tf-rm').focus()}}};
  const rmb=$('#tf-rmb');if(rmb)rmb.onclick=()=>{rmb.remove();$('#tf-rml').hidden=false;const i=$('#tf-rm');if(!i.value)i.value=($('#tf-d').value||today()).slice(0,7);i.focus()};
  const total=()=>{const a=parseAmount($('#tf-a').value);return a>0?a:0};
  const spRender=()=>{const w=$('#tf-sp');if(!SP.on){w.hidden=true;$('#tf-spb').hidden=ty==='tr';$('#tf-catl').hidden=ty==='tr';$('#tf-meml').hidden=ty==='tr';$('#tf-rl').hidden=ty==='tr';return}
@@ -1780,7 +1782,7 @@ function txDlg(id,type){
    for(const x of G0)if(!ids.includes(x.id))(W[x.d.slice(0,7)]??={})[x.id]=null;
    try{for(const ym in W)await writeItems(ym,W[ym]);closeDlg();toast(`Gespeichert – aufgeteilt in ${P.length} Teile`)}catch(e){}
    return}
-  const n={d,rm,a:ty==='out'?-a:a,acc,to:ty==='tr'?to:null,cat,m:ty==='tr'?[]:st.m,p:$('#tf-p').value.trim(),t:$('#tf-t').value.trim(),b:ty==='tr'?(t?.b||ui.book):bookOfCat(cat,t?.b),h:isSplit?base:(t?.h||null)};
+  const n={d,rm,a:ty==='out'?-a:a,acc,to:ty==='tr'?to:null,cat,m:ty==='tr'?[]:st.m,p:$('#tf-p').value.trim(),t:$('#tf-t').value.trim(),b:ty==='tr'?(t?.b||ui.book):bookOfCat(cat,t?.b),h:isSplit?base:(t?.h||null),...(t?.g?{g:null}:{})};
   if(isSplit){const W={};for(const x of G0)if(x.id!==id)(W[x.d.slice(0,7)]??={})[x.id]=null;for(const ym in W)await writeItems(ym,W[ym])}
   try{await saveTx(id||uid(),n,t);
    if($('#tf-rule')?.checked&&n.p&&cat)await setDoc('rules',uid(),{k:n.p.toLowerCase(),cat,m:n.m});
