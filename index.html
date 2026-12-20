@@ -420,10 +420,9 @@ table.hm tr.pjrow td{font-size:12.5px;padding-top:1px;padding-bottom:3px;border-
 .lrres{margin:-4px 0 14px;padding:8px 12px;border-radius:6px;background:var(--sheet);font-size:14.5px;color:var(--mut)}
 .extab{table-layout:fixed;width:100%}.extab td:nth-child(2){width:150px}.extab td:nth-child(3){width:120px}
 .exh{font-size:15px;font-weight:500;margin:16px 0 4px}.exh small{font-weight:400;font-size:13px}
-.hlp{display:inline-grid;place-items:center;width:26px;height:26px;margin-left:10px;vertical-align:3px;border-radius:50%;border:1.5px solid var(--p);background:transparent;color:var(--p);font:600 14px/1 var(--font,inherit);cursor:pointer;padding:0;flex:none}
-.hlp:hover{background:var(--p);color:#fff}
+.hlp{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:8px;vertical-align:middle;position:relative;top:-2px;border-radius:50%;border:0;background:var(--soft);color:var(--p);font:700 12px/1 system-ui,sans-serif;cursor:pointer;padding:0;flex:none}
 .ifo{display:inline-grid;place-items:center;width:18px;height:18px;margin:0 3px;vertical-align:1px;border-radius:50%;border:0;background:var(--soft);color:var(--p);font:italic 700 12px/1 Georgia,serif;cursor:pointer;padding:0;text-transform:none;letter-spacing:0}
-.ifo:hover{background:var(--p);color:#fff}
+.hlp:hover,.ifo:hover{background:var(--p);color:#fff}
 .noinfo .ifo:not([aria-hidden]){display:none}
 #hdlg{width:min(520px,calc(100vw - 24px))}
 #hdlg .hbody{font-size:15px;line-height:1.55;color:var(--ink)}
@@ -997,7 +996,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.81 · 20.12.2026 20:40';
+const APP_VERSION='1.83 · 20.12.2026 20:45';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1173,7 +1172,9 @@ async function delDoc(col,id){try{await S.db.doc(col+'/'+id).delete()}catch(e){w
 
 /* ---------- UI plumbing ---------- */
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3800)}
-function openDlg(html,wide){dlg.className=wide?'wide':'';dlg.innerHTML=html;if(!dlg.open)dlg.showModal()}
+function openDlg(html,wide){dlg.className=wide?'wide':'';dlg.innerHTML=html;if(!dlg.open)dlg.showModal();
+ /* don't start on the help button */
+ if(document.activeElement?.classList?.contains('hlp'))document.activeElement.blur()}
 function closeDlg(){if(dlg.open)dlg.close();dlg.innerHTML=''}
 let rq=0;function schedule(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render()})}
 function go(v){if(!VIEWS.includes(v))v='uebersicht';ui.view=v;if(location.hash!=='#'+v)location.hash=v;S.sel.clear();render();scrollTo(0,0)}
