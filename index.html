@@ -350,6 +350,7 @@ span.spx{font-size:12px}
 .chk[hidden]{display:none!important}
 .rmt.prj{display:inline-block;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;background:light-dark(#f3ecdf,#3a3122);color:light-dark(#8a5a12,#e7c48a)}
 table.hm tr.pjrow td{font-size:12.5px;padding-top:1px;padding-bottom:3px;border-top:0;background:none!important;box-shadow:none;color:light-dark(#8a5a12,#e7c48a)}table.hm tr.pjrow td:first-child{padding-left:22px;font-size:12px}table.hm tr.pjrow.plk td:first-child{padding-left:40px}table.hm tr.pjrow td:first-child b{font-weight:600}
+.kpi small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}.kpi.hero small{color:rgb(255 255 255/.8)}
 .rmrow{display:flex;gap:8px;align-items:center}.rmrow input{flex:1;min-width:0}
 .okline{display:block;width:100%;text-align:left;border:1px solid light-dark(#b7e0cf,#2b5a48);background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0);border-radius:8px;padding:9px 14px;margin-bottom:18px;font:inherit;font-weight:500;cursor:pointer}
 .ckhead{border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:16px}
@@ -913,7 +914,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.66 · 20.12.2026 12:47';
+const APP_VERSION='1.68 · 20.12.2026 13:01';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1065,6 +1066,7 @@ const clean=t=>({...(t.pr||'pr' in t?{pr:t.pr||null}:{}),d:t.d,a:r2(+t.a),acc:t.
 /* projects: an optional tag on a booking (e.g. "Garagensanierung"), shown in reports only where bookings exist */
 const projs=(all)=>Object.entries(S.projects||{}).filter(([,x])=>all||!x.done).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||''));
 const projName=id=>S.projects?.[id]?.name||'';
+const isProj=t=>!!(t.pr&&S.projects?.[t.pr]);
 const projOpts=(sel,first)=>`<option value="">${first}</option>`+projs(true).filter(([id,x])=>!x.done||id===sel).map(([id,x])=>`<option value="${esc(id)}"${id===sel?' selected':''}>${esc(x.name)}${x.done?' (abgeschlossen)':''}</option>`).join('');
 /* split bookings: one bank movement stored as several bookings sharing a group key g (finanzblick parts: hash ending in /n) */
 const grpKey=t=>t.g||(t.h&&/\/\d+$/.test(t.h)?'h:'+t.h.replace(/\/\d+$/,''):'');
@@ -1125,8 +1127,9 @@ const budAmt=(bu,m)=>bu.per==='v'?+(bu.vals||[])[m-1]||0:bu.per==='x'?((bu.mons|
 const budVec=bu=>Array.from({length:12},(_,i)=>budAmt(bu,i+1));
 const monsTxt=bu=>(bu.mons||[]).map(Number).sort((a,b)=>a-b).map(m=>MON[m-1]).join(', ');
 function budgetRows(b,ym){
- const tx=txAll.filter(t=>t.b===b&&!t.to&&rmOf(t)===ym);
- const yr=ym.slice(0,4),txY=txAll.filter(t=>t.b===b&&!t.to&&rmOf(t).startsWith(yr)&&rmOf(t)<=ym);
+ /* project bookings have their own project budget and do not count against category budgets */
+ const tx=txAll.filter(t=>t.b===b&&!t.to&&!isProj(t)&&rmOf(t)===ym);
+ const yr=ym.slice(0,4),txY=txAll.filter(t=>t.b===b&&!t.to&&!isProj(t)&&rmOf(t).startsWith(yr)&&rmOf(t)<=ym);
  const spent=(bu,inc,L)=>(inc?1:-1)*L.reduce((s,t)=>{if(bu.cat?!inCat(t.cat,bu.cat):t.a>=0)return s;if(bu.mem){if(!t.m.includes(bu.mem))return s;return s+t.a/t.m.length}return s+t.a},0);
  return budsY(b,+yr).map(([id,bu])=>{
   const inc=S.cats[bu.cat]?.k==='in',s=spent(bu,inc,tx),months=+ym.slice(5,7),amt=budAmt(bu,months);
@@ -1144,7 +1147,7 @@ function budHtml(r){
 /* ---------- views ---------- */
 function vUebersicht(){
  const b=ui.book,ym=ui.ym;
- const m=txAll.filter(t=>t.b===b&&!t.to&&rmOf(t)===ym);
+ const m0=txAll.filter(t=>t.b===b&&!t.to&&rmOf(t)===ym),m=m0.filter(t=>!isProj(t)),pjOut=-sum(m0.filter(isProj));
  const inc=sum(m.filter(t=>t.a>0)),out=-sum(m.filter(t=>t.a<0));
  const w=wealth();const bud=budgetRows(b,ym).filter(r=>!r.inc&&(!r.off||r.s>0.005));
  const bt=bud.filter(r=>!r.mem&&!(r.bu.cat&&parentOf(r.bu.cat)&&bud.some(x=>!x.mem&&x.bu.cat===parentOf(r.bu.cat))));const bs=bt.reduce((s,r)=>s+r.s,0),ba=bt.reduce((s,r)=>s+r.amt,0);
@@ -1152,9 +1155,9 @@ function vUebersicht(){
  const nNo=txAll.filter(t=>!t.to&&(!t.cat||!S.cats[t.cat]||!isLeaf(t.cat))&&t.d.startsWith(ym.slice(0,4))).length;
  return `<div class="top"><h2>${BOOKS[b]}</h2>${mnav(ym)}<button class="btn pri dk" data-act="new-tx">Neue Buchung</button></div>${backupNote()}${(()=>{const C=checks();return C.problems?`<div class="banner"><span><b>${C.problems} ${C.problems===1?'Punkt':'Punkte'} zu klären</b>${nNo?` – u.&nbsp;a. ${nNo} Buchungen in ${ym.slice(0,4)} ohne passende Kategorie`:''}.</span><button class="btn pri" data-act="nav" data-v="pruefen">Prüfen</button></div>`:`<button type="button" class="okline" data-act="nav" data-v="pruefen">${C.unchecked?`✓ Keine Fehler gefunden · ${C.unchecked} ${C.unchecked===1?'Konto':'Konten'} noch nicht mit der Bank abgeglichen ›`:'✓ Alles in Ordnung · Kontostände stimmen mit der Bank ›'}</button>`})()}
  <div class="kpis">
-  <div class="kpi hero"><span>Überschuss ${MONL[+ym.slice(5,7)-1]}</span><b>${eur(inc-out)}</b></div>
+  <div class="kpi hero"><span>Überschuss ${MONL[+ym.slice(5,7)-1]}${Math.abs(pjOut)>=0.005?' (laufend)':''}</span><b>${eur(inc-out)}</b>${Math.abs(pjOut)>=0.005?`<small>inkl. Projekte ${eur(inc-out-pjOut)}</small>`:''}</div>
   <div class="kpi"><span>Einnahmen</span><b class="pos">${eur(inc)}</b></div>
-  <div class="kpi"><span>Ausgaben</span><b class="neg">${eur(out)}</b></div>
+  <div class="kpi"><span>Ausgaben${Math.abs(pjOut)>=0.005?' (laufend)':''}</span><b class="neg">${eur(out)}</b>${Math.abs(pjOut)>=0.005?`<small>+ ${eur(pjOut)} Projekte</small>`:''}</div>
   <div class="kpi" data-act="nav" data-v="darlehen" style="cursor:pointer"><span>Nettovermögen (gesamt)</span><b>${eur0(w.net)}</b></div>
  </div>
  <div class="grid2">
@@ -1442,12 +1445,14 @@ const verdict=(d,kind)=>{if(Math.abs(d)<0.5)return '<span class="vd ok" title="g
  const w=kind==='in'?(good?'mehr':'weniger'):kind==='res'?(good?'besser':'schlechter'):(good?'gespart':'überzogen');
  const tip=kind==='in'?(good?'mehr eingenommen als geplant':'weniger eingenommen als geplant'):kind==='res'?(good?'Ergebnis besser als geplant':'Ergebnis schlechter als geplant'):(good?'weniger ausgegeben als geplant':'mehr ausgegeben als geplant');
  return `<span class="vd ${good?'ok':'bad'}" title="${tip}">${good?'✓':'⚠'} ${a} ${w}</span>`};
-function matrix(b,year,mem){
- const res={},resM={},resP={};const y=String(year);
+function matrix(b,year,mem,sep=true){
+ /* sep: project bookings leave their category and form an own block "Projekte & Sonderausgaben" */
+ const res={},resM={},resP={},PJ={};const y=String(year);
  for(const t of txAll){
   if(t.b!==b||t.to||!rmOf(t).startsWith(y))continue;
   let v=t.a;if(mem){if(!t.m.includes(mem))continue;v=t.a/t.m.length}
   const k=t.cat&&S.cats[t.cat]?t.cat:(t.a>0?'_in':'_out'),mi=+rmOf(t).slice(5,7)-1;
+  if(sep&&isProj(t)){const o=PJ[t.pr]??={id:t.pr,v:Array(12).fill(0),cats:{}};o.v[mi]-=v;(o.cats[k]??=Array(12).fill(0))[mi]-=v;continue}
   (res[k]??=Array(12).fill(0))[mi]+=v;
   if(t.pr)((resP[k]??={})[t.pr]??=Array(12).fill(0))[mi]+=v;
   if(!mem){const o=resM[k]??={};if(t.m.length)for(const m of t.m)(o[m]??=Array(12).fill(0))[mi]+=t.a/t.m.length;else (o._all??=Array(12).fill(0))[mi]+=t.a}
@@ -1468,13 +1473,17 @@ function matrix(b,year,mem){
  const outs=build('out',-1);if(res._out)outs.push(mk('_none','Ohne Kategorie',-1,'_out'));
  const tot=rs=>z().map((_,i)=>rs.reduce((s,r)=>s+r.v[i],0));
  const ti=tot(ins),to=tot(outs);
- return {ins,outs,ti,to,res:ti.map((x,i)=>x-to[i]),pi:ins.reduce((s,r)=>s+r.plan,0),po:outs.reduce((s,r)=>s+r.plan,0)};
+ const projs=Object.values(PJ).map(o=>{const x=S.projects[o.id];return {id:o.id,pid:o.id,name:x.name,color:okColor(x.color),budget:+x.budget||0,done:!!x.done,v:o.v,
+  kids:Object.entries(o.cats).map(([c,w])=>({id:c,name:c.startsWith('_')?'ohne Kategorie':catName(c),v:w})).sort((a,b)=>vsum(b.v)-vsum(a.v))}}).sort((a,b)=>a.name.localeCompare(b.name));
+ const tp=tot(projs);
+ return {ins,outs,ti,to,tp,projs,resRun:ti.map((x,i)=>x-to[i]),res:ti.map((x,i)=>x-to[i]-tp[i]),pi:ins.reduce((s,r)=>s+r.plan,0),po:outs.reduce((s,r)=>s+r.plan,0)};
 }
 function vAuswertung(){
- const b=ui.book,y=ui.year,M=matrix(b,y,ui.repMem),view=ui.repView&&ui.repView!=='kat'&&ui.repView!=='tab'?ui.repView:'eur',deep=(ui.repDepth||'alle')==='alle';
+ const anyProj=txAll.some(t=>t.b===ui.book&&!t.to&&isProj(t)&&rmOf(t).startsWith(String(ui.year))),sep=anyProj&&ui.repProj!==false;
+ const b=ui.book,y=ui.year,M=matrix(b,y,ui.repMem,sep),view=ui.repView&&ui.repView!=='kat'&&ui.repView!=='tab'?ui.repView:'eur',deep=(ui.repDepth||'alle')==='alle';
  const cy=+today().slice(0,4),cm=+today().slice(5,7),mcount=y<cy?12:y>cy?0:cm;
  const s=a=>a.reduce((x,v)=>x+v,0),nz=v=>Math.abs(v)>=0.005,n0=v=>eur0(v).replace(/\s*€/,'');
- const tIn=s(M.ti),tOut=s(M.to),res=tIn-tOut,rate=tIn>0?res/tIn:0;
+ const tIn=s(M.ti),tRun=s(M.to),tPrj=s(M.tp),tOut=tRun+tPrj,res=tIn-tOut,rate=tIn>0?res/tIn:0;
  const hasPlan=budsY(b,y).length>0;
  const colOf=r=>r.id==='_none'?'#98a2b3':catColor(r.id);
  const cells=(r,mem)=>{const mm=Math.max(1,...r.v.map(Math.abs));return r.v.map((v,i)=>`<td class="c${nz(v)?'':' z'}" data-act="drill" data-cat="${esc(r.id)}" data-m="${i}"${mem!=null?` data-mem="${esc(mem)}"`:''} style="--h:${nz(v)?Math.round(6+Math.abs(v)/mm*26):0}%">${nz(v)?n0(v):'·'}</td>`).join('')};
@@ -1491,7 +1500,13 @@ function vAuswertung(){
    +(grp?r.kids.map(k=>eurRow(k,inc,1)).join(''):'')
    +(ui.repSplit&&!ui.repMem&&!grp?r.subs.map(x=>`<tr class="sub"><td>${esc(x.name)}</td>${cells({...x,id:r.id},x.mem)}<td class="tt">${eur0(s(x.v))}</td><td></td>${xc?'<td></td><td></td>':''}</tr>`).join(''):'')};
  const ncol=12+3+(xc?2:0);
- const totRow=(l,v,cls,plan,inc)=>`<tr class="${cls}"><td>${l}</td>${v.map(x=>`<td class="${cls==='res'?(x<0?'neg':'pos'):''}">${nz(x)?n0(x):'·'}</td>`).join('')}<td class="tt ${cls==='res'?(s(v)<0?'neg':'pos'):''}">${eur0(s(v))}</td><td class="mut">${mcount?eur0(s(v)/mcount):'–'}</td>${xc?`<td class="mut">${plan?eur0(plan):'–'}</td><td>${plan?verdict(inc?s(v)-plan:plan-s(v),inc?'in':'out'):'–'}</td>`:''}</tr>`;
+ /* project rows: one per project, its categories below (with "mit Unterkategorien") */
+ const pjRow=r=>{const t=s(r.v),allc=-txAll.filter(x=>x.pr===r.id&&!x.to&&x.b===b).reduce((a,x)=>a+x.a,0),mm=Math.max(1,...r.v.map(Math.abs));
+  const pc=(v,i)=>`<td class="c${nz(v)?'':' z'}" data-act="pdrill" data-id="${esc(r.id)}" data-m="${i}" style="--h:${nz(v)?Math.round(6+Math.abs(v)/mm*26):0}%">${nz(v)?n0(v):'·'}</td>`;
+  return `<tr class="${deep&&r.kids.length>1?'par':''}" style="--c:${r.color}"><td title="Projekt ${esc(r.name)}"><i class="dot" style="background:${r.color}"></i>▣ ${esc(r.name)}${r.done?' <small class="mut">abgeschl.</small>':''}</td>${r.v.map(pc).join('')}<td class="tt">${eur0(t)}</td><td class="mut">${Math.abs(allc-t)>=0.5?'gesamt '+eur0(allc):'–'}</td>${xc?`<td class="mut" title="Gesamtbudget des Projekts">${r.budget?eur0(r.budget):'–'}</td><td>${r.budget?verdict(r.budget-allc,'out'):'–'}</td>`:''}</tr>`
+   +(deep&&r.kids.length>1?r.kids.map(k=>`<tr class="kid"><td title="${esc(k.name)}">${esc(k.name)}</td>${k.v.map(w=>`<td class="${nz(w)?'':'z'}">${nz(w)?n0(w):'·'}</td>`).join('')}<td class="tt">${eur0(s(k.v))}</td><td></td>${xc?'<td></td><td></td>':''}</tr>`).join(''):'')
+   +(deep&&r.kids.length===1?`<tr class="pjrow"><td>${esc(r.kids[0].name)}</td>${r.v.map(()=>'<td></td>').join('')}<td></td><td></td>${xc?'<td></td><td></td>':''}</tr>`:'')};
+ const totRow=(l,v,cls,plan,inc)=>`<tr class="${cls}"><td title="${l}">${l}</td>${v.map(x=>`<td class="${cls.startsWith('res')?(x<0?'neg':'pos'):''}">${nz(x)?n0(x):'·'}</td>`).join('')}<td class="tt ${cls.startsWith('res')?(s(v)<0?'neg':'pos'):''}">${eur0(s(v))}</td><td class="mut">${mcount?eur0(s(v)/mcount):'–'}</td>${xc?`<td class="mut">${plan?eur0(plan):'–'}</td><td>${plan?verdict(inc?s(v)-plan:plan-s(v),inc?'in':'out'):'–'}</td>`:''}</tr>`;
  const sumPv=rows=>Array.from({length:12},(_,i)=>rows.reduce((a,r)=>a+((r.pv||[])[i]||0),0)),PVi=sumPv(M.ins),PVo=sumPv(M.outs);
  const PJ={};for(const t of txAll){if(!t.pr||t.to||t.b!==b)continue;const o=PJ[t.pr]??={id:t.pr,y:0,all:0,inc:0,cats:{}};o.all+=t.a;if(rmOf(t).startsWith(String(y))){o.y+=t.a;const c=t.cat&&S.cats[t.cat]?t.cat:'';o.cats[c]=(o.cats[c]||0)+t.a}}
  const pjList=Object.values(PJ).filter(o=>Math.abs(o.y)>=0.005&&S.projects[o.id]).sort((a,b)=>a.y-b.y);
@@ -1500,8 +1515,11 @@ function vAuswertung(){
   return `<button type="button" class="lrow" data-act="proj-show" data-id="${esc(o.id)}" style="--lc:${okColor(x.color)}"><span class="lr-ic" aria-hidden="true">▣</span><span class="lr-m"><b>${esc(x.name)}${x.done?' <span class="tag">abgeschlossen</span>':''}</b><small>${cats}</small>${bud?`<span class="lr-bar"><i style="width:${Math.min(100,Math.round(allc/bud*100))}%;${allc>bud?'background:var(--neg,#c0392b)':''}"></i></span><span class="lr-f"><span>${eur0(allc)} von ${eur0(bud)} Budget</span><span>${allc>bud?'⚠ '+eur0(allc-bud)+' überzogen':eur0(bud-allc)+' übrig'}</span></span>`:''}</span><span class="lr-r"><b class="lr-v">${eur0(cost)}</b><small>${Math.abs(o.all-o.y)>=0.5?'gesamt '+eur0(allc):'in '+y}</small></span><span class="lr-go" aria-hidden="true">›</span></button>`}).join('')}</div>`:'';
  const eurTbl=`<div class="card tblc"><div class="scroll"><table class="hm"><thead><tr><th>Kategorie</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>Summe</th><th>Ø Monat</th>${xc?'<th>Plan</th><th>Abw.</th>':''}</tr></thead><tbody>
   <tr class="grp"><td colspan="${ncol}">Einnahmen</td></tr>${M.ins.map(r=>eurRow(r,true,0)).join('')}${totRow('Summe Einnahmen',M.ti,'tot',0,true)}${showPl?planRows(M.ti,PVi,true,0):''}
-  <tr class="grp"><td colspan="${ncol}">Ausgaben</td></tr>${M.outs.map(r=>eurRow(r,false,0)).join('')}${totRow('Summe Ausgaben',M.to,'tot',0,false)}${showPl?planRows(M.to,PVo,false,0):''}
-  ${totRow(res>=0?'Überschuss':'Fehlbetrag',M.res,'res',0,true)}${showPl?planRows(M.res,PVi.map((x,i)=>x-PVo[i]),true,0,'res'):''}</tbody></table></div><p class="mut note2">Beträge in €. Je kräftiger die Farbe, desto größer der Betrag im Vergleich zu den anderen Monaten. Tippen zeigt die Buchungen.${showPl?' <b>Plan</b> zeigt das Budget je Monat (kommende Monate grau), <b>Abweichung</b>: + (grün) heißt besser als geplant, − (rot) schlechter. In der Summe steht es ausgeschrieben: <span class=\"vd ok\">✓ gespart</span> bzw. <span class=\"vd ok\">✓ mehr</span> eingenommen, <span class=\"vd bad\">⚠ überzogen</span> bzw. <span class=\"vd bad\">⚠ weniger</span> eingenommen – gerechnet bis '+MONL[Math.max(0,mcount-1)]+'.':''}</p></div>`;
+  <tr class="grp"><td colspan="${ncol}">Ausgaben</td></tr>${M.outs.map(r=>eurRow(r,false,0)).join('')}${totRow(M.projs.length?'Laufende Ausgaben':'Summe Ausgaben',M.to,'tot',0,false)}${showPl?planRows(M.to,PVo,false,0):''}
+  ${M.projs.length?`<tr class="grp"><td colspan="${ncol}">Projekte &amp; Sonderausgaben</td></tr>${M.projs.map(pjRow).join('')}${totRow('Summe Projekte',M.tp,'tot',0,false)}
+  ${totRow((s(M.resRun)>=0?'Überschuss':'Fehlbetrag')+' laufend',M.resRun,'res sub1',0,true)}${showPl?planRows(M.resRun,PVi.map((x,i)=>x-PVo[i]),true,0,'res'):''}
+  ${totRow((res>=0?'Überschuss':'Fehlbetrag')+' inkl. Projekte',M.res,'res',0,true)}`
+  :`${totRow(res>=0?'Überschuss':'Fehlbetrag',M.res,'res',0,true)}${showPl?planRows(M.res,PVi.map((x,i)=>x-PVo[i]),true,0,'res'):''}`}</tbody></table></div><p class="mut note2">Beträge in €. Je kräftiger die Farbe, desto größer der Betrag im Vergleich zu den anderen Monaten. Tippen zeigt die Buchungen.${M.projs.length?' Projektbuchungen stehen nicht in ihrer Kategorie, sondern unter „Projekte & Sonderausgaben“ (ausschalten mit „Projekte getrennt“); in der Projektzeile rechts die Kosten über alle Jahre und das Projektbudget.':''}${showPl?' <b>Plan</b> zeigt das Budget je Monat (kommende Monate grau), <b>Abweichung</b>: + (grün) heißt besser als geplant, − (rot) schlechter. In der Summe steht es ausgeschrieben: <span class=\"vd ok\">✓ gespart</span> bzw. <span class=\"vd ok\">✓ mehr</span> eingenommen, <span class=\"vd bad\">⚠ überzogen</span> bzw. <span class=\"vd bad\">⚠ weniger</span> eingenommen – gerechnet bis '+MONL[Math.max(0,mcount-1)]+'.':''}</p></div>`;
  /* ---- plan vs actual with month columns ---- */
  const pmRow=(r,inc,lvl)=>{const PV=r.pv||Array(12).fill(r.plan/12),t=s(r.v),done=mcount,uni=PV.every(x=>Math.abs(x-PV[0])<0.005),nzM=PV.map((x,i)=>x?i:-1).filter(i=>i>=0);
   const pmLab=!r.plan?'–':uni?n0(PV[0]):nzM.length<=3?nzM.map(i=>`${MON[i]} ${n0(PV[i])}`).join(' · '):'Ø '+n0(r.plan/12);
@@ -1517,8 +1535,8 @@ function vAuswertung(){
   return `<tr class="grp"><td colspan="20">${label}</td></tr>${L.map(r=>pmRow(r,inc,0)).join('')}${nz(s(rv))?`<tr class="kid"><td>ohne Budget</td><td></td>${rv.map((v,i)=>`<td class="${y>cy||(y===cy&&i>=cm)?'z f':nz(v)?'':'z'}">${nz(v)?n0(v):'·'}</td>`).join('')}<td class="tt">${eur0(s(rv))}</td><td></td><td></td><td></td></tr>`:''}`};
  const plan=hasPlan?`<div class="card tblc"><div class="scroll"><table class="hm pm"><thead><tr><th>Kategorie</th><th>Plan</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>Ist</th><th>Plan bis ${y===cy?MON[cm-1]:'Dez'}</th><th>Abw.</th><th>Quote</th></tr></thead><tbody>${pmBlock(M.outs,false,'Ausgaben')}${pmBlock(M.ins,true,'Einnahmen')}</tbody></table></div><p class="mut note2"><span class="key ok"></span>im Plan <span class="key bad"></span>über Plan – je kräftiger, desto größer die Abweichung. Graue Werte rechts sind der Plan für kommende Monate. Budgets pro Monat legst du unter <a href="#budget" class="pos">Budget</a> an.</p></div>`:`<div class="empty">Noch keine Budgets für ${BOOKS[b]}. Lege unter <a href="#budget" class="pos">Budget</a> Monats- oder Jahresbudgets an – auch auf Oberkategorien.</div>`;
  /* ---- graphic ---- */
- const mx=Math.max(1,...M.ti,...M.to);
- const chart=`<div class="card"><div class="ch-head"><h3>Monatsverlauf</h3><span class="lg"><i class="li"></i>Einnahmen <i class="lo"></i>Ausgaben</span></div><div class="ch">${MON.map((m,i)=>{const r=M.ti[i]-M.to[i],any=nz(M.ti[i])||nz(M.to[i]);return `<div class="ch-c" title="${MONL[i]}: Einnahmen ${eur(M.ti[i])} · Ausgaben ${eur(M.to[i])} · Ergebnis ${eur(r)}"><div class="ch-b"><i class="bi" style="height:${M.ti[i]/mx*100}%"></i><i class="bo" style="height:${M.to[i]/mx*100}%"></i></div><b class="${any?(r<0?'neg':'pos'):'mut'}">${any?(r<0?'−':'+')+n0(Math.abs(r)):'·'}</b><span>${m}</span></div>`}).join('')}</div></div>`;
+ const TO=M.to.map((x,i)=>x+(M.tp[i]||0));const mx=Math.max(1,...M.ti,...TO);
+ const chart=`<div class="card"><div class="ch-head"><h3>Monatsverlauf</h3><span class="lg"><i class="li"></i>Einnahmen <i class="lo"></i>Ausgaben</span></div><div class="ch">${MON.map((m,i)=>{const r=M.ti[i]-TO[i],any=nz(M.ti[i])||nz(TO[i]);return `<div class="ch-c" title="${MONL[i]}: Einnahmen ${eur(M.ti[i])} · Ausgaben ${eur(TO[i])} · Ergebnis ${eur(r)}"><div class="ch-b"><i class="bi" style="height:${M.ti[i]/mx*100}%"></i><i class="bo" style="height:${TO[i]/mx*100}%"></i></div><b class="${any?(r<0?'neg':'pos'):'mut'}">${any?(r<0?'−':'+')+n0(Math.abs(r)):'·'}</b><span>${m}</span></div>`}).join('')}</div></div>`;
  const catList=(rows,inc)=>{
   const L=rows.map(r=>({...r,t:s(r.v)})).filter(r=>nz(r.t)||r.plan).sort((a,b)=>b.t-a.t);
   const tot=L.reduce((x,r)=>x+Math.max(0,r.t),0)||1,top=Math.max(1,...L.map(r=>r.t));
@@ -1529,9 +1547,9 @@ function vAuswertung(){
  };
  const graf=`${chart}<div class="grid2 rep"><div class="card"><h3>Ausgaben <small>${eur0(tOut)}</small></h3>${catList(M.outs,false)}</div><div class="card"><h3>Einnahmen <small>${eur0(tIn)}</small></h3>${catList(M.ins,true)}</div></div>`;
  return `<div class="top"><h2>Bericht ${BOOKS[b]}</h2>${ynav(y)}</div>
- <div class="kpis slim"><div class="kpi"><span>Einnahmen ${y}</span><b class="pos">${eur0(tIn)}</b></div><div class="kpi"><span>Ausgaben ${y}</span><b class="neg">${eur0(tOut)}</b></div><div class="kpi hero"><span>${res>=0?'Überschuss':'Fehlbetrag'}</span><b>${eur0(res)}</b></div><div class="kpi"><span>${b==='gew'?'Gewinnmarge':'Sparquote'}</span><b>${tIn>0?Math.round(rate*100)+' %':'–'}</b></div></div>
- <div class="filters rfil"><div class="segc"><button data-act="rep-view" data-v="eur" aria-pressed="${view==='eur'}">EÜR</button><button data-act="rep-view" data-v="plan" aria-pressed="${view==='plan'}">Plan / Ist</button><button data-act="rep-view" data-v="grafik" aria-pressed="${view==='grafik'}">Grafik</button></div><div class="segc" title="Berichtstiefe"><button data-act="rep-depth" data-v="ober" aria-pressed="${!deep}">Oberkategorien</button><button data-act="rep-depth" data-v="alle" aria-pressed="${deep}">mit Unterkategorien</button></div><select id="f-rm" data-rm="1" aria-label="Person">${memOpts(ui.repMem,'Alle Personen')}</select>${view==='eur'&&hasPlan?`<label class="chk btn"><input type="checkbox" id="f-pl" data-pl="1"${ui.repPlan?' checked':''}> Plan zeigen</label>`:''}${view==='eur'&&!ui.repMem?`<label class="chk btn"><input type="checkbox" id="f-split" data-split="1"${ui.repSplit?' checked':''}> nach Personen</label>`:''}<button class="btn" data-act="xlsx">Excel</button></div>
- ${view==='plan'?plan:view==='grafik'?graf:eurTbl}${view==='eur'?pjCard:''}
+ <div class="kpis slim"><div class="kpi"><span>Einnahmen ${y}</span><b class="pos">${eur0(tIn)}</b></div><div class="kpi"><span>Ausgaben ${y}</span><b class="neg">${eur0(tOut)}</b>${sep&&nz(tPrj)?`<small>davon Projekte ${eur0(tPrj)}</small>`:''}</div><div class="kpi hero"><span>${res>=0?'Überschuss':'Fehlbetrag'}</span><b>${eur0(res)}</b></div><div class="kpi"><span>${b==='gew'?'Gewinnmarge':'Sparquote'}</span><b>${tIn>0?Math.round(rate*100)+' %':'–'}</b>${sep&&nz(tPrj)&&tIn>0?`<small>ohne Projekte ${Math.round((tIn-tRun)/tIn*100)} %</small>`:''}</div></div>
+ <div class="filters rfil"><div class="segc"><button data-act="rep-view" data-v="eur" aria-pressed="${view==='eur'}">EÜR</button><button data-act="rep-view" data-v="plan" aria-pressed="${view==='plan'}">Plan / Ist</button><button data-act="rep-view" data-v="grafik" aria-pressed="${view==='grafik'}">Grafik</button></div><div class="segc" title="Berichtstiefe"><button data-act="rep-depth" data-v="ober" aria-pressed="${!deep}">Oberkategorien</button><button data-act="rep-depth" data-v="alle" aria-pressed="${deep}">mit Unterkategorien</button></div><select id="f-rm" data-rm="1" aria-label="Person">${memOpts(ui.repMem,'Alle Personen')}</select>${anyProj?`<label class="chk btn" title="Projektbuchungen nicht in ihrer Kategorie, sondern in einem eigenen Block zeigen"><input type="checkbox" id="f-pj" data-pj="1"${ui.repProj!==false?' checked':''}> Projekte getrennt</label>`:''}${view==='eur'&&hasPlan?`<label class="chk btn"><input type="checkbox" id="f-pl" data-pl="1"${ui.repPlan?' checked':''}> Plan zeigen</label>`:''}${view==='eur'&&!ui.repMem?`<label class="chk btn"><input type="checkbox" id="f-split" data-split="1"${ui.repSplit?' checked':''}> nach Personen</label>`:''}<button class="btn" data-act="xlsx">Excel</button></div>
+ ${view==='plan'?plan:view==='grafik'?graf:eurTbl}${view==='eur'&&!sep?pjCard:''}
  <p class="mut note2">Umbuchungen zwischen eigenen Konten zählen nicht.</p>`;
 }
 
@@ -2326,7 +2344,7 @@ async function exportXlsx(){
  for(const t of [...txAll].reverse())rows.push([serial(t.d),BOOKS[t.b]||'',accName(t.acc),t.to?accName(t.to):'',t.to?'Umbuchung':t.a>=0?'Einnahme':'Ausgabe',t.to?'':catName(t.cat),t.m.map(memName).join(', '),t.p,t.t,t.a,t.rm?t.rm.slice(5,7)+'.'+t.rm.slice(0,4):'']);
  let ws=X.utils.aoa_to_sheet(rows);fmt(ws,[11,14,18,18,11,22,16,28,40,13,13],[0],[9]);ws['!autofilter']={ref:ws['!ref']};X.utils.book_append_sheet(wb,ws,'Buchungen');
  for(const b of Object.keys(BOOKS)){const M=matrix(b,ui.year,'');const s=a=>a.reduce((x,v)=>x+v,0);
-  const R=[['Kategorie',...MON,'Summe','Plan'],['Einnahmen'],...M.ins.flatMap(r=>[[r.name,...r.v.map(r2),r2(s(r.v)),r2(r.plan)],...r.kids.map(k=>['   '+k.name,...k.v.map(r2),r2(s(k.v)),r2(k.plan)])]),['Summe Einnahmen',...M.ti.map(r2),r2(s(M.ti)),r2(M.pi)],[],['Ausgaben'],...M.outs.flatMap(r=>[[r.name,...r.v.map(r2),r2(s(r.v)),r2(r.plan)],...r.kids.map(k=>['   '+k.name,...k.v.map(r2),r2(s(k.v)),r2(k.plan)])]),['Summe Ausgaben',...M.to.map(r2),r2(s(M.to)),r2(M.po)],[],['Ergebnis',...M.res.map(r2),r2(s(M.res)),r2(M.pi-M.po)]];
+  const R=[['Kategorie',...MON,'Summe','Plan'],['Einnahmen'],...M.ins.flatMap(r=>[[r.name,...r.v.map(r2),r2(s(r.v)),r2(r.plan)],...r.kids.map(k=>['   '+k.name,...k.v.map(r2),r2(s(k.v)),r2(k.plan)])]),['Summe Einnahmen',...M.ti.map(r2),r2(s(M.ti)),r2(M.pi)],[],['Ausgaben'],...M.outs.flatMap(r=>[[r.name,...r.v.map(r2),r2(s(r.v)),r2(r.plan)],...r.kids.map(k=>['   '+k.name,...k.v.map(r2),r2(s(k.v)),r2(k.plan)])]),[M.projs.length?'Summe laufende Ausgaben':'Summe Ausgaben',...M.to.map(r2),r2(s(M.to)),r2(M.po)],...(M.projs.length?[[],['Projekte & Sonderausgaben'],...M.projs.flatMap(r=>[[r.name,...r.v.map(r2),r2(s(r.v)),r.budget||''],...r.kids.map(k=>['   '+k.name,...k.v.map(r2),r2(s(k.v))])]),['Summe Projekte',...M.tp.map(r2),r2(s(M.tp))],[],['Ergebnis laufend',...M.resRun.map(r2),r2(s(M.resRun))]]:[]),[],[M.projs.length?'Ergebnis inkl. Projekte':'Ergebnis',...M.res.map(r2),r2(s(M.res)),r2(M.pi-M.po)]];
   ws=X.utils.aoa_to_sheet(R);fmt(ws,[26,...Array(14).fill(12)],[],[1,2,3,4,5,6,7,8,9,10,11,12,13,14]);X.utils.book_append_sheet(wb,ws,('EÜR '+BOOKS[b]+' '+ui.year).slice(0,31))}
  ws=X.utils.aoa_to_sheet([['Konto','Art','IBAN','Kontostand'],...Object.entries(S.accounts).sort(byOrd).map(([id,a])=>[a.name,AKIND[a.kind]||'',a.iban||'',balance(id)])]);fmt(ws,[24,22,26,14],[],[3]);X.utils.book_append_sheet(wb,ws,'Konten');
  ws=X.utils.aoa_to_sheet([['Bezeichnung','Art','Darlehensgeber','Betrag / Bausparsumme','Zins %','Rate / Sparrate','Restschuld heute','Guthaben heute','Zinsbindung bis','Restschuld Zinsbindungsende'],...Object.values(S.loans).map(l=>{const i=loanInfo(l);return [l.name,LKIND[l.kind]||'',l.lender||'',i.spar?+l.sum||0:+l.principal||0,i.spar?+l.srate||0:+l.rate||0,i.spar?+l.save||0:+l.pay||0,r2(i.rest||0),i.spar?r2(i.now):'',l.fixEnd||'',i.fixRest!=null?r2(i.fixRest):'']})]);
@@ -2452,7 +2470,8 @@ const A={
  'bud-view':el=>{ui.budView=el.dataset.v;render()},'bud-deep':el=>{ui.budDeep=el.dataset.v==='1';render()},
  'bud-new':el=>budDlg(null,!!el.dataset.mem,!!el.dataset.inc),bud:el=>budDlg(el.dataset.id),
  'acc-new':()=>accDlg(),'acc-edit':el=>accDlg(el.dataset.id),'cat-new':el=>catDlg(null,el.dataset.parent||''),'cat-edit':el=>catDlg(el.dataset.id),
- 'proj-new':()=>projDlg(),'proj-edit':el=>projDlg(el.dataset.id),'proj-show':el=>{ui.f={q:'',acc:'',cat:'',mem:'',pr:el.dataset.id,per:'all'};go('buchungen')},
+ 'proj-new':()=>projDlg(),'proj-edit':el=>projDlg(el.dataset.id),'pdrill':el=>{const m=+el.dataset.m;ui.ym=`${ui.year}-${p2(m+1)}`;ui.f={q:'',acc:'',cat:'',mem:'',pr:el.dataset.id,per:'month'};go('buchungen')},
+ 'proj-show':el=>{ui.f={q:'',acc:'',cat:'',mem:'',pr:el.dataset.id,per:'all'};go('buchungen')},
  'mem-new':()=>memDlg(),'mem-edit':el=>memDlg(el.dataset.id),'rule-new':()=>ruleDlg(),'rule-edit':el=>ruleDlg(el.dataset.id),
  'loan-new':()=>loanDlg(),'loan-edit':el=>loanDlg(el.dataset.id),'loan-open':el=>{if(el.dataset.tab)ui.loanTab=el.dataset.tab;ui.openLoan=el.dataset.id||'';render();scrollTo(0,0)},
  'loan-ck':el=>loanCkDlg(el.dataset.id),'loan-tab':el=>{ui.loanTab=el.dataset.v;render()},
@@ -2512,7 +2531,7 @@ main.addEventListener('mouseup',e=>{const el=e.target;if(el._sel){el._sel=0;e.pr
 main.addEventListener('change',e=>{const el=e.target;
  if(el.dataset.pc!=null){const cat=el.dataset.pc,b=ui.book;const val=el.value.trim()===''?0:parseAmount(el.value);if(isNaN(val)){toast('Bitte eine Zahl eingeben');return}
   const mem=el.dataset.pm||'';let v=famVec(b,cat,mem);if(el.dataset.m==='all')v=v.map(()=>val);else v[+el.dataset.m]=val;
-  savePlanVec(b,cat,v,mem).catch(err=>{console.error(err);toast('Konnte nicht speichern')});return}if(el.dataset.f&&el.dataset.f!=='q'){ui.f[el.dataset.f]=el.value;ui.limit=200;S.sel.clear();if(el.dataset.f==='per'&&el.value==='year')ui.year=+ui.ym.slice(0,4);render()}if(el.dataset.rm){ui.repMem=el.value;render()}if(el.dataset.clq!=null){}if(el.dataset.split){ui.repSplit=el.checked;render()}if(el.dataset.pl){ui.repPlan=el.checked;render()}});
+  savePlanVec(b,cat,v,mem).catch(err=>{console.error(err);toast('Konnte nicht speichern')});return}if(el.dataset.f&&el.dataset.f!=='q'){ui.f[el.dataset.f]=el.value;ui.limit=200;S.sel.clear();if(el.dataset.f==='per'&&el.value==='year')ui.year=+ui.ym.slice(0,4);render()}if(el.dataset.rm){ui.repMem=el.value;render()}if(el.dataset.clq!=null){}if(el.dataset.split){ui.repSplit=el.checked;render()}if(el.dataset.pl){ui.repPlan=el.checked;render()}if(el.dataset.pj){ui.repProj=el.checked;render()}});
 dlg.addEventListener('close',()=>{dlg.innerHTML=''});
 addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEWS.includes(v)&&v!==ui.view){ui.view=v;render()}});
 addEventListener('claude:export',e=>{if(ui.view==='buchungen')e.detail.setRows('#txlist',filtered().map(t=>({Datum:dShort(t.d),Konto:accName(t.acc),Gegenkonto:t.to?accName(t.to):'',Kategorie:catName(t.cat),Personen:t.m.map(memName).join(', '),'Empfänger':t.p,Verwendungszweck:t.t,Betrag:eur(t.a)})))});
