@@ -433,6 +433,7 @@ table.hm tr.pjrow td{font-size:12.5px;padding-top:1px;padding-bottom:3px;border-
 #hdlg .hlist{display:flex;flex-direction:column}
 #hdlg .hlist button{text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 4px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}
 #hdlg .hlist button:hover{background:var(--soft)}#hdlg .hlist small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+.lostpj{margin-top:12px;padding:10px 12px;border:1px solid light-dark(#ecd29b,#6b5730);background:light-dark(#fdf7ea,#2a2418);border-radius:6px}.lostpj p{font-size:13.5px;color:var(--mut);margin:4px 0 6px}
 .rmrow{display:flex;gap:8px;align-items:center}.rmrow input{flex:1;min-width:0}
 .okline{display:block;width:100%;text-align:left;border:1px solid light-dark(#b7e0cf,#2b5a48);background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0);border-radius:8px;padding:9px 14px;margin-bottom:18px;font:inherit;font-weight:500;cursor:pointer}
 .ckhead{border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:16px}
@@ -884,7 +885,8 @@ async function pull(){
  const c=await graph(fileUrl()+'/content');
  if(!c.ok)throw new Error('Datei konnte nicht geladen werden ('+c.status+')');
  let j;try{j=await c.json()}catch(e){throw new Error('Haushaltsbuch.json ist beschädigt – im OneDrive-Versionsverlauf eine ältere Version wiederherstellen.')}
- const base={};for(const k of ['accounts','cats','members','budgets','rules','loans','projects','tx','meta'])if(j[k]&&typeof j[k]==='object')base[k]=j[k];
+ /* keep every collection in the file – also ones this app version does not know yet, so an older version never drops newer data */
+ const base={};for(const [k,v] of Object.entries(j||{}))if(!['app','version','gespeichert'].includes(k)&&v&&typeof v==='object'&&!Array.isArray(v))base[k]=v;
  st.base=base;st.etag=m.eTag;st.by=m.lastModifiedBy?.user?.displayName||'';st.at=m.lastModifiedDateTime;recompute();persist();notify();return true;
 }
 async function upload(){
@@ -996,7 +998,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.83 · 20.12.2026 20:45';
+const APP_VERSION='1.84 · 21.12.2026 09:48';
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1150,6 +1152,9 @@ const clean=t=>({...(t.pr||'pr' in t?{pr:t.pr||null}:{}),d:t.d,a:r2(+t.a),acc:t.
 const projs=(all)=>Object.entries(S.projects||{}).filter(([,x])=>all||!x.done).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||''));
 const projName=id=>S.projects?.[id]?.name||'';
 const isProj=t=>!!(t.pr&&S.projects?.[t.pr]);
+/* bookings whose project is missing in the data (e.g. overwritten by an outdated app version) */
+const lostProjs=()=>{const g={};for(const t of txAll)if(t.pr&&!S.projects?.[t.pr]){const o=g[t.pr]??={id:t.pr,n:0,sum:0,from:t.d,to:t.d,cats:{},ps:{}};o.n++;o.sum+=t.a;if(t.d<o.from)o.from=t.d;if(t.d>o.to)o.to=t.d;if(t.cat)o.cats[t.cat]=(o.cats[t.cat]||0)+1;if(t.p)o.ps[t.p]=(o.ps[t.p]||0)+1}
+ return Object.values(g).map(o=>({...o,cat:Object.entries(o.cats).sort((a,b)=>b[1]-a[1])[0]?.[0]||'',top:Object.entries(o.ps).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])}))};
 const projOpts=(sel,first)=>`<option value="">${first}</option>`+projs(true).filter(([id,x])=>!x.done||id===sel).map(([id,x])=>`<option value="${esc(id)}"${id===sel?' selected':''}>${esc(x.name)}${x.done?' (abgeschlossen)':''}</option>`).join('');
 /* split bookings: one bank movement stored as several bookings sharing a group key g (finanzblick parts: hash ending in /n) */
 const grpKey=t=>t.g||(t.h&&/\/\d+$/.test(t.h)?'h:'+t.h.replace(/\/\d+$/,''):'');
@@ -1256,9 +1261,10 @@ function vUebersicht(){
  const todo=[
   ...(nc?[`<button type="button" class="todo" data-act="nav" data-v="aufraeumen"><b>${nc}</b> Buchungen ${yr} ohne passende Kategorie</button>`]:[]),
   ...(other?[`<button type="button" class="todo" data-act="nav" data-v="pruefen"><b>${other}</b> ${other===1?'Punkt':'Punkte'} im Prüfen</button>`]:[]),
+  ...(lostProjs().length?[`<button type="button" class="todo" data-act="nav" data-v="einstellungen">${lostProjs().length===1?'Ein Projekt fehlt':lostProjs().length+' Projekte fehlen'} – wiederherstellen</button>`]:[]),
   ...due.map(x=>`<button type="button" class="todo" data-act="loan-go" data-id="${esc(x.id)}">Kontobuch ${esc(x.l.name)}: <b>${x.n}</b> ${x.n===1?'Monat':'Monate'} fehlen</button>`),
   ...(C.unchecked&&!C.problems?[`<button type="button" class="todo soft" data-act="nav" data-v="pruefen">${C.unchecked} ${C.unchecked===1?'Konto':'Konten'} nicht mit der Bank abgeglichen</button>`]:[])];
- const hard=nc||other||due.length;
+ const hard=nc||other||due.length||lostProjs().length;
  const todoCard=hard||todo.length?`<div class="todos${hard?'':' calm'}"><span class="todo-h">Zu erledigen</span>${todo.join('')}</div>`
   :`<button type="button" class="okline" data-act="nav" data-v="pruefen">✓ Alles in Ordnung · Kontostände stimmen mit der Bank ›</button>`;
 
@@ -1611,7 +1617,7 @@ function matrix(b,year,mem,sep=true){
  const z=()=>Array(12).fill(0),nz=v=>Math.abs(v)>=0.005;
  const mk=(id,name,sign,key)=>{const o=resM[key]||{};const subs=Object.keys(o).filter(m=>m!=='_all').length?[...mems().filter(([m])=>o[m]).map(([m,x])=>({id,mem:m,name:x.name,v:o[m].map(v=>v*sign),plan:vsum(planVec(b,id,m,year)),pv:planVec(b,id,m,year)})),...(o._all?[{id,mem:'',name:'alle / ohne Person',v:o._all.map(v=>v*sign),plan:0,pv:z()}]:[])]:[];
   const pv=id==='_none'?z():planVec(b,id,mem,year);
-  const pj=Object.entries(resP[key]||{}).map(([pid,w])=>({pid,name:projName(pid)||'Projekt',v:w.map(x=>x*sign)})).sort((a,b)=>a.name.localeCompare(b.name));
+  const pj=Object.entries(resP[key]||{}).map(([pid,w])=>({pid,name:projName(pid)||'Projekt (fehlt)',v:w.map(x=>x*sign)})).sort((a,b)=>a.name.localeCompare(b.name));
   return {id,name,v:(res[key]||z()).map(v=>v*sign),plan:vsum(pv),pv,subs,kids:[],pj}};
  const build=(k,sign)=>tops(b,k).map(([id,c])=>{const ch=kidsOf(id),own=mk(id,c.name,sign,id);if(!ch.length)return own;
   const kids=ch.map(([cid,cc])=>mk(cid,cc.name,sign,cid));if(own.v.some(nz))kids.unshift({...own,name:c.name+' (direkt)',direct:true,plan:0,pv:z()});
@@ -1889,7 +1895,7 @@ function vEinstellungen(){
  <section><h3>Konten <small><button class="btn" data-act="acc-new">+ Konto</button></small></h3><div class="list">${Object.entries(S.accounts).sort(byOrd).map(([id,a])=>`<div class="row" data-act="acc-edit" data-id="${esc(id)}"><div class="main"><b>${esc(a.name)}${a.arch?' <span class="tag">archiviert</span>':''}</b><small>${AKIND[a.kind]||''}${a.iban?' · '+esc(a.iban):''}</small></div><div class="amt">${eur(balance(id))}</div></div>`).join('')}</div></section>
  <section><h3>Kategorien · ${BOOKS[b]} <small><button class="btn ghost" data-act="cat-fold">${ui.catFold?'Unterkategorien zeigen':'Nur Hauptkategorien'}</button><button class="btn" data-act="cat-new">+ Kategorie</button></small></h3><p class="mut" style="font-size:13.5px;margin:0 0 6px">Gebucht wird auf Kategorien ohne Unterkategorien. Budgets und Berichte gehen auch auf Oberkategorien. <b>Sortieren:</b> am Griff <span class="dragh-i">⠿</span> ziehen – zwischen zwei Zeilen loslassen ordnet um, auf der Mitte einer Hauptkategorie loslassen macht sie zur Unterkategorie.</p><div class="list catl">${['out','in'].map(k=>`<div class="dhead">${k==='in'?'Einnahmen':'Ausgaben'}</div>`+tops(b,k).map(([id,c])=>{const ch=kidsOf(id),direct=ch.length?txAll.filter(t=>t.cat===id).length:0;
   return `<div class="row" data-act="cat-edit" data-id="${esc(id)}" data-cid="${esc(id)}"><span class="dragh" data-act="drag" title="Ziehen zum Sortieren" aria-hidden="true">⠿</span><div class="main"><b><i class="dot" style="background:${catColor(id)}"></i>${esc(c.name)}${direct?` <span class="tag" style="background:#fdecea;color:#c1121f">${direct} direkt gebucht</span>`:''}</b>${ch.length?`<small>${ch.length} Unterkategorien</small>`:''}</div><button type="button" class="btn ghost sm" data-act="cat-new" data-parent="${esc(id)}" title="Unterkategorie anlegen">+ Unter</button></div>`+(ui.catFold?'':ch.map(([cid,cc])=>`<div class="row sub" data-act="cat-edit" data-id="${esc(cid)}" data-cid="${esc(cid)}"><span class="dragh" data-act="drag" title="Ziehen zum Sortieren" aria-hidden="true">⠿</span><div class="main"><b><i class="dot" style="background:${catColor(cid)}"></i>${esc(cc.name)}</b></div></div>`).join(''))}).join('')).join('')}</div><p class="mut" style="font-size:14px">Oben zwischen Familie und Gewerbe wechseln, um die anderen Kategorien zu sehen.</p></section>
- <section><h3>Projekte <small><button class="btn" data-act="proj-new">+ Projekt</button></small></h3><p class="mut" style="font-size:13.5px;margin:0 0 6px">Ein Projekt fasst Buchungen über Kategorien hinweg zusammen, z.&nbsp;B. „Garagensanierung“. ${info('i-projekt')}</p><div class="list">${projs(true).map(([id,x])=>{const T=txAll.filter(t=>t.pr===id&&!t.to),sum=T.reduce((a,t)=>a+t.a,0);return `<div class="row" data-act="proj-edit" data-id="${esc(id)}"><div class="main"><b><i class="dot" style="background:${okColor(x.color)}"></i>${esc(x.name)}${x.done?' <span class="tag">abgeschlossen</span>':''}</b><small>${T.length} Buchungen${T.length?' · '+eur(sum):''}${+x.budget?' · Budget '+eur0(+x.budget):''}</small></div></div>`}).join('')||'<div class="empty">Noch keine Projekte.</div>'}</div></section>
+ <section><h3>Projekte <small><button class="btn" data-act="proj-new">+ Projekt</button></small></h3><p class="mut" style="font-size:13.5px;margin:0 0 6px">Ein Projekt fasst Buchungen über Kategorien hinweg zusammen, z.&nbsp;B. „Garagensanierung“. ${info('i-projekt')}</p><div class="list">${projs(true).map(([id,x])=>{const T=txAll.filter(t=>t.pr===id&&!t.to),sum=T.reduce((a,t)=>a+t.a,0);return `<div class="row" data-act="proj-edit" data-id="${esc(id)}"><div class="main"><b><i class="dot" style="background:${okColor(x.color)}"></i>${esc(x.name)}${x.done?' <span class="tag">abgeschlossen</span>':''}</b><small>${T.length} Buchungen${T.length?' · '+eur(sum):''}${+x.budget?' · Budget '+eur0(+x.budget):''}</small></div></div>`}).join('')||'<div class="empty">Noch keine Projekte.</div>'}</div>${(()=>{const L=lostProjs();return L.length?`<div class="lostpj"><b>⚠ ${L.length===1?'Ein Projekt fehlt':L.length+' Projekte fehlen'}</b><p>Diese Buchungen sind einem Projekt zugeordnet, das in den Daten nicht mehr existiert – vermutlich hat ein Gerät mit einer älteren App-Version gespeichert. Projekt wieder anlegen (Name, Farbe, Budget), dann ist alles wie vorher.</p>${L.map(o=>`<div class="row" data-act="proj-edit" data-id="${esc(o.id)}"><div class="main"><b>${o.n} Buchungen · ${eur(o.sum)}</b><small>${dShort(o.from)} – ${dShort(o.to)}${o.cat?' · meist '+esc(catName(o.cat)):''}${o.top.length?' · '+o.top.map(esc).join(', '):''}</small></div><button class="btn pri sm">Wiederherstellen</button></div>`).join('')}</div>`:''})()}</section>
  <section><h3>Personen <small><button class="btn" data-act="mem-new">+ Person</button></small></h3><div class="list">${mems().map(([id,m])=>`<div class="row" data-act="mem-edit" data-id="${esc(id)}"><div class="main"><b><i class="dot" style="background:${okColor(m.color)}"></i>${esc(m.name)}</b></div></div>`).join('')}</div></section>
  <section><h3>Automatische Zuordnung <small><button class="btn" data-act="rule-new">+ Regel</button></small></h3><p class="mut" style="font-size:14px;margin-top:0">Enthält Empfänger oder Verwendungszweck den Suchtext, wird die Kategorie beim Import automatisch gesetzt. ${info('i-regel')}</p><div class="list">${rules.map(([id,r])=>`<div class="row" data-act="rule-edit" data-id="${esc(id)}"><div class="main"><b>„${esc(r.k)}" → ${esc(catPath(r.cat))}</b><small>${BOOKS[S.cats[r.cat]?.b]||''}${r.m?.length?' · '+r.m.map(memName).map(esc).join(', '):''}</small></div></div>`).join('')||'<p class="mut">Noch keine Regeln.</p>'}</div></section>
  <section><h3>Hilfe</h3><p class="mut" style="font-size:14px;margin:0 0 8px">Auf jeder Seite öffnet <span class="hlp" aria-hidden="true" style="pointer-events:none">?</span> die Hilfe zu dieser Seite; die kleinen <span class="ifo" aria-hidden="true" style="pointer-events:none">i</span> erklären einzelne Funktionen.</p><div class="filters"><button class="btn" data-act="help" data-v="index">Alle Hilfethemen</button><label class="chk"><input type="checkbox" data-act="info-tog"${noInfo()?'':' checked'}> Info-Symbole <span class="ifo" aria-hidden="true" style="pointer-events:none">i</span> anzeigen</label></div></section>
@@ -2180,10 +2186,12 @@ function catDlg(id,parent){
   onDel:id&&(async()=>{for(const [kid,kc] of kidsOf(id))await setDoc('cats',kid,{...kc,parent:''});return delDoc('cats',id)})});
 }
 function projDlg(id){
- const x=id?S.projects[id]:{color:COLORS[(Object.keys(S.projects||{}).length+3)%COLORS.length]};
- formDlg({title:id?'Projekt bearbeiten':'Neues Projekt',val:{...x,budget:x.budget||'',done:x.done?'1':''},fields:[{k:'name',label:'Name',req:1},{k:'color',label:'Farbe',type:'color'},{k:'budget',label:'Budget gesamt in € (optional)',type:'num'},{k:'note',label:'Notiz (optional)'},{k:'done',label:'Status',type:'select',opts:[['','aktiv – bei neuen Buchungen auswählbar'],['1','abgeschlossen – nur noch in Berichten']]}],
+ /* an id without project = bookings still point to a project that is missing in the data: re-create it under the same id */
+ const lost=id&&!S.projects?.[id];
+ const x=id&&!lost?S.projects[id]:{color:COLORS[(Object.keys(S.projects||{}).length+3)%COLORS.length]};
+ formDlg({title:lost?'Projekt wiederherstellen':id?'Projekt bearbeiten':'Neues Projekt',val:{...x,budget:x.budget||'',done:x.done?'1':''},fields:[{k:'name',label:'Name',req:1},{k:'color',label:'Farbe',type:'color'},{k:'budget',label:'Budget gesamt in € (optional)',type:'num'},{k:'note',label:'Notiz (optional)'},{k:'done',label:'Status',type:'select',opts:[['','aktiv – bei neuen Buchungen auswählbar'],['1','abgeschlossen – nur noch in Berichten']]}],
   onSave:v=>v.name?setDoc('projects',id||uid(),{name:v.name.trim(),color:okColor(v.color),budget:+v.budget||0,note:(v.note||'').trim(),done:!!v.done}):'Bitte einen Namen eingeben',
-  onDel:id&&(async()=>{const n=txAll.filter(t=>t.pr===id).length;if(n&&!confirm(`${n} Buchungen sind diesem Projekt zugeordnet. Projekt trotzdem löschen? Die Buchungen bleiben, nur die Zuordnung entfällt.`))return false;
+  onDel:id&&!lost&&(async()=>{const n=txAll.filter(t=>t.pr===id).length;if(n&&!confirm(`${n} Buchungen sind diesem Projekt zugeordnet. Projekt trotzdem löschen? Die Buchungen bleiben, nur die Zuordnung entfällt.`))return false;
    const g={};for(const t of txAll)if(t.pr===id)(g[t.d.slice(0,7)]??={})[t.id]={pr:null};for(const ym in g)await writeItems(ym,g[ym]);return delDoc('projects',id)})});
 }
 function memDlg(id){
