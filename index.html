@@ -513,6 +513,44 @@ td.hasn{position:relative}td.hasn::after{content:'';position:absolute;top:2px;ri
 #dropz div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:28px 40px;border:3px dashed #fff;border-radius:16px;background:var(--p);color:#fff;font-size:42px}#dropz b{font-size:19px;font-weight:500}#dropz small{font-size:14px;opacity:.85}
 .famt{max-width:170px}
 .ptab tr.sumr .pin input::placeholder{color:var(--ink);opacity:.62;font-weight:600}.ptab tr.sumr .pin input:focus::placeholder{opacity:.3}.sumv{color:var(--ink);opacity:.7}
+.prhead{display:none}
+@media print{
+ /* classic accounting print: portrait, black on white, thin rules; wide tables (plan/deviation columns) switch to landscape */
+ @page{size:A4 portrait;margin:11mm 9mm 12mm}
+ @page wide{size:A4 landscape;margin:10mm 9mm}
+ body.prl main{page:wide}
+ html,body{background:#fff!important;color:#000!important}
+ body{font-family:"Helvetica Neue",Arial,sans-serif!important}
+ header,#fab,#toast,#verbar,#syncbadge,.filters,.segc,.mnav,.hlp,.ifo,.kpis,main>.top,.banner,.tabs,nav,#dlg,#hdlg{display:none!important}
+ main{padding:0!important;margin:0!important;max-width:none!important}
+ .prhead{display:block;margin:0 0 4mm;padding-bottom:2mm;border-bottom:1.2pt solid #000}
+ .prhead div{display:flex;justify-content:space-between;align-items:baseline}.prhead b{font-size:12.5pt;font-weight:700;color:#000}.prhead span{font-size:8.5pt;color:#000}.prhead small{display:block;font-size:7pt;color:#444;margin-top:1mm}
+ .card{box-shadow:none!important;border:0!important;padding:0!important;margin:0 0 4mm!important;background:#fff!important;border-radius:0!important}
+ .scroll{overflow:visible!important;max-height:none!important}
+ table.hm{width:100%!important;border-collapse:collapse!important;border-spacing:0!important;table-layout:auto}
+ table.hm th,table.hm td,table.hm td *{font-size:6.9pt!important;line-height:1.2!important;color:#000!important;font-variant-numeric:tabular-nums}
+ table.hm th,table.hm td{padding:.55mm 1mm!important;background:none!important;background-color:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;position:static!important;height:auto!important;font-weight:400!important}
+ table.hm td::before,table.hm td::after{display:none!important}
+ table.hm td:not(:first-child),table.hm th:not(:first-child){text-align:right!important;white-space:nowrap}
+ table.hm td:first-child,table.hm th:first-child{max-width:44mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left!important}
+ table.hm thead th{font-weight:700!important;border-bottom:.8pt solid #000!important;padding-bottom:.8mm!important}
+ table.hm thead{display:table-header-group}table.hm tr{break-inside:avoid}
+ table.hm .dot,table.hm .vd::before{display:none!important}
+ table.hm td.z{color:transparent!important}
+ table.hm tr.grp td{font-weight:700!important;text-transform:uppercase;letter-spacing:.04em;padding-top:2.2mm!important;border-bottom:.4pt solid #000!important}
+ table.hm tr.par td{font-weight:700!important;border-top:.3pt solid #bbb!important}
+ table.hm tr.kid td:first-child{padding-left:4mm!important}
+ table.hm tr.kid td{color:#222!important}
+ table.hm tr.tot td{font-weight:700!important;border-top:.6pt solid #000!important}
+ table.hm tr.res td{font-weight:700!important;border-top:.6pt solid #000!important;border-bottom:2.2pt double #000!important}
+ table.hm tr.prow td,table.hm tr.drow td,table.hm tr.vrow td,table.hm tr.pjrow td{font-style:italic;color:#555!important;font-size:6.3pt!important}
+ table.hm .vd{background:none!important;border:0!important;padding:0!important;font-size:6.3pt!important}
+ table.hm .neg{color:#000!important}
+ .note2{font-size:6.5pt!important;color:#444!important;margin-top:2mm!important}
+ .taxc,.fxc{break-inside:avoid-page}
+ .wealth .kpis{display:flex!important}
+ a{color:inherit;text-decoration:none}
+}
 .rmrow{display:flex;gap:8px;align-items:center}.rmrow input{flex:1;min-width:0}
 .okline{display:block;width:100%;text-align:left;border:1px solid light-dark(#b7e0cf,#2b5a48);background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0);border-radius:8px;padding:9px 14px;margin-bottom:18px;font:inherit;font-weight:500;cursor:pointer}
 .ckhead{border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:16px}
@@ -1108,7 +1146,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.107 · 22.12.2026 12:59';
+const APP_VERSION='1.111 · 22.12.2026 13:23';
 const APP_BUILD=+(APP_VERSION.match(/^1\.(\d+)/)||[])[1]||0;window.HHB_BUILD=APP_BUILD;
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
@@ -1874,9 +1912,13 @@ function vAuswertung(){
    ${open?`<div class="cr-d">${r.kids.length?`<div class="subs">${r.kids.filter(k=>nz(s(k.v))).sort((a,b)=>s(b.v)-s(a.v)).map(k=>`<span class="mem" style="--c:${col}">${esc(k.name)} <b>${eur0(s(k.v))}</b></span>`).join('')}</div>`:''}<div class="mgrid">${r.v.map((v,i)=>`<button type="button" class="mc${nz(v)?'':' z'}" data-act="drill" data-cat="${esc(r.id)}" data-m="${i}"><small>${MON[i]}</small><b>${nz(v)?eur0(v):'–'}</b></button>`).join('')}</div>${r.subs.length?`<div class="subs">${r.subs.map(x=>`<span class="mem" style="--c:${okColor(S.members[x.mem]?.color)}">${esc(x.name)} <b>${eur0(s(x.v))}</b></span>`).join('')}</div>`:''}</div>`:''}</div>`}).join('');
  };
  const graf=`${chart}${wealthChart(+y)}<div class="grid2 rep"><div class="card"><h3>Ausgaben <small>${eur0(tOut)}</small></h3>${catList(M.outs,false)}</div><div class="card"><h3>Einnahmen <small>${eur0(tIn)}</small></h3>${catList(M.ins,true)}</div></div>`;
- return `<div class="top"><h2>Bericht ${BOOKS[b]}</h2>${ynav(y)}</div>
+ /* print header: what is shown, with the active filters */
+ const VT={eur:'Einnahmen-Überschuss-Rechnung',plan:'Plan / Ist',grafik:'Monatsverlauf und Vermögen',steuer:b==='gew'?'Einnahmen-Überschuss-Rechnung (Anlage EÜR)':'Steuer-Merkliste'}[view]||'Bericht';
+ const pf=[deep?'mit Unterkategorien':'nur Oberkategorien',ui.repMem?'Person: '+memName(ui.repMem):'alle Personen',...(view==='eur'?[sep?'Projekte getrennt':(anyProj?'Projekte in den Kategorien':''),showPl?'mit Plan und Abweichung':'',showPv?'mit Vorjahr':'',ui.repSplit&&!ui.repMem?'nach Personen aufgeteilt':'']:[])].filter(Boolean);
+ const prh=`<div class="prhead"><div><b>${esc(VT)} ${y}</b><span>${esc(S.settings?.appName||'Haushaltsbuch')} · ${BOOKS[b]}</span></div><small>${esc(pf.join(' · '))}${mcount&&mcount<12&&view!=='steuer'?` · Stand ${esc(dShort(today()))}, Monate ab ${MON[mcount]} noch offen`:''} · gedruckt am ${esc(dShort(today()))}</small></div>`;
+ return `${prh}<div class="top"><h2>Bericht ${BOOKS[b]}</h2>${ynav(y)}</div>
  <div class="kpis slim"><div class="kpi"><span>Einnahmen ${y}</span><b class="pos">${eur0(tIn)}</b></div><div class="kpi"><span>Ausgaben ${y}</span><b class="neg">${eur0(tOut)}</b>${sep&&nz(tPrj)?`<small>davon Projekte ${eur0(tPrj)}</small>`:''}</div><div class="kpi hero"><span>${res>=0?'Überschuss':'Fehlbetrag'}</span><b>${eur0(res)}</b></div><div class="kpi"><span>${b==='gew'?'Gewinnmarge':'Sparquote'}</span><b>${tIn>0?Math.round(rate*100)+' %':'–'}</b>${sep&&nz(tPrj)&&tIn>0?`<small>ohne Projekte ${Math.round((tIn-tRun)/tIn*100)} %</small>`:''}</div></div>
- <div class="filters rfil"><div class="segc"><button data-act="rep-view" data-v="eur" aria-pressed="${view==='eur'}">EÜR</button><button data-act="rep-view" data-v="plan" aria-pressed="${view==='plan'}">Plan / Ist</button><button data-act="rep-view" data-v="grafik" aria-pressed="${view==='grafik'}">Grafik</button><button data-act="rep-view" data-v="steuer" aria-pressed="${view==='steuer'}">Steuer</button></div><div class="segc" title="Berichtstiefe"><button data-act="rep-depth" data-v="ober" aria-pressed="${!deep}">Oberkategorien</button><button data-act="rep-depth" data-v="alle" aria-pressed="${deep}">mit Unterkategorien</button></div><select id="f-rm" data-rm="1" aria-label="Person">${memOpts(ui.repMem,'Alle Personen')}</select>${anyProj?`<label class="chk btn" title="Projektbuchungen nicht in ihrer Kategorie, sondern in einem eigenen Block zeigen"><input type="checkbox" id="f-pj" data-pj="1"${ui.repProj!==false?' checked':''}> Projekte getrennt</label>${info('i-projtrenn')}`:''}${view==='eur'&&hasPlan?`<label class="chk btn"><input type="checkbox" id="f-pl" data-pl="1"${ui.repPlan?' checked':''}> Plan zeigen</label>${info('i-plan')}`:''}${view==='eur'?`<label class="chk btn"><input type="checkbox" id="f-pv" data-pv="1"${ui.repPrev?' checked':''}> Vorjahr</label>`:''}${view==='eur'&&!ui.repMem?`<label class="chk btn"><input type="checkbox" id="f-split" data-split="1"${ui.repSplit?' checked':''}> nach Personen</label>`:''}<button class="btn" data-act="xlsx">Excel</button></div>
+ <div class="filters rfil"><div class="segc"><button data-act="rep-view" data-v="eur" aria-pressed="${view==='eur'}">EÜR</button><button data-act="rep-view" data-v="plan" aria-pressed="${view==='plan'}">Plan / Ist</button><button data-act="rep-view" data-v="grafik" aria-pressed="${view==='grafik'}">Grafik</button><button data-act="rep-view" data-v="steuer" aria-pressed="${view==='steuer'}">Steuer</button></div><div class="segc" title="Berichtstiefe"><button data-act="rep-depth" data-v="ober" aria-pressed="${!deep}">Oberkategorien</button><button data-act="rep-depth" data-v="alle" aria-pressed="${deep}">mit Unterkategorien</button></div><select id="f-rm" data-rm="1" aria-label="Person">${memOpts(ui.repMem,'Alle Personen')}</select>${anyProj?`<label class="chk btn" title="Projektbuchungen nicht in ihrer Kategorie, sondern in einem eigenen Block zeigen"><input type="checkbox" id="f-pj" data-pj="1"${ui.repProj!==false?' checked':''}> Projekte getrennt</label>${info('i-projtrenn')}`:''}${view==='eur'&&hasPlan?`<label class="chk btn"><input type="checkbox" id="f-pl" data-pl="1"${ui.repPlan?' checked':''}> Plan zeigen</label>${info('i-plan')}`:''}${view==='eur'?`<label class="chk btn"><input type="checkbox" id="f-pv" data-pv="1"${ui.repPrev?' checked':''}> Vorjahr</label>`:''}${view==='eur'&&!ui.repMem?`<label class="chk btn"><input type="checkbox" id="f-split" data-split="1"${ui.repSplit?' checked':''}> nach Personen</label>`:''}<button class="btn" data-act="xlsx">Excel</button><button class="btn" data-act="print" title="Drucken oder als PDF speichern – so wie gerade gefiltert">Drucken / PDF</button></div>
  ${ui.repPrev&&view==='eur'&&!hasPrevY?`<div class="banner"><span>Für <b>${y-1}</b> gibt es keine Buchungen – die Vorjahreszeilen erscheinen, sobald Daten aus ${y-1} da sind (z. B. über den finanzblick- oder Kontoauszug-Import).</span></div>`:''}${view==='steuer'?vSteuer(+y):view==='plan'?plan:view==='grafik'?graf:eurTbl}${view==='eur'&&!sep?pjCard:''}
  <p class="mut note2">Umbuchungen zwischen eigenen Konten zählen nicht.</p>`;
 }
@@ -2151,7 +2193,7 @@ const HELP={
 <li><b>Vorjahr</b> zeigt unter jeder Kategorie das Vorjahr und die Veränderung (verglichen bis zum aktuellen Monat).</li>
 <li><b>Grafik</b> enthält auch die <b>Vermögensentwicklung</b>: Konten + Bausparguthaben − Restschulden am Ende jedes Monats.</li>
 <li><b>Steuer</b>: Merkliste für die Steuererklärung bzw. EÜR fürs Gewerbe.</li>
-<li><b>Excel</b> exportiert den Bericht.</li></ul>`,rel:['i-plan','i-projtrenn','i-tax','i-rm']},
+<li><b>Excel</b> exportiert den Bericht, <b>Drucken / PDF</b> druckt ihn im Querformat genau so, wie er gerade gefiltert ist (Tiefe, Person, Plan, Vorjahr, Projekte) – im Druckdialog „Als PDF speichern“ wählen. Mit „Oberkategorien“ passt die EÜR meist auf eine Seite.</li></ul>`,rel:['i-plan','i-projtrenn','i-tax','i-rm']},
  darlehen:{t:'Darlehen & Bausparen',b:`<p>Übersicht über alle Darlehen und Bausparverträge mit Restschuld bzw. Guthaben, Fortschritt und Eckdaten. Antippen öffnet die Detailseite mit Kontobuch, Jahresübersicht und Sondertilgungen.</p>
 <p>Darlehen sind bewusst <b>nicht mit den Buchungen verbunden</b>: Die Raten laufen als normale Ausgaben über den Kontoimport (Kategorie Wohnen › Hausfinanzierung bzw. Bauspardarlehen). Auf der Darlehen-Seite führst du zusätzlich das Kontobuch der Bank.</p>`,rel:['kontobuch','i-bauspar']},
  kontobuch:{t:'Darlehen im Detail',b:`<p>Die <b>Kontobuch</b>-Ansicht ist das Konto des Darlehens wie bei der Bank. Plus = Schuld steigt (Auszahlung, Zinsen, Gebühren), Minus = Schuld sinkt (Rate, Sondertilgung). Bei Bausparverträgen: Plus = Guthaben steigt.</p>
@@ -3242,7 +3284,7 @@ const A={
  'proj-new':()=>projDlg(),'proj-edit':el=>projDlg(el.dataset.id),'pdrill':el=>{const m=+el.dataset.m;ui.ym=`${ui.year}-${p2(m+1)}`;ui.f={q:'',acc:'',cat:'',mem:'',pr:el.dataset.id,per:'month'};go('buchungen')},
  'proj-show':el=>{ui.f={q:'',acc:'',cat:'',mem:'',pr:el.dataset.id,per:'all'};go('buchungen')},
  'mem-new':()=>memDlg(),'mem-edit':el=>memDlg(el.dataset.id),'rule-new':()=>ruleDlg(),'rule-edit':el=>ruleDlg(el.dataset.id),
- 'loan-new':()=>loanDlg(),'help':el=>helpShow(el.dataset.v),'qa':()=>qaOpen(),
+ 'loan-new':()=>loanDlg(),'help':el=>helpShow(el.dataset.v),'print':()=>{document.body.classList.add('printing');document.body.classList.toggle('prl',(document.querySelector('main table.hm thead tr')?.children.length||0)>16);setTimeout(()=>{try{window.print()}catch(e){toast('Drucken ist hier nicht möglich – bitte die App im Browser öffnen')}document.body.classList.remove('printing')},60)},'qa':()=>qaOpen(),
  'bulk-st':()=>{formDlg({title:`Steuer für ${S.sel.size} Buchungen`,help:'i-tax',val:{st:''},fields:[{k:'st',label:'Steuerlich relevant als (leer = nicht relevant)',type:'select',opts:[['','– nicht relevant –'],...TAX]}],onSave:async v=>{const sn=snapTx([...S.sel]),nn=S.sel.size;const g={};for(const id of S.sel){const t=txAll.find(x=>x.id===id);if(t&&!t.to)(g[t.d.slice(0,7)]??={})[id]={st:v.st||null}}for(const ym in g)await writeItems(ym,g[ym]);toast(`${nn} Buchungen geändert`,undoTx(sn));S.sel.clear();schedule()}})},
  'tax-sug':async el=>{const k=el.dataset.v,L=taxSuggest(+ui.year).filter(x=>x.k===k);const g={};for(const x of L)(g[x.t.d.slice(0,7)]??={})[x.t.id]={st:k};for(const ym in g)await writeItems(ym,g[ym]);toast(`${L.length} Buchungen als „${taxName(k)}“ markiert`)},
  'tax-xlsx':()=>taxXlsx(+ui.year),'tax-open':el=>{ui.taxOpen={...(ui.taxOpen||{}),[el.dataset.v]:!ui.taxOpen?.[el.dataset.v]};render()},
