@@ -512,6 +512,7 @@ td.hasn{position:relative}td.hasn::after{content:'';position:absolute;top:2px;ri
 #dropz{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgb(113 75 103/.35);backdrop-filter:blur(2px);pointer-events:none}
 #dropz div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:28px 40px;border:3px dashed #fff;border-radius:16px;background:var(--p);color:#fff;font-size:42px}#dropz b{font-size:19px;font-weight:500}#dropz small{font-size:14px;opacity:.85}
 .famt{max-width:170px}
+.ptab tr.sumr .pin input::placeholder{color:var(--ink);opacity:.62;font-weight:600}.ptab tr.sumr .pin input:focus::placeholder{opacity:.3}.sumv{color:var(--ink);opacity:.7}
 .rmrow{display:flex;gap:8px;align-items:center}.rmrow input{flex:1;min-width:0}
 .okline{display:block;width:100%;text-align:left;border:1px solid light-dark(#b7e0cf,#2b5a48);background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0);border-radius:8px;padding:9px 14px;margin-bottom:18px;font:inherit;font-weight:500;cursor:pointer}
 .ckhead{border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:16px}
@@ -1107,7 +1108,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.106 · 21.12.2026 21:22';
+const APP_VERSION='1.107 · 22.12.2026 12:59';
 const APP_BUILD=+(APP_VERSION.match(/^1\.(\d+)/)||[])[1]||0;window.HHB_BUILD=APP_BUILD;
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
@@ -1725,16 +1726,19 @@ function vBudgetTable(tog,copyBan=''){
  const ist={};for(const r of [...M.ins,...M.outs]){ist[r.id]=vsum(r.v);for(const k of r.kids)ist[k.id]=vsum(k.v)}
  const curM=y===+today().slice(0,4)?+today().slice(5,7):12;
  ui.ptPers??={};
- const inputs=(id,mem,name,v)=>{const uni=v.every(x=>x===v[0]),k=esc(id)+(mem?'~'+esc(mem):''),dm=mem?` data-pm="${esc(mem)}"`:'';
+ /* dv: no own budget on this row – show the sum of subcategories/persons in grey; typing a value sets an own frame */
+ const inputs=(id,mem,name,v,dv)=>{const uni=v.every(x=>x===v[0]),k=esc(id)+(mem?'~'+esc(mem):''),dm=mem?` data-pm="${esc(mem)}"`:'',du=dv&&dv.every(x=>x===dv[0]);
   const nt=sl=>noteOf(b,y,id,mem,sl),cell=(sl,inner)=>{const n=nt(sl);return `<td class="pin${n?' hasn':''}"${n?` title="${esc(n)}"`:''}>${inner}</td>`};
-  return cell('r',`<input id="pt-${k}-a" data-pc="${esc(id)}"${dm} data-m="all" inputmode="decimal" value="${uni?fIn(v[0]):''}" placeholder="${uni?'':'versch.'}" aria-label="${esc(name)} je Monat">`)
-  +v.map((x,i)=>cell(String(i),`<input id="pt-${k}-${i}" data-pc="${esc(id)}"${dm} data-m="${i}" inputmode="decimal" value="${fIn(x)}" aria-label="${esc(name)} ${MONL[i]}">`)).join('')};
+  return cell('r',`<input id="pt-${k}-a" data-pc="${esc(id)}"${dm} data-m="all" inputmode="decimal" value="${dv?'':uni?fIn(v[0]):''}" placeholder="${dv?(du?fIn(dv[0]):'versch.'):uni?'':'versch.'}" aria-label="${esc(name)} je Monat">`)
+  +v.map((x,i)=>cell(String(i),`<input id="pt-${k}-${i}" data-pc="${esc(id)}"${dm} data-m="${i}" inputmode="decimal" value="${dv?'':fIn(x)}"${dv&&dv[i]?` placeholder="${fIn(dv[i])}"`:''} aria-label="${esc(name)} ${MONL[i]}">`)).join('')};
  const row=(id,name,lvl,col,hasKids)=>{const v=famVec(b,id),t=vsum(v),is=ist[id]||0,mv=memVec(b,id),mt=vsum(mv);
   const kidsSum=hasKids?kidsOf(id).reduce((a,[k])=>a+vsum(famVec(b,k))+vsum(memVec(b,k)),0):0;
+  /* derived plan when the row has no own budget: subcategories (each own or its persons), else persons */
+  let dv=null,dl='';if(!t){if(hasKids&&kidsSum){dv=Array(12).fill(0);for(const [k] of kidsOf(id)){const f=famVec(b,k),u=vsum(f)?f:memVec(b,k);u.forEach((x,i)=>dv[i]+=x)}dl='Summe der Unterkategorien'}else if(!hasKids&&mt){dv=mv;dl='Summe der Personen'}}
   const pm=ui.ptPm||'some',withMem=mems().filter(([m])=>ui.ptPers[id]||(pm!=='off'&&vsum(famVec(b,id,m)))||(pm==='all'&&!hasKids)||Object.keys(S.bnotes?.[nKey(b,y,id,m)]||{}).length&&pm!=='off');
-  return `<tr class="${lvl?'kid':hasKids&&deep?'par':''}"><td title="${esc(catPath(id))}"><span class="ptn">${lvl?'':`<i class="dot" style="background:${col}"></i>`}${esc(name)}</span>${hasKids?'':`<button type="button" class="ptp" data-act="pt-pers" data-id="${esc(id)}" title="${ui.ptPers[id]?'Personenzeilen ausblenden':'Budget je Person planen'}">${ui.ptPers[id]?'−':'+'} Person</button>`}</td>
-  ${inputs(id,'',name,v)}
-  <td class="tt">${t?eur0(t):'–'}${hasKids&&kidsSum?`<small class="mut" style="display:block;font-weight:400" title="Summe der Budgets der Unterkategorien und ihrer Personen">davon ${eur0(kidsSum)}${t&&kidsSum>t+0.005?' ⚠':''}</small>`:''}${mt?`<small class="mut" style="display:block;font-weight:400">Personen ${eur0(mt)}${t&&mt>t+0.005?' ⚠':''}</small>`:''}</td>
+  return `<tr class="${lvl?'kid':hasKids&&deep?'par':''}${dv?' sumr':''}"><td title="${esc(catPath(id))}"><span class="ptn">${lvl?'':`<i class="dot" style="background:${col}"></i>`}${esc(name)}</span>${hasKids?'':`<button type="button" class="ptp" data-act="pt-pers" data-id="${esc(id)}" title="${ui.ptPers[id]?'Personenzeilen ausblenden':'Budget je Person planen'}">${ui.ptPers[id]?'−':'+'} Person</button>`}</td>
+  ${inputs(id,'',name,v,dv)}
+  <td class="tt">${t?eur0(t):dv?`<span class="sumv" title="${dl} – ein eigener Betrag in der Zeile wird zum Rahmen">${eur0(vsum(dv))}</span><small class="mut" style="display:block;font-weight:400">Σ ${dl.replace('Summe der ','')}</small>`:'–'}${t&&hasKids&&kidsSum?`<small class="mut" style="display:block;font-weight:400" title="Summe der Budgets der Unterkategorien und ihrer Personen">davon ${eur0(kidsSum)}${t&&kidsSum>t+0.005?' ⚠':''}</small>`:''}${mt&&t?`<small class="mut" style="display:block;font-weight:400">Personen ${eur0(mt)}${t&&mt>t+0.005?' ⚠':''}</small>`:''}</td>
   <td class="mut">${is?eur0(is):'–'}</td><td class="mut">${is?eur0(is/curM):'–'}</td></tr>`
   +withMem.map(([m,x])=>{const pv=famVec(b,id,m),pt=vsum(pv);return `<tr class="kid pmem"><td><span class="ptn"><i class="dot" style="background:${okColor(x.color)}"></i>${esc(x.name)}</span></td>${inputs(id,m,name+' '+x.name,pv)}<td class="tt">${pt?eur0(pt):'–'}</td><td></td><td></td></tr>`}).join('')};
  const block=(k,label)=>{let h=`<tr class="grp"><td colspan="18">${label}</td></tr>`;
