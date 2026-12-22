@@ -442,7 +442,7 @@ table.hm tr.pjrow td{font-size:12.5px;padding-top:1px;padding-bottom:3px;border-
 .setnav small{font-size:12.5px;color:var(--mut);font-weight:400}.setnav small.neg{color:var(--red)}
 .set.tabbed{display:block;max-width:820px}.set.tabbed .filters{flex-wrap:wrap;overflow:visible}
 .set.tabbed>section{display:none;background:var(--card);border-radius:10px;padding:16px 18px;margin-bottom:18px}
-.set.tabbed[data-tab=konten]>section[data-sk=konten],.set.tabbed[data-tab=kat]>section[data-sk=kat],.set.tabbed[data-tab=pp]>section[data-sk=pp],.set.tabbed[data-tab=regeln]>section[data-sk=regeln],.set.tabbed[data-tab=daten]>section[data-sk=daten],.set.tabbed[data-tab=allg]>section[data-sk=allg]{display:block}
+.set.tabbed[data-tab=konten]>section[data-sk=konten],.set.tabbed[data-tab=kat]>section[data-sk=kat],.set.tabbed[data-tab=pp]>section[data-sk=pp],.set.tabbed[data-tab=regeln]>section[data-sk=regeln],.set.tabbed[data-tab=daten]>section[data-sk=daten],.set.tabbed[data-tab=allg]>section[data-sk=allg],.set.tabbed[data-tab=ablage]>section[data-sk=ablage]{display:block}
 @media(max-width:760px){.setwrap{grid-template-columns:minmax(0,1fr);gap:12px}
  .setnav{position:static;flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px;scrollbar-width:none}
  .setnav button{flex:none;white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;background:var(--sheet)}
@@ -552,9 +552,12 @@ td.hasn{position:relative}td.hasn::after{content:'';position:absolute;top:2px;ri
  a{color:inherit;text-decoration:none}
 }
 #tf-attw.ask{padding:8px 10px;border-radius:8px;background:light-dark(#fdf7ea,#2a2418);border:1px solid light-dark(#ecd29b,#6b5730)}
+.attconf{flex:1 1 100%;margin:0;padding:12px 14px;border-radius:10px;background:light-dark(#fdf7ea,#2a2418);border:1px solid light-dark(#ecd29b,#6b5730)}.attconf p{margin:0 0 10px}.attconf small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}.attconf div{display:flex;flex-wrap:wrap;gap:8px}#tf.confirming .acts>:not(.attconf){display:none}.attconf [data-c=back]{margin-left:auto}@media(max-width:760px){.attconf small{display:none}.attconf .btn{padding:8px 12px;font-size:14px}}
 .att-ask{font-size:14px}.att-ask .linkbtn,.att-nb .linkbtn{margin-left:8px;font-size:13px}.att-nb{font-size:13px;color:var(--mut)}
 .aq-why{margin:8px 0 0;font-size:14px}.aq-btns{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 8px}.aq-up{cursor:pointer}.aq-up.busy{opacity:.6;pointer-events:none}
 .docnav .docnav-h{display:block;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);padding:14px 12px 4px}
+.docnav .dmng{color:var(--mut);font-size:13.5px}.ablr .ablmv{display:flex;gap:2px;flex:none}.ablr .ablmv .btn{padding:2px 9px}
+.abrows{display:flex;flex-direction:column;gap:6px;margin:-4px 0 14px}.abrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.abrow input{flex:1;min-width:140px;margin:0}.abrow.rm input{text-decoration:line-through;opacity:.6}.abmv{flex-basis:100%;font-size:12.5px;margin:0 0 4px 4px}.abmv select{margin-top:2px}.abdel{margin:6px 0}
 .docnav .dsub{padding-left:26px;font-size:14px}
 .docc{padding:4px 16px 8px}.doch{font-size:15px;font-weight:500;margin:12px 0 4px;display:flex;align-items:center;gap:8px}.doch .btn{margin-left:auto}
 .docr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}.docr:hover .doc-m b{color:var(--p)}
@@ -1072,11 +1075,11 @@ function verBar(){let b=$('#verbar');const need=outdated||newer>myBuild();if(!ne
  if(!b){b=document.createElement('div');b.id='verbar';document.body.prepend(b)}
  b.className=outdated?'hard':'';
  b.innerHTML=outdated?`<span><b>Diese App-Version ist veraltet.</b> Ein anderes Gerät hat mit einer neueren Version gespeichert. Damit keine Daten verloren gehen, speichert diese Version nicht mehr.</span><button type="button" id="vb-go">Jetzt neu laden</button>`
-  :`<span><b>Neue Version verfügbar</b> (1.${newer}).</span><button type="button" id="vb-go">Neu laden</button>`;
+  :`<span><b>Neue Version verfügbar</b> (${newer>=1000?Math.floor(newer/1000)+'.'+newer%1000:'1.'+newer}).</span><button type="button" id="vb-go">Neu laden</button>`;
  $('#vb-go').onclick=()=>{location.replace(location.pathname+'?v='+Date.now()+location.hash)};}
 let lastCheck=0;
 async function checkNewer(){if(Date.now()-lastCheck<10*60e3||!/^https?:/.test(location.protocol))return;lastCheck=Date.now();
- try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_VERSION='1\.(\d+)/);
+ try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m0=t.match(/const APP_VERSION='(\d+)\.(\d+)/),m=m0&&[0,(+m0[1]>1?+m0[1]*1000:0)+ +m0[2]];
   if(m&&+m[1]>myBuild()){newer=+m[1];verBar()}}catch(e){}}
 
 /* ---------- first-run setup ---------- */
@@ -1148,6 +1151,19 @@ window.HHB={
   const it=await r.json();return {id:it.id,webUrl:it.webUrl,name:it.name,size:it.size}},
  /* create a folder path below the app folder (each level once; existing folders are fine) */
  mkdirs:async paths=>{if(cfg.local||!cfg.folderId)throw new Error('Nur mit OneDrive-Verbindung');for(const p of paths)await ensurePath(String(p).split('/').filter(Boolean))},
+ /* move files (by id) into a folder path below the app folder; returns {id:{webUrl,name}} */
+ move:async(ids,folder)=>{if(cfg.local||!cfg.folderId)throw new Error('Nur mit OneDrive-Verbindung');
+  const base=`/drives/${cfg.driveId}/items/${cfg.folderId}`,segs=String(folder).split('/').filter(Boolean);await ensurePath(segs);
+  const t=await graph(`${base}:/${segs.map(encodeURIComponent).join('/')}?$select=id`);if(!t.ok)throw new Error('Zielordner nicht gefunden ('+t.status+')');const tid=(await t.json()).id,out={};
+  for(const id of ids){const r=await graph(`/drives/${cfg.driveId}/items/${id}?@microsoft.graph.conflictBehavior=rename`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:tid}})});
+   if(r.status===404){out[id]=null;continue}if(!r.ok)throw new Error('Verschieben fehlgeschlagen ('+r.status+')');const it=await r.json();out[id]={webUrl:it.webUrl,name:it.name}}
+  return out},
+ /* delete a folder below the app folder only if it is empty; 'deleted' | 'notempty' | 'gone' */
+ rmdir:async path=>{if(cfg.local||!cfg.folderId)return 'gone';const segs=String(path).split('/').filter(Boolean);if(!segs.length)return 'gone';
+  const base=`/drives/${cfg.driveId}/items/${cfg.folderId}:/${segs.map(encodeURIComponent).join('/')}`;
+  const r=await graph(base+'?$select=id,folder');if(r.status===404)return 'gone';if(!r.ok)throw new Error('Ordner nicht lesbar ('+r.status+')');const it=await r.json();
+  if(it.folder?.childCount)return 'notempty';const d=await graph(`/drives/${cfg.driveId}/items/${it.id}`,{method:'DELETE'});if(!d.ok&&d.status!==404)throw new Error('Löschen fehlgeschlagen ('+d.status+')');
+  const key=segs.join('/');for(const k of [...madeDirs])if(k===key||k.startsWith(key+'/'))madeDirs.delete(k);return 'deleted'},
  download:async id=>{const r=await graph(`/drives/${cfg.driveId}/items/${id}/content`);if(!r.ok)throw new Error('Datei nicht lesbar ('+r.status+')');return await r.blob()},
  openSettings:()=>{location.hash='einstellungen'},
  change:()=>{showSetup()},
@@ -1173,8 +1189,8 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.113 · 22.12.2026 20:57';
-const APP_BUILD=+(APP_VERSION.match(/^1\.(\d+)/)||[])[1]||0;window.HHB_BUILD=APP_BUILD;
+const APP_VERSION='2.0 · 22.12.2026 21:19';
+const APP_BUILD=(m=>m?(+m[1]>1?+m[1]*1000:0)+ +m[2]:0)(APP_VERSION.match(/^(\d+)\.(\d+)/));const verStr=b=>b>=1000?`${Math.floor(b/1000)}.${b%1000}`:`1.${b}`;window.HHB_BUILD=APP_BUILD;
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2134,7 +2150,7 @@ function vEinstellungen(){
  const rules=Object.entries(S.rules);
  const empty=!Object.keys(S.accounts).length&&!Object.keys(S.cats).length;
  const tab=ui.setTab||'konten',nCat=Object.values(S.cats).filter(c=>c.b===b).length,lost=lostProjs().length;
- const TABS=[['konten','Konten',Object.keys(S.accounts).length],['kat','Kategorien',nCat],['pp','Personen & Projekte',lost?'⚠':mems().length+projs(true).length],['regeln','Automatische Zuordnung',rules.length],['daten','Speicher & Daten',''],['allg','App & Hilfe','']];
+ const TABS=[['konten','Konten',Object.keys(S.accounts).length],['kat','Kategorien',nCat],['pp','Personen & Projekte',lost?'⚠':mems().length+projs(true).length],['regeln','Automatische Zuordnung',rules.length],['ablage','Dokumenten-Ablage',ablage().length],['daten','Speicher & Daten',''],['allg','App & Hilfe','']];
  return `<div class="top"><h2>Einstellungen</h2><span class="mut" style="font-size:13px">App-Version ${esc(APP_VERSION)}</span></div>
  ${empty?`<div class="empty" style="margin-bottom:24px">Noch nichts eingerichtet.<br><button class="btn pri" data-act="seed">Standard-Konten, Kategorien und Personen anlegen</button></div>`:''}
  <div class="setwrap"><nav class="setnav" aria-label="Bereiche der Einstellungen">${TABS.map(([k,l,n])=>`<button type="button" data-act="set-tab" data-v="${k}" aria-pressed="${tab===k}">${l}${n!==''?`<small class="${n==='⚠'?'neg':''}">${n}</small>`:''}</button>`).join('')}</nav>
@@ -2147,6 +2163,7 @@ function vEinstellungen(){
  
  <section data-sk="regeln"><h3>Automatische Zuordnung <small><button class="btn" data-act="rule-new">+ Regel</button></small></h3><p class="mut" style="font-size:14px;margin-top:0">Enthält Empfänger oder Verwendungszweck den Suchtext, wird die Kategorie beim Import automatisch gesetzt. ${info('i-regel')}</p><div class="list">${rules.map(([id,r])=>`<div class="row" data-act="rule-edit" data-id="${esc(id)}"><div class="main"><b>„${esc(r.k)}" → ${esc(catPath(r.cat))}</b><small>${BOOKS[S.cats[r.cat]?.b]||''}${r.m?.length?' · '+r.m.map(memName).map(esc).join(', '):''}</small></div></div>`).join('')||'<p class="mut">Noch keine Regeln.</p>'}</div></section>
  
+ <section data-sk="ablage"><h3>Dokumenten-Ablage <small><button class="btn" data-act="abl-new">+ Ordner</button></small></h3><p class="mut" style="font-size:13.5px;margin:0 0 6px">Ordner und Unterordner für das Menü „Dokumente“ – gilt für alle. Antippen zum Umbenennen, Unterordner bearbeiten, Ausblenden oder Löschen; mit ↑ ↓ sortieren. ${info('i-abl')}</p><div class="list">${ablage().map((a,i,L)=>{const n=docsIn(a.n).length,ss=subsOf(a.n);return `<div class="row ablr" data-act="abl-edit" data-i="${i}"><div class="main"><b>${esc(a.n)}${a.off?' <span class="tag">ausgeblendet</span>':''}</b><small>${a.sub==='person'?'Unterordner je Person':a.sub==='year'?'Unterordner je Jahr':ss.length?ss.map(esc).join(' · '):'ohne Unterordner'}${n?` · ${n} Dokument${n>1?'e':''}`:''}</small></div><span class="ablmv"><button type="button" class="btn ghost sm" data-act="abl-up" data-i="${i}" aria-label="nach oben"${i?'':' disabled'}>↑</button><button type="button" class="btn ghost sm" data-act="abl-dn" data-i="${i}" aria-label="nach unten"${i<L.length-1?'':' disabled'}>↓</button></span></div>`}).join('')}</div>${S.settings?.ablage?`<p style="margin:10px 0 0"><button type="button" class="linkbtn" data-act="abl-reset">Vorgeschlagene Ordner wiederherstellen</button> <small class="mut">(eigene Ordner mit Dokumenten bleiben)</small></p>`:''}</section>
  <section data-sk="allg"><h3>Name der App</h3><label for="set-name" style="display:block;font-size:13px;font-weight:500;margin:0 0 4px">Steht oben links in der Kopfzeile und als Titel im Browser bzw. auf dem Startbildschirm – gilt für alle</label><div class="filters"><input id="set-name" maxlength="40" autocomplete="off" placeholder="Haushaltsbuch" value="${esc(S.settings?.appName||'')}" style="flex:1 1 260px"><button class="btn" data-act="name-save">Speichern</button></div></section>
  <section data-sk="allg"><h3>Hilfe</h3><p class="mut" style="font-size:14px;margin:0 0 8px">Auf jeder Seite öffnet <span class="hlp" aria-hidden="true" style="pointer-events:none">?</span> die Hilfe zu dieser Seite; die kleinen <span class="ifo" aria-hidden="true" style="pointer-events:none">i</span> erklären einzelne Funktionen.</p><div class="filters"><button class="btn" data-act="help" data-v="index">Alle Hilfethemen</button><label class="chk"><input type="checkbox" data-act="info-tog"${noInfo()?'':' checked'}> Info-Symbole <span class="ifo" aria-hidden="true" style="pointer-events:none">i</span> anzeigen</label></div></section>
  ${(()=>{const h=window.HHB?.info()||{};return `<section data-sk="daten"><h3>Speicherort</h3>${h.local?`<p>Das Haushaltsbuch läuft gerade <b>nur auf diesem Gerät</b>. Verbindet es mit eurem OneDrive-Ordner, damit ihr beide dieselben Daten habt.</p><div class="filters"><button class="btn pri" data-act="hhb-change">Mit OneDrive verbinden</button></div>`:`<p style="margin:6px 0">Datei <b>${esc(h.file)}</b> im Ordner <b>${esc(h.folder||'?')}</b>${h.link?` · <a href="${esc(h.link)}" target="_blank" rel="noopener" class="pos">in OneDrive öffnen ↗</a>`:''}</p><p style="margin:6px 0">Angemeldet als <b>${esc(h.name||h.user||'?')}</b>${h.user&&h.name?` (${esc(h.user)})`:''}</p><p style="margin:6px 0">${h.pending?`<span class="neg">${h.pending} Änderungen noch nicht gespeichert</span>`:'Alles gespeichert'}${h.at?` · zuletzt geändert ${esc(new Date(h.at).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}))}${h.by?' von '+esc(h.by):''}`:''}</p>${h.err?`<p class="neg" style="margin:6px 0">${esc(h.err)}</p>`:''}<div class="filters"><button class="btn pri" data-act="hhb-sync">Jetzt synchronisieren</button><button class="btn" data-act="hhb-change">Ordner ändern</button><button class="btn" data-act="hhb-out">Abmelden</button></div>`}<div class="filters"><button class="btn" data-act="json">Kopie herunterladen (JSON)</button><button class="btn" data-act="restore">Sicherung einspielen</button></div><div class="note"><ol><li>OneDrive hebt jede Änderung im <b>Versionsverlauf</b> der Datei auf – ein älterer Stand lässt sich dort jederzeit wiederherstellen.</li><li>Ändern zwei Personen gleichzeitig, führt die App die Änderungen automatisch zusammen.</li><li>Ohne Internet wird auf dem Gerät weitergebucht und später gespeichert.</li></ol></div></section>`})()}
@@ -2278,12 +2295,20 @@ const HELP={
 <li><b>Verknüpfen</b> mit Buchungen (gilt dann auch als Beleg), Darlehen oder Projekt.</li>
 <li><b>Aufbewahren bis</b>: abgelaufene stehen unter „Aufbewahrung abgelaufen“.</li>
 <li>„Belege aus Buchungen“ zeigt alle Belege, die an Buchungen hängen.</li>
-<li>Löschen entfernt nur den Eintrag – die Dateien bleiben in OneDrive.</li></ul>`,rel:['i-pack','i-rq','i-att']},
+<li>Löschen entfernt nur den Eintrag – die Dateien bleiben in OneDrive.</li></ul>`,rel:['i-abl','i-pack','i-rq','i-att']},
+ 'i-abl':{t:'Ordner verwalten',b:`<p>Unter <b>Einstellungen › Dokumenten-Ablage</b> legt ihr fest, welche Ordner es im Menü „Dokumente“ gibt – für alle in der Familie gleich.</p>
+<ul><li><b>＋ Ordner</b> legt einen neuen Hauptordner an, <b>↑ ↓</b> sortiert.</li>
+<li>Ordner antippen: <b>umbenennen</b>, Unterordner hinzufügen, umbenennen oder entfernen, <b>ausblenden</b> oder <b>löschen</b>.</li>
+<li>Unterordner sind entweder eine <b>eigene Liste</b> (z.&nbsp;B. Kita, Schule, Vereine) oder entstehen <b>automatisch je Person</b> bzw. <b>je Jahr</b>; dazu lassen sich weitere eintragen.</li>
+<li>Liegen in einem Ordner schon Dokumente, wählt ihr beim Entfernen oder Löschen, wohin sie kommen. Beim Umbenennen ziehen sie mit. Die Dateien werden in OneDrive mitverschoben, leere alte Ordner dort gelöscht.</li>
+<li>Ausgeblendete Ordner erscheinen nicht mehr in der Auswahl, bleiben aber sichtbar, solange Dokumente darin liegen.</li>
+<li>Einen neuen Unterordner könnt ihr auch direkt beim Ablegen eines Dokuments eintippen.</li></ul>`,rel:['dokumente']},
  'i-pack':{t:'Unterlagen-Pakete',b:`<p>Für Steuererklärung, Wohngeld- und Kinderzuschlag-Antrag zeigt die App eine Checkliste, was vorhanden ist und was fehlt – z. B. Lohnsteuerbescheinigung je Person, Steuerbescheid des Vorjahres, Belege zu den steuerlich markierten Buchungen bzw. Gehaltsabrechnungen der letzten 6 oder 12 Monate, letzter Bescheid, Kindergeld-Nachweis.</p>
 <p>Mit <b>Als ein PDF</b> wird alles zu einer Datei zusammengefügt (mit Deckblatt und Buchungsliste), <b>Als ZIP</b> kommt jede Datei einzeln in Ordnern plus Übersicht als CSV – zum Hochladen beim Amt oder für ELSTER.</p>
 <p class="mut">Gefunden wird über die Ordner der Ablage – lege die Dokumente also im passenden Ordner ab. Die Liste ersetzt nicht die Vorgaben des jeweiligen Antrags.</p>`,rel:['dokumente','i-tax']},
  'i-rq':{t:'Belegaufforderung',b:`<p>In <b>Einstellungen › Kategorien</b> kannst du je Kategorie festlegen, dass ein Beleg angefordert wird – und wofür: Steuer, Kinderzuschlag, Wohngeld, Versicherung/Erstattung. Bei einer Oberkategorie gilt das für alle Unterkategorien.</p>
-<ul><li>Beim Buchen erscheint dann im Bereich „Belege“ der Hinweis „📎 Beleg für … hinzufügen?“ – mit Foto/PDF, Link oder <b>Nicht nötig</b>. Speichern geht immer auch ohne Beleg.</li>
+<ul><li>Beim Buchen erscheint dann im Bereich „Belege“ der Hinweis „📎 Beleg für … hinzufügen?“ – mit Foto/PDF, Link oder <b>Nicht nötig</b>.</li>
+<li>Fehlt der Beleg beim Speichern, fragt die App einmal nach: <b>Beleg jetzt hinzufügen</b>, <b>Später</b> (Buchung wird gespeichert und erscheint unter „Belege fehlen“) oder <b>Nicht nötig</b>. Beim Bearbeiten einer Buchung fragt sie nur, wenn die Kategorie geändert wurde.</li>
 <li>Beim Import wird nicht gefragt. Stattdessen sammelt die Startseite „📎 n Belege fehlen“; antippen zeigt die Buchungen nacheinander – Foto machen, Datei wählen, Link, Nicht nötig oder Überspringen.</li>
 <li>In den Buchungen filtert „Beleg fehlt“, im Monatsabschluss gibt es den Schritt „Belege vollständig“.</li>
 <li>Optional markiert die Kategorie Buchungen gleich für die Steuer (z. B. Arzt → Krankheitskosten).</li></ul>`,rel:['i-att','i-tax','dokumente']},
@@ -2384,7 +2409,13 @@ function txDlg(id,type){
   <div id="tf-rmw">${t?.rm?'':`<button type="button" class="linkbtn" id="tf-rmb">＋ In einem anderen Monat auswerten</button>${info('i-rm')}`}<label id="tf-rml"${t?.rm?'':' hidden'}>Zählt im Bericht und Budget für Monat ${info('i-rm')} <small class="mut">(Kontoauszug bleibt beim Datum)</small><span class="rmrow"><input id="tf-rm" type="month" placeholder="MM.JJJJ" value="${esc(t?.rm||'')}"><button type="button" class="btn ghost sm" id="tf-rmx" title="Wieder im Monat des Buchungsdatums auswerten">Zurücksetzen</button></span></label></div></div>
  <div class="acts">${t?'<button type="button" class="btn ghost danger" id="tf-del">Löschen</button>':''}<span class="sp"></span><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button class="btn pri">Speichern</button></div></form>`);
  const fillCats=()=>{const cur=$('#tf-cat').value||t?.cat||'';$('#tf-cat').innerHTML=catOptsAll(cur,'– ohne Kategorie –',t?.b||ui.book);showBook()};
- let NB=!!(isSplit?G0[0].nb:t?.nb);
+ let NB=!!(isSplit?G0[0].nb:t?.nb),LATER=false;
+ const attConfirm=rq=>{dlg.querySelector('.attconf')?.remove();const box=document.createElement('div');box.className='attconf';box.setAttribute('role','alertdialog');box.setAttribute('aria-label','Beleg fehlt');
+  box.innerHTML=`<p><b>📎 Beleg für ${esc(rqNames(rq))} fehlt</b><small>Jetzt anhängen, später nachreichen (erscheint unter „Belege fehlen“) oder als nicht nötig markieren.</small></p><div><button type="button" class="btn pri" data-c="now">Beleg jetzt hinzufügen</button><button type="button" class="btn" data-c="later">Später</button><button type="button" class="btn ghost" data-c="nb">Nicht nötig</button><button type="button" class="btn ghost" data-c="back">Zurück</button></div>`;
+  const acts=dlg.querySelector('#tf .acts');acts.prepend(box);$('#tf').classList.add('confirming');box.querySelector('[data-c=now]').focus();
+  box.onclick=e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(!c)return;box.remove();$('#tf').classList.remove('confirming');if(c==='back')return;
+   if(c==='now'){$('#tf-attw').scrollIntoView({block:'center',behavior:'smooth'});const f=$('#tf-attf');if(f)f.click();else $('#tf-attl')?.focus()}
+   else{if(c==='later')LATER=true;else{NB=true;attDraw()}$('#tf').requestSubmit()}}};
  const attDraw=()=>{const w=$('#tf-att');if(!w)return;
   const cats=[...new Set([$('#tf-cat')?.value,...(SP.on?SP.parts.map(x=>x.cat):[])].filter(Boolean))],rq=[...new Set(cats.flatMap(rqOf))],linked=t?docsOfTx(t.id):[];
   const ask=rq.length&&!ATT.length&&!linked.length&&ty!=='tr';$('#tf-attw').classList.toggle('ask',ask&&!NB);
@@ -2437,6 +2468,9 @@ function txDlg(id,type){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return toast('Bitte ein Datum wählen');
   if(ty==='tr'&&(!to||to===acc))return toast('Bitte ein anderes Zielkonto wählen');
   const cat=ty==='tr'?null:($('#tf-cat').value||null);
+  if(!LATER&&!NB&&ty!=='tr'&&!ATT.length){const cs=[...new Set([cat,...(SP.on?SP.parts.map(x=>x.cat):[])].filter(Boolean))],rq=[...new Set(cs.flatMap(rqOf))];
+   const changed=!t||(isSplit?G0.map(x=>x.cat).join():t.cat)!==(SP.on?SP.parts.map(x=>x.cat).join():cat);
+   if(rq.length&&changed&&!(t?docsOfTx(t.id):[]).length)return attConfirm(rq)}
   const rmv=normRm($('#tf-rm')?.value),rm=ty!=='tr'&&rmv&&rmv!==d.slice(0,7)?rmv:null;
   const base=(t?.h||'').replace(/\/\d+$/,'')||null,sg=ty==='out'?-1:1;
   if(SP.on&&ty!=='tr'){
@@ -2487,9 +2521,12 @@ const ABLAGE=[
  {n:'Gewerbe',sub:['Rechnungen','Gewerbeanmeldung'],ex:['Rechnung','Gewerbeanmeldung']}];
 const DUEK=[['ablauf','läuft ab'],['einspruch','Einspruchsfrist'],['kuendigung','Kündigungsfrist'],['antrag','neu beantragen'],['zahlung','Zahlung fällig'],['sonst','Frist']];
 const dueName=k=>DUEK.find(x=>x[0]===k)?.[1]||'Frist';
-const subsOf=top=>{const a=ABLAGE.find(x=>x.n===top);if(!a)return [];const used=[...new Set(Object.values(S.docs||{}).filter(d=>d.f?.startsWith(top+'/')).map(d=>d.f.slice(top.length+1)))];
- const base=a.sub==='person'?mems().map(([,m])=>m.name):a.sub==='year'?Array.from({length:4},(_,i)=>String(+today().slice(0,4)-i)):a.sub==='free'?[]:a.sub;return [...new Set([...base,...used])].filter(Boolean).sort((x,y)=>a.sub==='year'?y.localeCompare(x):0)};
-const allFolders=()=>ABLAGE.flatMap(a=>{const ss=subsOf(a.n);return ss.length?ss.map(x=>a.n+'/'+x):[a.n]});
+const ablage=()=>{const L=S.settings?.ablage;return Array.isArray(L)&&L.length?L:ABLAGE.map(a=>({...a,sub:a.sub==='free'?[]:a.sub}))};
+const docsIn=f=>Object.entries(S.docs||{}).filter(([,d])=>d.f===f||d.f?.startsWith(f+'/'));
+const ablageV=keep=>ablage().filter(a=>!a.off||a.n===keep||docsIn(a.n).length);
+const subsOf=top=>{const a=ablage().find(x=>x.n===top);if(!a)return [];const used=[...new Set(Object.values(S.docs||{}).filter(d=>d.f?.startsWith(top+'/')).map(d=>d.f.slice(top.length+1)))];
+ const base=a.sub==='person'?[...mems().map(([,m])=>m.name),...(a.extra||[])]:a.sub==='year'?[...Array.from({length:4},(_,i)=>String(+today().slice(0,4)-i)),...(a.extra||[])]:a.sub==='free'?[]:a.sub;return [...new Set([...base,...used])].filter(Boolean).sort((x,y)=>a.sub==='year'?y.localeCompare(x):0)};
+const allFolders=()=>ablageV().flatMap(a=>{const ss=subsOf(a.n);return ss.length?ss.map(x=>a.n+'/'+x):[a.n]});
 /* folder, title and year from a file name – only a proposal */
 const DGUESS=[[/steuerbescheid|bescheid.*einkommensteuer/i,'Steuern/{y}','Steuerbescheid {y}'],[/lohnsteuer/i,'Steuern/{y}','Lohnsteuerbescheinigung {y}'],[/steuererkl|elster/i,'Steuern/{y}','Steuererklärung {y}'],[/spende/i,'Steuern/{y}','Spendenquittung'],
  [/gehalt|lohnabrechnung|entgelt|verdienst/i,'Arbeit & Einkommen/Gehaltsabrechnungen','Gehaltsabrechnung'],[/arbeitsvertrag/i,'Arbeit & Einkommen/Arbeitsverträge','Arbeitsvertrag'],
@@ -2500,7 +2537,7 @@ const DGUESS=[[/steuerbescheid|bescheid.*einkommensteuer/i,'Steuern/{y}','Steuer
  [/strom|enbw|gas\b|energie/i,'Verträge & Abos/Strom','Strom'],[/telekom|vodafone|o2|mobilfunk|handy/i,'Verträge & Abos/Telefon','Telefon'],[/internet|dsl|glasfaser/i,'Verträge & Abos/Internet','Internet'],
  [/kontoauszug/i,'Bank & Finanzen/Kontoauszüge','Kontoauszug'],[/depot/i,'Bank & Finanzen/Depot','Depotauszug'],[/gewerbe/i,'Gewerbe/Gewerbeanmeldung','Gewerbe'],[/ausweis|personalausweis/i,'Persönliches','Personalausweis'],[/reisepass/i,'Persönliches','Reisepass'],[/geburtsurkunde/i,'Persönliches','Geburtsurkunde']];
 function guessDoc(name){const nm=String(name).replace(/\.[a-z0-9]+$/i,'').replace(/[_-]+/g,' '),y=(nm.match(/\b(20\d\d)\b/)||[])[1]||String(+today().slice(0,4)-(/bescheid|lohnsteuer|erkl/i.test(nm)?1:0));
- const h=DGUESS.find(([re])=>re.test(nm));return h?{f:h[1].replace('{y}',y),t:h[2].replace('{y}',y)}:{f:'',t:nm.slice(0,60)}}
+ const h=DGUESS.find(([re,f])=>re.test(nm)&&ablageV().some(a=>a.n===f.split('/')[0]));return h?{f:h[1].replace('{y}',y),t:h[2].replace('{y}',y)}:{f:'',t:nm.slice(0,60)}}
 const docDue=d=>d.due&&!d.dueDone?(new Date(d.due)-new Date(today()))/864e5:null;
 const docsDue=()=>Object.entries(S.docs||{}).filter(([,d])=>{const x=docDue(d);return x!=null&&x<=(+d.rem||30)}).sort((a,b)=>a[1].due.localeCompare(b[1].due));
 let libs={};
@@ -2531,9 +2568,10 @@ function vDokumente(){
  const belegTx=txAll.filter(t=>(t.att||[]).length),nav=`<nav class="setnav docnav" aria-label="Ablage">
   ${[['','Alle Dokumente',Object.keys(D).length],['_new','Zuletzt abgelegt',''],['_due','Fristen',nDue||'']].map(([k,l,n])=>`<button type="button" data-act="doc-f" data-v="${k}" aria-pressed="${cur===k}">${l}${n!==''?`<small class="${k==='_due'&&n?'neg':''}">${n}</small>`:''}</button>`).join('')}
   <span class="docnav-h">Ablage</span>
-  ${ABLAGE.map(a=>{const open=cur===a.n||cur.startsWith(a.n+'/'),n=cnt(a.n);return `<button type="button" data-act="doc-f" data-v="${esc(a.n)}" aria-pressed="${cur===a.n}">${esc(a.n)}${n?`<small>${n}</small>`:''}</button>${open?subsOf(a.n).map(x=>{const f=a.n+'/'+x,m=cnt(f);return `<button type="button" class="dsub" data-act="doc-f" data-v="${esc(f)}" aria-pressed="${cur===f}">${esc(x)}${m?`<small>${m}</small>`:''}</button>`}).join(''):''}`}).join('')}
+  ${ablageV(cur.split('/')[0]).map(a=>{const open=cur===a.n||cur.startsWith(a.n+'/'),n=cnt(a.n);return `<button type="button" data-act="doc-f" data-v="${esc(a.n)}" aria-pressed="${cur===a.n}">${esc(a.n)}${n?`<small>${n}</small>`:''}</button>${open?subsOf(a.n).map(x=>{const f=a.n+'/'+x,m=cnt(f);return `<button type="button" class="dsub" data-act="doc-f" data-v="${esc(f)}" aria-pressed="${cur===f}">${esc(x)}${m?`<small>${m}</small>`:''}</button>`}).join(''):''}`}).join('')}
   <span class="docnav-h">Weitere</span>
   <button type="button" data-act="doc-f" data-v="_belege" aria-pressed="${cur==='_belege'}">Belege aus Buchungen<small>${belegTx.length||''}</small></button>
+  <button type="button" class="dmng" data-act="set-go" data-v="ablage">⚙ Ordner verwalten</button>
   ${nOld?`<button type="button" data-act="doc-f" data-v="_old" aria-pressed="${cur==='_old'}">Aufbewahrung abgelaufen<small>${nOld}</small></button>`:''}</nav>`;
  const years=[...new Set(Object.values(D).map(d=>String(d.d||'').slice(0,4)).filter(Boolean))].sort().reverse();
  const row=([id,d])=>{const x=docDue(d),fl=d.files||[];return `<div class="docr" data-act="doc-open" data-id="${esc(id)}"><span class="doc-ic" aria-hidden="true">${fl.length>1?'🗂':fileIcon(fl[0]?.n||'')}</span><div class="doc-m"><b>${esc(d.t||'Ohne Titel')}</b><small>${esc(d.f||'ohne Ordner')}${d.d?' · '+esc(dShort(d.d)):''}${(d.m||[]).length?' · '+d.m.map(m=>esc(memName(m))).join(', '):''}${fl.length>1?` · ${fl.length} Dateien`:''}${(d.links?.tx||[]).length?` · 🔗 ${d.links.tx.length} Buchung${d.links.tx.length>1?'en':''}`:''}</small></div>
@@ -2556,13 +2594,13 @@ function docDlg(id,preset={}){
  const D={...d0,m:[...(d0.m||[])],files:[...(d0.files||[])],links:{tx:[...(d0.links?.tx||[])],loan:d0.links?.loan||'',proj:d0.links?.proj||''}};
  const PEND=[...(preset.files||[])],up=!!window.HHB?.upload;let merge=true;if(PEND.length&&!id){const g=guessDoc(PEND[0].name);D.t=g.t;if(!D.f&&g.f)D.f=g.f}
  const top=()=>(D.f||'').split('/')[0],sub=()=>(D.f||'').split('/').slice(1).join('/');
- const draw=()=>{const a=ABLAGE.find(x=>x.n===top());
+ const draw=()=>{const a=ablage().find(x=>x.n===top());
   openDlg(`<h2>${id?'Dokument':'Dokument ablegen'}${helpBtn('dokumente')}</h2><form id="dd" class="dd">
   <div class="tff"><span class="tfl">Dateien</span><div class="attl" id="dd-files">${D.files.map((f,i)=>`<span class="att"><a href="${esc(f.u)}" target="_blank" rel="noopener">${fileIcon(f.n)} ${esc(f.n)}</a><button type="button" data-fi="${i}" aria-label="Datei entfernen" title="Verknüpfung entfernen (Datei bleibt in OneDrive)">×</button></span>`).join('')}${PEND.map((f,i)=>`<span class="att pend">⏳ ${esc(f.name)}<button type="button" data-pi="${i}" aria-label="entfernen">×</button></span>`).join('')}
    ${up?`<label class="btn sm attup">📷 Fotos<input type="file" id="dd-cam" accept="image/*" capture="environment" multiple hidden></label><label class="btn sm attup">📄 Dateien<input type="file" id="dd-file" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.odt,.txt" multiple hidden></label>`:''}<button type="button" class="linkbtn" id="dd-link">＋ Link</button></div>
    ${PEND.filter(f=>/^image\//.test(f.type)).length>1?`<label class="chk sm"><input type="checkbox" id="dd-merge"${merge?' checked':''}> ${PEND.filter(f=>/^image\//.test(f.type)).length} Fotos zu einem PDF zusammenfügen</label>`:''}</div>
   <label>Titel<input id="dd-t" value="${esc(D.t||'')}" list="dd-tl" required placeholder="z. B. Steuerbescheid 2025"><datalist id="dd-tl">${(a?.ex||[]).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label>
-  <div class="two"><label>Ordner<select id="dd-top"><option value="">– wählen –</option>${ABLAGE.map(x=>`<option${x.n===top()?' selected':''}>${esc(x.n)}</option>`).join('')}</select></label>
+  <div class="two"><label>Ordner<select id="dd-top"><option value="">– wählen –</option>${ablageV(top()).map(x=>`<option${x.n===top()?' selected':''}>${esc(x.n)}</option>`).join('')}</select></label>
    <label>Unterordner<input id="dd-sub" list="dd-sl" value="${esc(sub())}" placeholder="${a?.sub==='year'?'Jahr':a?.sub==='person'?'Person':a?.sub==='free'?'z. B. Hausrat':'optional'}"><datalist id="dd-sl">${subsOf(top()).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label></div>
   <div class="two"><label>Datum des Dokuments<input id="dd-d" type="date" value="${esc(D.d||'')}"></label><label>Aufbewahren bis <small class="mut">optional</small><input id="dd-keep" type="date" value="${esc(D.keep||'')}"></label></div>
   <div class="tff"><span class="tfl">Personen</span><div class="chips" id="dd-m">${mems().map(([mid,m])=>`<button type="button" data-v="${esc(mid)}" aria-pressed="${D.m.includes(mid)}"><i class="dot" style="background:${okColor(m.color)}"></i>${esc(m.name)}</button>`).join('')}</div></div>
@@ -2584,7 +2622,7 @@ function docDlg(id,preset={}){
    if(k==='keep10'){$('#dd-keep').value=`${+dd.slice(0,4)+10}-12-31`}else{$('#dd-dk').value=k;if(k==='einspruch'){const x=new Date(dd);x.setMonth(x.getMonth()+1);$('#dd-due').value=x.toISOString().slice(0,10)}else $('#dd-due').focus()}hint()})};
  const wire=()=>{
   $('#dd-m').onclick=e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
-  $('#dd-top').onchange=()=>{pull();const a=ABLAGE.find(x=>x.n===top());if(a?.sub==='year'&&!sub())D.f=top()+'/'+(D.d||today()).slice(0,4);draw()};
+  $('#dd-top').onchange=()=>{pull();const a=ablage().find(x=>x.n===top());if(a?.sub==='year'&&!sub())D.f=top()+'/'+(D.d||today()).slice(0,4);draw()};
   ['#dd-t','#dd-due','#dd-keep','#dd-d'].forEach(s=>$(s).addEventListener('input',hint));hint();
   dlg.querySelectorAll('[data-fi]').forEach(b=>b.onclick=()=>{pull();D.files.splice(+b.dataset.fi,1);draw()});
   dlg.querySelectorAll('[data-pi]').forEach(b=>b.onclick=()=>{pull();PEND.splice(+b.dataset.pi,1);draw()});
@@ -2610,6 +2648,67 @@ function docDlg(id,preset={}){
  draw();
 }
 
+
+/* ---------- managing the filing structure (settings.ablage) ---------- */
+const saveAblage=L=>S.db.doc('meta/settings').set({...(S.settings||{}),ablage:L.map(a=>({n:a.n,sub:a.sub,...(a.ex?{ex:a.ex}:{}),...(a.extra?.length&&!Array.isArray(a.sub)?{extra:a.extra}:{}),...(a.off?{off:1}:{})}))});
+/* move documents from folder path "from" to "to" (sub-paths follow), files in OneDrive too */
+async function relocate(from,to,prog,done=new Set()){
+ const L=docsIn(from).filter(([id])=>!done.has(id)),up=!!window.HHB?.move;let moved=0,miss=0;
+ for(const [id,d] of L){const nf=to.includes('/')?to:to+d.f.slice(from.length),files=[...(d.files||[])];
+  if(up){const ids=files.filter(f=>f.id).map(f=>f.id);if(ids.length){prog?.(`Verschiebe ${++moved}/${L.length} …`);const r=await window.HHB.move(ids,'Dokumente/'+nf);
+   for(let i=0;i<files.length;i++){const x=files[i].id&&r[files[i].id];if(x)files[i]={...files[i],u:x.webUrl||files[i].u,n:x.name||files[i].n};else if(files[i].id&&x===null)miss++}}}
+  await setDoc('docs',id,{...d,f:nf,files});done.add(id)}
+ return {n:L.length,miss}}
+async function tidyDirs(paths){if(!window.HHB?.rmdir)return [];const left=[];
+ for(const p of [...paths].sort((a,b)=>b.split('/').length-a.split('/').length)){try{const r=await window.HHB.rmdir('Dokumente/'+p);if(r==='notempty')left.push(p)}catch(e){console.error(e)}}return left}
+function ablDlg(i){
+ const L=ablage().map(a=>({...a,sub:Array.isArray(a.sub)?[...a.sub]:a.sub})),isNew=i==null,a0=isNew?{n:'',sub:[]}:L[i];
+ const kind0=Array.isArray(a0.sub)?'list':a0.sub;
+ /* rows: {o: original name or '', n: new name, del: target for its documents ('' = none / keep)} */
+ let kind=kind0,rows=Array.isArray(a0.sub)?[...new Set([...a0.sub,...(isNew?[]:subsOf(a0.n))])].map(x=>({o:x,n:x})):isNew?[]:subsOf(a0.n).filter(x=>!(a0.sub==='person'?mems().some(([,m])=>m.name===x):/^\d{4}$/.test(x))).map(x=>({o:x,n:x}));
+ const others=()=>L.filter((x,j)=>j!==i);
+ const tgtOpts=(sel,excl)=>others().flatMap(x=>{const ss=subsOf(x.n);return [x.n,...ss.map(s=>x.n+'/'+s)]}).concat(isNew?[]:subsOf(a0.n).filter(s=>s!==excl).map(s=>a0.n+'/'+s)).map(f=>`<option value="${esc(f)}"${f===sel?' selected':''}>${esc(f)}</option>`).join('');
+ const draw=()=>{const nAll=isNew?0:docsIn(a0.n).length;
+  openDlg(`<h2>${isNew?'Neuer Ordner':'Ordner bearbeiten'}${helpBtn('i-abl')}</h2><form id="abf">
+  <label>Name<input id="ab-n" value="${esc(a0.n)}" maxlength="40" required autocomplete="off"></label>
+  <label>Unterordner<select id="ab-k"><option value="list"${kind==='list'?' selected':''}>eigene Liste</option><option value="person"${kind==='person'?' selected':''}>automatisch je Person</option><option value="year"${kind==='year'?' selected':''}>automatisch je Jahr</option></select></label>
+  <div id="ab-rows" class="abrows">${rows.map((r,j)=>{const n=r.o&&!isNew?docsIn(a0.n+'/'+r.o).length:0;return `<div class="abrow${r.rm?' rm':''}"><input data-j="${j}" value="${esc(r.n)}" maxlength="40" placeholder="Name des Unterordners"${r.rm?' disabled':''}>${n?`<small class="mut">${n} Dok.</small>`:''}<button type="button" class="btn ghost sm" data-rm="${j}" aria-label="${r.rm?'doch behalten':'Unterordner entfernen'}">${r.rm?'↺':'×'}</button>${r.rm&&n?`<label class="abmv">Dokumente verschieben nach<select data-tg="${j}"><option value="${esc(a0.n)}">${esc(a0.n)} (ohne Unterordner)</option>${tgtOpts(r.tg,r.o)}</select></label>`:''}</div>`}).join('')}
+   <button type="button" class="linkbtn" id="ab-add">＋ Unterordner</button>${kind!=='list'?`<p class="mut" style="font-size:12.5px;margin:4px 0 0">Zusätzlich zu den automatischen Unterordnern (${kind==='person'?'je Person':'je Jahr'}).</p>`:''}</div>
+  ${isNew?'':`<label class="chk"><input type="checkbox" id="ab-off"${a0.off?' checked':''}> Ausblenden <small class="mut">(bleibt sichtbar, solange Dokumente darin liegen)</small></label>`}
+  ${!isNew&&nAll?`<div class="abdel" id="ab-delw" hidden><label>${nAll===1?'Das Dokument':`Die ${nAll} Dokumente`} vorher verschieben nach<select id="ab-tg">${tgtOpts('')}</select></label></div>`:''}
+  <p class="mut" id="ab-st" style="font-size:13px"></p>
+  <div class="acts">${isNew?'':'<button type="button" class="btn ghost danger" id="ab-del">Ordner löschen</button>'}<span class="sp"></span><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button class="btn pri" id="ab-save">Speichern</button></div></form>`);
+  const pull=()=>{a0.n=$('#ab-n').value.trim();kind=$('#ab-k').value;dlg.querySelectorAll('#ab-rows input[data-j]').forEach(x=>rows[+x.dataset.j].n=x.value.trim());dlg.querySelectorAll('[data-tg]').forEach(x=>rows[+x.dataset.tg].tg=x.value);if($('#ab-off'))a0.off=$('#ab-off').checked?1:0};
+  $('#ab-k').onchange=()=>{pull();draw()};
+  $('#ab-add').onclick=()=>{pull();rows.push({o:'',n:''});draw();dlg.querySelector(`#ab-rows input[data-j="${rows.length-1}"]`)?.focus()};
+  dlg.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{pull();const r=rows[+b.dataset.rm];if(!r.o)rows.splice(+b.dataset.rm,1);else r.rm=!r.rm;draw()});
+  const st=t=>{$('#ab-st').textContent=t};
+  const busy=on=>dlg.querySelectorAll('button,input,select').forEach(x=>x.disabled=on);
+  $('#ab-del')&&($('#ab-del').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.c){b.dataset.c=1;b.textContent=nAll?'Verschieben und löschen':'Wirklich löschen?';$('#ab-delw')&&($('#ab-delw').hidden=false);return}
+   const tg=$('#ab-tg')?.value;busy(true);try{const old=ORIG;let res={n:0,miss:0};if(nAll&&tg)res=await relocate(old,tg,st);
+    const NL=ablage().filter(x=>x.n!==old);await saveAblage(NL);st('Räume OneDrive auf …');const left=await tidyDirs([old,...subsOf(old).map(s=>old+'/'+s)]);
+    closeDlg();toast(`Ordner „${old}“ gelöscht${res.n?` · ${res.n} Dokumente nach „${tg}“ verschoben`:''}${left.length?' · in OneDrive liegen noch andere Dateien – Ordner dort behalten':''}`)}catch(err){console.error(err);busy(false);st('');toast(err.message||'Fehler')}});
+  $('#abf').onsubmit=async e=>{e.preventDefault();pull();
+   const nm=a0.n.replace(/\//g,'-');if(!nm)return toast('Bitte einen Namen eingeben');if(others().some(x=>x.n.toLowerCase()===nm.toLowerCase()))return toast('Diesen Ordner gibt es schon');
+   const keep=rows.filter(r=>!r.rm&&r.n).map(r=>({...r,n:r.n.replace(/\//g,'-')}));const names=keep.map(r=>r.n.toLowerCase());if(new Set(names).size<names.length)return toast('Zwei Unterordner heißen gleich');
+   busy(true);try{
+    const old=ORIG,top=nm,moves=[],dirs=[];
+    if(!isNew){
+     /* removed subfolders → target; renamed subfolders → new name; renamed top → everything follows */
+     for(const r of rows.filter(r=>r.o&&r.rm)){if(docsIn(old+'/'+r.o).length)moves.push([old+'/'+r.o,(r.tg||old)===old?top:(r.tg.startsWith(old+'/')?top+r.tg.slice(old.length):r.tg)]);dirs.push(old+'/'+r.o)}
+     for(const r of keep.filter(r=>r.o&&r.o!==r.n)){moves.push([old+'/'+r.o,top+'/'+r.n]);dirs.push(old+'/'+r.o)}
+     if(old!==top){const handled=new Set(rows.filter(r=>r.o&&(r.rm||r.o!==r.n)).map(r=>r.o));moves.push(['@'+old,top]);dirs.push(old,...subsOf(old).filter(s=>!handled.has(s)).map(s=>old+'/'+s))}
+    }
+    let n=0,miss=0;const done=new Set();for(const [f,t] of moves){/* '@' = rest of the folder (top level + unchanged subfolders) */const r=await relocate(f.replace(/^@/,''),t,st,done);n+=r.n;miss+=r.miss}
+    const sub=kind==='list'?keep.map(r=>r.n):kind;const entry={...(isNew?{}:L[i]),n:top,sub,off:a0.off?1:0,extra:kind!=='list'?keep.map(r=>r.n):null};
+    const NL=isNew?[...L,entry]:L.map((x,j)=>j===i?entry:x);await saveAblage(NL);
+    let left=[];if(dirs.length){st('Räume OneDrive auf …');left=await tidyDirs(dirs)}
+    if(window.HHB?.mkdirs&&!isNew&&old!==top)try{await window.HHB.mkdirs(['Dokumente/'+top])}catch(e){}
+    closeDlg();toast(`Gespeichert${n?` · ${n} Dokumente verschoben`:''}${miss?` · ${miss} Dateien in OneDrive nicht gefunden`:''}${left.length?' · alte Ordner mit weiteren Dateien bleiben in OneDrive':''}`)
+   }catch(err){console.error(err);busy(false);st('');toast(err.message||'Speichern fehlgeschlagen')}};
+ };
+ const ORIG=a0.n;draw();
+}
 /* ---------- document packages: checklist + download as ZIP or one PDF ---------- */
 function packItems(kind,y,end){
  const D=Object.entries(S.docs||{}),inF=(f,pred=()=>true)=>D.filter(([,d])=>(d.f===f||d.f?.startsWith(f+'/'))&&pred(d));
@@ -3570,8 +3669,13 @@ const A={
  'proj-new':()=>projDlg(),'proj-edit':el=>projDlg(el.dataset.id),'pdrill':el=>{const m=+el.dataset.m;ui.ym=`${ui.year}-${p2(m+1)}`;ui.f={q:'',acc:'',cat:'',mem:'',pr:el.dataset.id,per:'month'};go('buchungen')},
  'proj-show':el=>{ui.f={q:'',acc:'',cat:'',mem:'',pr:el.dataset.id,per:'all'};go('buchungen')},
  'mem-new':()=>memDlg(),'mem-edit':el=>memDlg(el.dataset.id),'rule-new':()=>ruleDlg(),'rule-edit':el=>ruleDlg(el.dataset.id),
- 'loan-new':()=>loanDlg(),'help':el=>helpShow(el.dataset.v),'print':()=>{document.body.classList.add('printing');document.body.classList.toggle('prl',(document.querySelector('main table.hm thead tr')?.children.length||0)>16);setTimeout(()=>{try{window.print()}catch(e){toast('Drucken ist hier nicht möglich – bitte die App im Browser öffnen')}document.body.classList.remove('printing')},60)},'qa':()=>qaOpen(),'docs-due':()=>{ui.docF='_due';go('dokumente')},'doc-f':el=>{ui.docF=el.dataset.v;render();scrollTo(0,0)},'doc-new':el=>docDlg(null,{f:el.dataset.v||''}),'doc-open':el=>{const id=el.dataset.id;if(S.docs?.[id])docDlg(id)},
- 'doc-mk':async()=>{try{toast('Lege Ordner an …');await window.HHB.mkdirs(['Belege',...ABLAGE.flatMap(a=>{const ss=subsOf(a.n);return ss.length?ss.map(x=>'Dokumente/'+a.n+'/'+x):['Dokumente/'+a.n]})]);toast('Ordnerstruktur in OneDrive angelegt ✓')}catch(e){console.error(e);toast(e.message||'Konnte Ordner nicht anlegen')}},
+ 'loan-new':()=>loanDlg(),'help':el=>helpShow(el.dataset.v),'print':()=>{document.body.classList.add('printing');document.body.classList.toggle('prl',(document.querySelector('main table.hm thead tr')?.children.length||0)>16);setTimeout(()=>{try{window.print()}catch(e){toast('Drucken ist hier nicht möglich – bitte die App im Browser öffnen')}document.body.classList.remove('printing')},60)},'qa':()=>qaOpen(),'docs-due':()=>{ui.docF='_due';go('dokumente')},'abl-new':()=>ablDlg(null),'abl-edit':el=>ablDlg(+el.dataset.i),
+ 'abl-up':async(el,e)=>{e?.stopPropagation?.();const i=+el.dataset.i,L=[...ablage()];if(i<1)return;[L[i-1],L[i]]=[L[i],L[i-1]];await saveAblage(L)},
+ 'abl-dn':async(el,e)=>{e?.stopPropagation?.();const i=+el.dataset.i,L=[...ablage()];if(i>=L.length-1)return;[L[i+1],L[i]]=[L[i],L[i+1]];await saveAblage(L)},
+ 'abl-reset':async()=>{if(!confirm('Die vorgeschlagenen Ordner wiederherstellen? Eigene Ordner, in denen Dokumente liegen, bleiben erhalten; leere eigene Ordner und Unterordner-Listen werden zurückgesetzt.'))return;
+  const def=ABLAGE.map(a=>({...a,sub:a.sub==='free'?[]:a.sub})),keep=ablage().filter(a=>!def.some(d=>d.n===a.n)&&docsIn(a.n).length);await saveAblage([...def,...keep]);toast('Vorgeschlagene Ordner wiederhergestellt')},
+ 'doc-f':el=>{ui.docF=el.dataset.v;render();scrollTo(0,0)},'doc-new':el=>docDlg(null,{f:el.dataset.v||''}),'doc-open':el=>{const id=el.dataset.id;if(S.docs?.[id])docDlg(id)},
+ 'doc-mk':async()=>{try{toast('Lege Ordner an …');await window.HHB.mkdirs(['Belege',...ablageV().flatMap(a=>{const ss=subsOf(a.n);return ss.length?ss.map(x=>'Dokumente/'+a.n+'/'+x):['Dokumente/'+a.n]})]);toast('Ordnerstruktur in OneDrive angelegt ✓')}catch(e){console.error(e);toast(e.message||'Konnte Ordner nicht anlegen')}},
  'pack':()=>packDlg(),'pack-k':el=>{ui.packK=el.dataset.v;packDlg()},'pack-dl':el=>packDownload(el.dataset.v),'att-q':el=>attOpen(el.dataset.v||''),'aq-close':()=>{closeDlg();schedule()},'aq-skip':()=>{AQ.i++;attShow()},
  'aq-nb':async()=>{const t=txAll.find(x=>x.id===AQ.q[AQ.i]);await writeItems(t.d.slice(0,7),{[t.id]:{nb:1}});AQ.done++;AQ.i++;attShow()},
  'aq-link':async()=>{const t=txAll.find(x=>x.id===AQ.q[AQ.i]);const u=prompt('Link zum Beleg:','https://');if(!u||!/^https:\/\/\S+$/i.test(u.trim()))return;await writeItems(t.d.slice(0,7),{[t.id]:{att:[...(t.att||[]),{n:'Beleg (Link)',u:u.trim()}]}});AQ.done++;AQ.i++;attShow()},
@@ -3668,7 +3772,7 @@ addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEWS.inclu
 addEventListener('claude:export',e=>{if(ui.view==='buchungen')e.detail.setRows('#txlist',filtered().map(t=>({Datum:dShort(t.d),Konto:accName(t.acc),Gegenkonto:t.to?accName(t.to):'',Kategorie:catName(t.cat),Personen:t.m.map(memName).join(', '),'Empfänger':t.p,Verwendungszweck:t.t,Betrag:eur(t.a)})))});
 
 /* a newer version of the page was opened elsewhere: ask to reload (the Claude version always loads the newest page) */
-function verNote(v){if(document.getElementById('verbar'))return;const b=document.createElement('div');b.id='verbar';b.innerHTML=`<span><b>Neue Version verfügbar</b> (1.${v}) – bitte neu laden, damit alle mit derselben Version arbeiten.</span><button type="button">Neu laden</button>`;b.querySelector('button').onclick=()=>location.reload();document.body.prepend(b)}
+function verNote(v){if(document.getElementById('verbar'))return;const b=document.createElement('div');b.id='verbar';b.innerHTML=`<span><b>Neue Version verfügbar</b> (${verStr(v)}) – bitte neu laden, damit alle mit derselben Version arbeiten.</span><button type="button">Neu laden</button>`;b.querySelector('button').onclick=()=>location.reload();document.body.prepend(b)}
 /* ---------- start ---------- */
 async function connect(){
  const db=await window.claude?.use?.('db');
