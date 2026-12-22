@@ -551,6 +551,22 @@ td.hasn{position:relative}td.hasn::after{content:'';position:absolute;top:2px;ri
  .wealth .kpis{display:flex!important}
  a{color:inherit;text-decoration:none}
 }
+#tf-attw.ask{padding:8px 10px;border-radius:8px;background:light-dark(#fdf7ea,#2a2418);border:1px solid light-dark(#ecd29b,#6b5730)}
+.att-ask{font-size:14px}.att-ask .linkbtn,.att-nb .linkbtn{margin-left:8px;font-size:13px}.att-nb{font-size:13px;color:var(--mut)}
+.aq-why{margin:8px 0 0;font-size:14px}.aq-btns{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 8px}.aq-up{cursor:pointer}.aq-up.busy{opacity:.6;pointer-events:none}
+.docnav .docnav-h{display:block;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);padding:14px 12px 4px}
+.docnav .dsub{padding-left:26px;font-size:14px}
+.docc{padding:4px 16px 8px}.doch{font-size:15px;font-weight:500;margin:12px 0 4px;display:flex;align-items:center;gap:8px}.doch .btn{margin-left:auto}
+.docr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}.docr:hover .doc-m b{color:var(--p)}
+.doc-ic{font-size:20px;flex:none;width:28px;text-align:center}.doc-m{flex:1;min-width:0}.doc-m b{font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.doc-m small{display:block;font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dbadge{flex:none;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--p);white-space:nowrap}.dbadge.soon{background:light-dark(#fdf0d5,#3a2f18);color:light-dark(#8a5a00,#e0b04f)}.dbadge.over{background:light-dark(#fde2e1,#4a1f1d);color:var(--red)}.dbadge.done{background:none;color:var(--teal)}
+#doc-q{flex:1;min-width:200px}
+.dd .ddue{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:0 10px;align-items:end}.dd .ddue .chk{margin-bottom:14px}
+.dd-hint{font-size:13px;margin:-6px 0 10px;min-height:0}.dd-hint:empty{display:none}
+.att.pend{opacity:.8;font-style:italic}
+.dd #dd-txq{width:100%}.ddres{display:flex;flex-direction:column;margin:-6px 0 12px}.ddres button{text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:7px 4px;font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer}.ddres button:hover{background:var(--soft)}.ddres b{float:right;font-weight:500}
+.clist.pk li{padding:9px 0}.clist.pk li:not(.ok) .cl-n{background:light-dark(#fdf0d5,#3a2f18);color:light-dark(#8a5a00,#e0b04f)}
+@media(max-width:760px){.dd .ddue{grid-template-columns:1fr 1fr}.docnav .docnav-h{display:none}.docnav .dsub{padding-left:14px}.top .btn{font-size:14px}}
 .rmrow{display:flex;gap:8px;align-items:center}.rmrow input{flex:1;min-width:0}
 .okline{display:block;width:100%;text-align:left;border:1px solid light-dark(#b7e0cf,#2b5a48);background:light-dark(#eef8f3,#1b2e27);color:light-dark(#11704f,#7fd3b0);border-radius:8px;padding:9px 14px;margin-bottom:18px;font:inherit;font-weight:500;cursor:pointer}
 .ckhead{border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:16px}
@@ -884,6 +900,7 @@ table.hm{border-spacing:3px}
   <button data-act="nav" data-v="budget"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 6"/></svg>Budget</button>
   <button data-act="nav" data-v="auswertung"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Bericht</button>
   <button data-act="nav" data-v="darlehen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6M5 10v9h14v-9M10 19v-5h4v5"/></svg>Darlehen</button>
+  <button data-act="nav" data-v="dokumente"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Dokumente</button>
   <button data-act="nav" data-v="einstellungen">Einstellungen</button>
   </nav>
   <span id="sync" title="Synchronisierung"></span>
@@ -1044,6 +1061,12 @@ function badge(s){let b=$('#syncbadge');if(!b){b=document.createElement('button'
  const t={outdated:'Veraltete App-Version – nicht gespeichert',sync:'Speichere in OneDrive …',pending:'Noch nicht gespeichert',ok:'',offline:'Offline – wird später gespeichert',error:'Speichern gestört – antippen',login:'Bitte neu anmelden – antippen',local:''}[s]||'';
  b.textContent=t;b.className=s;b.hidden=!t;const d=$('#sync');if(d)d.className=s==='ok'||s==='local'?'ok':s==='error'||s==='login'?'err':'';}
 
+const madeDirs=new Set();
+async function ensurePath(segs){const base=`/drives/${cfg.driveId}/items/${cfg.folderId}`;
+ for(let i=0;i<segs.length;i++){const key=segs.slice(0,i+1).join('/');if(madeDirs.has(key))continue;
+  const parent=i?`${base}:/${segs.slice(0,i).map(encodeURIComponent).join('/')}:/children`:`${base}/children`;
+  const r=await graph(parent,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:segs[i],folder:{},'@microsoft.graph.conflictBehavior':'fail'})});
+  if(!r.ok&&r.status!==409)throw new Error('Ordner „'+segs[i]+'“ konnte nicht angelegt werden ('+r.status+')');madeDirs.add(key)}}
 /* ---------- version bar: outdated (file written by a newer build) or newer build available on the server ---------- */
 function verBar(){let b=$('#verbar');const need=outdated||newer>myBuild();if(!need){if(b)b.remove();return}
  if(!b){b=document.createElement('div');b.id='verbar';document.body.prepend(b)}
@@ -1112,16 +1135,20 @@ window.HHB={
  info:()=>({outdated,newer,local:!!cfg.local,link:cfg.link||'',folder:cfg.folderName||'',user:account?.username||'',name:account?.name||'',pending:st.pending.length,at:st.at,by:st.by,err:lastErr,file:FILE}),
  sync:()=>sync(),
  /* receipts: subfolder "Belege" next to the file; small files in one request, larger ones in chunks */
- upload:async(blob,name)=>{if(cfg.local||!cfg.folderId)throw new Error('Belege hochladen geht nur mit OneDrive-Verbindung');
-  const base=`/drives/${cfg.driveId}/items/${cfg.folderId}`,path=`${base}:/Belege/${encodeURIComponent(name)}`;
-  if(!st.belege){const r=await graph(base+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Belege',folder:{},'@microsoft.graph.conflictBehavior':'fail'})});if(r.ok||r.status===409){st.belege=1;persist()}}
+ upload:async(blob,name,folder='Belege')=>{if(cfg.local||!cfg.folderId)throw new Error('Dateien hochladen geht nur mit OneDrive-Verbindung');
+  const base=`/drives/${cfg.driveId}/items/${cfg.folderId}`,segs=String(folder).split('/').filter(Boolean);
+  await ensurePath(segs);
+  const path=`${base}:/${[...segs,name].map(encodeURIComponent).join('/')}`;
   let r;
   if(blob.size<=4e6)r=await graph(path+':/content?@microsoft.graph.conflictBehavior=rename',{method:'PUT',headers:{'Content-Type':blob.type||'application/octet-stream'},body:blob});
   else{const ss=await graph(path+':/createUploadSession',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({item:{'@microsoft.graph.conflictBehavior':'rename'}})});
    if(!ss.ok)throw new Error('Hochladen fehlgeschlagen ('+ss.status+')');const url=(await ss.json()).uploadUrl,CH=327680*10;
    for(let o=0;o<blob.size;o+=CH){const part=blob.slice(o,Math.min(blob.size,o+CH));r=await fetch(url,{method:'PUT',headers:{'Content-Range':`bytes ${o}-${o+part.size-1}/${blob.size}`},body:part});if(!r.ok&&r.status!==202)throw new Error('Hochladen fehlgeschlagen ('+r.status+')')}}
   if(!r.ok)throw new Error(r.status===401||r.status===403?'Kein Schreibrecht im OneDrive-Ordner':'Hochladen fehlgeschlagen ('+r.status+')');
-  const it=await r.json();return {id:it.id,webUrl:it.webUrl,name:it.name}},
+  const it=await r.json();return {id:it.id,webUrl:it.webUrl,name:it.name,size:it.size}},
+ /* create a folder path below the app folder (each level once; existing folders are fine) */
+ mkdirs:async paths=>{if(cfg.local||!cfg.folderId)throw new Error('Nur mit OneDrive-Verbindung');for(const p of paths)await ensurePath(String(p).split('/').filter(Boolean))},
+ download:async id=>{const r=await graph(`/drives/${cfg.driveId}/items/${id}/content`);if(!r.ok)throw new Error('Datei nicht lesbar ('+r.status+')');return await r.blob()},
  openSettings:()=>{location.hash='einstellungen'},
  change:()=>{showSetup()},
  signOut:async()=>{if(msalApp&&account)await msalApp.logoutRedirect({account})}
@@ -1146,7 +1173,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='1.111 · 22.12.2026 13:23';
+const APP_VERSION='1.113 · 22.12.2026 20:57';
 const APP_BUILD=+(APP_VERSION.match(/^1\.(\d+)/)||[])[1]||0;window.HHB_BUILD=APP_BUILD;
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
@@ -1164,13 +1191,13 @@ const BOOKS={fam:'Familie',gew:'Kleinstgewerbe'};
 const AKIND={giro:'Girokonto',spar:'Tagesgeld / Sparkonto',bar:'Bargeld',kredit:'Kreditkarte',depot:'Depot'};
 const LKIND={bank:'Bankdarlehen',privat:'Privatdarlehen',bauspar:'Bausparvertrag'};
 const COLORS=['#0b4f8a','#c1121f','#2a7d4f','#b5651d','#6b3fa0','#127a8a','#a3326b','#55606e'];
-const VIEWS=['uebersicht','buchungen','budget','auswertung','darlehen','einstellungen','aufraeumen','pruefen'];
+const VIEWS=['uebersicht','buchungen','budget','auswertung','darlehen','dokumente','einstellungen','aufraeumen','pruefen'];
 const ymAdd=(ym,n)=>{let[y,m]=ym.split('-').map(Number);m+=n;y+=Math.floor((m-1)/12);m=((m-1)%12+12)%12+1;return y+'-'+p2(m)};
 const ymLabel=ym=>MONL[+ym.slice(5,7)-1]+' '+ym.slice(0,4);
 const dShort=d=>d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'';
 const okColor=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#55606e';
 
-const S={backup:null,settings:{},accounts:{},cats:{},members:{},budgets:{},rules:{},loans:{},projects:{},bnotes:{},closing:{},months:{},db:null,dl:null,loaded:new Set(),status:'loading',sel:new Set(),bal:{}};
+const S={backup:null,settings:{},accounts:{},cats:{},members:{},budgets:{},rules:{},loans:{},projects:{},docs:{},bnotes:{},closing:{},months:{},db:null,dl:null,loaded:new Set(),status:'loading',sel:new Set(),bal:{}};
 let ui={pr:{open:''},cl:{mode:'none',per:'year',q:'',open:''},view:'uebersicht',book:'fam',ym:today().slice(0,7),year:+today().slice(0,4),f:{q:'',acc:'',cat:'',mem:'',per:'month'},repMem:'',limit:200,openLoan:''};
 let txAll=[];
 
@@ -1296,7 +1323,7 @@ function writeItems(ym,items){
   }catch(e){werr(e)}
  });
 }
-const clean=t=>({...(t.att||'att' in t?{att:t.att&&t.att.length?t.att:null}:{}),...(t.pr||'pr' in t?{pr:t.pr||null}:{}),...(t.st||'st' in t?{st:t.st||null}:{}),d:t.d,a:r2(+t.a),acc:t.acc,to:t.to||null,cat:t.cat||null,m:t.m||[],p:t.p||'',t:t.t||'',b:t.b,h:t.h||null,...(t.rm||'rm' in t?{rm:t.rm||null}:{}),...(t.g||'g' in t?{g:t.g||null}:{})});/* explicit null clears the field: stored items are merged field by field */
+const clean=t=>({...(t.nb||'nb' in t?{nb:t.nb?1:null}:{}),...(t.att||'att' in t?{att:t.att&&t.att.length?t.att:null}:{}),...(t.pr||'pr' in t?{pr:t.pr||null}:{}),...(t.st||'st' in t?{st:t.st||null}:{}),d:t.d,a:r2(+t.a),acc:t.acc,to:t.to||null,cat:t.cat||null,m:t.m||[],p:t.p||'',t:t.t||'',b:t.b,h:t.h||null,...(t.rm||'rm' in t?{rm:t.rm||null}:{}),...(t.g||'g' in t?{g:t.g||null}:{})});/* explicit null clears the field: stored items are merged field by field */
 /* projects: an optional tag on a booking (e.g. "Garagensanierung"), shown in reports only where bookings exist */
 const projs=(all)=>Object.entries(S.projects||{}).filter(([,x])=>all||!x.done).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||''));
 const projName=id=>S.projects?.[id]?.name||'';
@@ -1417,10 +1444,13 @@ function vUebersicht(){
   ...(other?[`<button type="button" class="todo" data-act="nav" data-v="pruefen"><b>${other}</b> ${other===1?'Punkt':'Punkte'} im Prüfen</button>`]:[]),
   ...(!isClosed(prevYm())&&txAll.some(t=>t.d.startsWith(prevYm()))?[`<button type="button" class="todo" data-act="close-m" data-v="${prevYm()}">Monatsabschluss ${MONL[+prevYm().slice(5,7)-1]}</button>`]:[]),
   ...(()=>{const fa=fixedCosts(b).filter(x=>x.missing||x.up);return fa.length?[`<button type="button" class="todo soft" data-act="fx-go">${fa.length===1?`Fixkosten: ${esc(fa[0].name.slice(0,28))} ${fa[0].missing?'ausgeblieben':'teurer'}`:`${fa.length} Hinweise bei Fixkosten`}</button>`]:[]})(),
+  ...docsDue().slice(0,2).map(([id,d])=>{const x=docDue(d);return `<button type="button" class="todo${x<0?'':' soft'}" data-act="doc-open" data-id="${esc(id)}">⏰ ${esc(d.t.slice(0,34))}: ${esc(dueName(d.dueK))} ${x<0?'<b>überfällig</b>':'bis '+esc(dShort(d.due))}</button>`}),
+  ...(docsDue().length>2?[`<button type="button" class="todo soft" data-act="docs-due">+ ${docsDue().length-2} weitere Fristen</button>`]:[]),
+  ...(()=>{const n=missingAtt().length;return n?[`<button type="button" class="todo" data-act="att-q">📎 <b>${n}</b> ${n===1?'Beleg fehlt':'Belege fehlen'}</button>`]:[]})(),
   ...(lostProjs().length?[`<button type="button" class="todo" data-act="set-go" data-v="pp">${lostProjs().length===1?'Ein Projekt fehlt':lostProjs().length+' Projekte fehlen'} – wiederherstellen</button>`]:[]),
   ...due.map(x=>`<button type="button" class="todo" data-act="loan-go" data-id="${esc(x.id)}">Kontobuch ${esc(x.l.name)}: <b>${x.n}</b> ${x.n===1?'Monat':'Monate'} fehlen</button>`),
   ...(C.unchecked&&!C.problems?[`<button type="button" class="todo soft" data-act="nav" data-v="pruefen">${C.unchecked} ${C.unchecked===1?'Konto':'Konten'} nicht mit der Bank abgeglichen</button>`]:[])];
- const hard=nc||other||due.length||lostProjs().length||(!isClosed(prevYm())&&txAll.some(t=>t.d.startsWith(prevYm())));
+ const hard=nc||other||due.length||docsDue().some(([,d])=>docDue(d)<0)||lostProjs().length||(!isClosed(prevYm())&&txAll.some(t=>t.d.startsWith(prevYm())));
  const todoCard=hard||todo.length?`<div class="todos${hard?'':' calm'}"><span class="todo-h">Zu erledigen</span>${todo.join('')}</div>`
   :`<button type="button" class="okline" data-act="nav" data-v="pruefen">✓ Alles in Ordnung · Kontostände stimmen mit der Bank ›</button>`;
 
@@ -1528,6 +1558,7 @@ function filtered(){
   if(f.cat==='_none'){if(t.cat||t.to)return false}else if(f.cat==='_tr'){if(!t.to)return false}else if(f.cat&&!inCat(t.cat,f.cat))return false;
   if(f.fx&&S.fxIds&&!S.fxIds.has(t.id))return false;
   if(f.st&&t.st!==f.st)return false;
+  if(f.att==='miss'&&!needsAtt(t))return false;if(f.att==='has'&&!(t.att||[]).length&&!docsOfTx(t.id).length)return false;
   if(f.pr==='_none'){if(t.to||t.pr)return false}else if(f.pr&&t.pr!==f.pr)return false;
   if(f.mem==='_none'){if(t.to||(t.m||[]).length)return false}else if(f.mem&&!t.m.includes(f.mem))return false;
   if(q){const s=(t.p+' '+t.t+' '+catPath(t.cat)+' '+accName(t.acc)+' '+String(t.a).replace('.',',')).toLowerCase();if(!s.includes(q))return false}
@@ -1539,11 +1570,11 @@ function vBuchungen(){
  const nt=L.filter(t=>!t.to);const inc=sum(nt.filter(t=>t.a>0)),out=sum(nt.filter(t=>t.a<0));
  const html=L.slice(0,ui.limit).map(t=>txRow(t,true)).join('');
  const per=f.per==='month'?mnav(ui.ym):f.per==='year'?ynav(ui.year):'';
- const nf=(f.amt?1:0)+(f.per!=='month'?1:0)+(f.acc?1:0)+(f.cat?1:0)+(f.mem?1:0)+(f.pr?1:0);
+ const nf=(f.att?1:0)+(f.amt?1:0)+(f.per!=='month'?1:0)+(f.acc?1:0)+(f.cat?1:0)+(f.mem?1:0)+(f.pr?1:0);
  return `<div class="top tb"><h2>Buchungen</h2>${per}</div>
  <div class="filters srow"><input type="search" id="f-q" data-f="q" placeholder="Suchen: Empfänger, Text, Betrag …" value="${esc(f.q)}"><button type="button" class="btn fbtn${nf?' act':''}" data-act="ftoggle" aria-expanded="${!!ui.fOpen}">Filter${nf?` · ${nf}`:''}</button></div>
  <div class="filters fsel${ui.fOpen?' open':''}">
-  <select id="f-per" data-f="per" aria-label="Zeitraum"><option value="month"${f.per==='month'?' selected':''}>Monat</option><option value="year"${f.per==='year'?' selected':''}>Jahr</option><option value="all"${f.per==='all'?' selected':''}>Alle</option><option value="range"${f.per==='range'?' selected':''}>Zeitraum …</option></select>${f.per==='range'?`<input type="date" id="f-from" data-f="from" aria-label="von" value="${esc(f.from||'')}"><input type="date" id="f-to" data-f="to" aria-label="bis" value="${esc(f.to||'')}">`:''}<input id="f-amt" data-f="amt" class="famt" placeholder="Betrag: >100 · 20-50" aria-label="Betrag" value="${esc(f.amt||'')}" autocomplete="off">
+  <select id="f-per" data-f="per" aria-label="Zeitraum"><option value="month"${f.per==='month'?' selected':''}>Monat</option><option value="year"${f.per==='year'?' selected':''}>Jahr</option><option value="all"${f.per==='all'?' selected':''}>Alle</option><option value="range"${f.per==='range'?' selected':''}>Zeitraum …</option></select>${f.per==='range'?`<input type="date" id="f-from" data-f="from" aria-label="von" value="${esc(f.from||'')}"><input type="date" id="f-to" data-f="to" aria-label="bis" value="${esc(f.to||'')}">`:''}<select id="f-att" data-f="att" aria-label="Belege"><option value="">Belege: alle</option><option value="miss"${f.att==='miss'?' selected':''}>Beleg fehlt</option><option value="has"${f.att==='has'?' selected':''}>mit Beleg</option></select><input id="f-amt" data-f="amt" class="famt" placeholder="Betrag: >100 · 20-50" aria-label="Betrag" value="${esc(f.amt||'')}" autocomplete="off">
   <select id="f-acc" data-f="acc" aria-label="Konto"><option value="">Alle Konten</option>${accOpts(f.acc)}</select>
   <select id="f-cat" data-f="cat" aria-label="Kategorie">${catOpts(ui.book,f.cat,'Alle Kategorien').replace('<optgroup',`<option value="_none"${f.cat==='_none'?' selected':''}>Ohne Kategorie</option><option value="_tr"${f.cat==='_tr'?' selected':''}>Nur Umbuchungen</option><optgroup`)}</select>
   <select id="f-mem" data-f="mem" aria-label="Person">${memOpts(f.mem==='_none'?'':f.mem,'Alle Personen')}<option value="_none"${f.mem==='_none'?' selected':''}>Ohne Person</option></select>${projs(true).length?`<select id="f-pr" data-f="pr" aria-label="Projekt">${projOpts(f.pr==='_none'?'':f.pr||'','Alle Projekte')}<option value="_none"${f.pr==='_none'?' selected':''}>Ohne Projekt</option></select>`:''}
@@ -2131,7 +2162,7 @@ function render(){
  $('#sync').title=S.status==='ok'?'Gespeichert & synchron':S.status==='err'?'Speicher nicht erreichbar':'Lade …';
  if(S.status==='nodb'){main.innerHTML=`<div class="empty"><h3 style="margin-bottom:8px">Speicher nicht verfügbar</h3>Bitte die Seite neu laden.</div>`;return}
  const ae=document.activeElement,aid=ae&&ae.id&&main.contains(ae)?ae.id:null,ss=aid&&ae.selectionStart,av=aid&&ae.dataset?.pc!=null&&ae._dirty?ae.value:null,ase=aid&&ae.selectionEnd;
- const fn={pruefen:vPruefen,aufraeumen:vAufraeumen,uebersicht:vUebersicht,buchungen:vBuchungen,budget:vBudget,auswertung:vAuswertung,darlehen:vDarlehen,einstellungen:vEinstellungen}[ui.view];
+ const fn={pruefen:vPruefen,aufraeumen:vAufraeumen,uebersicht:vUebersicht,buchungen:vBuchungen,budget:vBudget,auswertung:vAuswertung,darlehen:vDarlehen,dokumente:vDokumente,einstellungen:vEinstellungen}[ui.view];
  let html=fn();
  if(S.status==='loading')html=`<p class="mut">Daten werden geladen …</p>`+html;
  if(S.status==='slow')html=`<div class="note" style="margin-bottom:12px">Der Speicher antwortet noch nicht – die Anzeige ist evtl. nicht aktuell.</div>`+html;
@@ -2238,6 +2269,24 @@ const HELP={
 <li><b>Kontoauszug ablegen</b>: Am Computer eine CSV-Datei einfach ins Fenster ziehen – der Import öffnet sich mit der Datei.</li>
 <li><b>Betrag filtern</b> (Buchungen › Filter): „>100“ ab 100 €, „<20“ unter 20 €, „20-50“ dazwischen, „12,99“ genau dieser Betrag. Ein- und Ausgaben zählen gleich.</li>
 <li><b>Zeitraum</b>: unter Filter „Zeitraum …“ wählen und von/bis eintragen.</li></ul>`},
+ dokumente:{t:'Dokumente',b:`<p>Die Familienablage: Dateien liegen im OneDrive-Ordner unter <b>Haushaltsbuch/Dokumente/&lt;Ordner&gt;/&lt;Unterordner&gt;</b> – ihr findet sie also auch ohne App. Die App merkt sich Titel, Datum, Personen, Fristen und Verknüpfungen.</p>
+<ol><li><b>＋ Dokument</b>: Fotos machen oder Dateien wählen (am Computer auch hineinziehen). Mehrere Fotos werden auf Wunsch zu <b>einem PDF</b> zusammengefügt.</li>
+<li>Titel und Ordner schlägt die App aus dem Dateinamen vor (z. B. „Steuerbescheid_2025.pdf“ → Steuern/2025).</li>
+<li>Speichern – die Datei landet im passenden Ordner.</li></ol>
+<ul><li><b>Suchen</b> über Titel, Ordner, Personen und Notizen; Filter nach Jahr und Person.</li>
+<li><b>Fristen</b>: Ablauf (Ausweis), Einspruch (Bescheid), Kündigung, neu beantragen (Wohngeld, Kinderzuschlag). Sie erscheinen auf der Startseite rechtzeitig unter „Zu erledigen“.</li>
+<li><b>Verknüpfen</b> mit Buchungen (gilt dann auch als Beleg), Darlehen oder Projekt.</li>
+<li><b>Aufbewahren bis</b>: abgelaufene stehen unter „Aufbewahrung abgelaufen“.</li>
+<li>„Belege aus Buchungen“ zeigt alle Belege, die an Buchungen hängen.</li>
+<li>Löschen entfernt nur den Eintrag – die Dateien bleiben in OneDrive.</li></ul>`,rel:['i-pack','i-rq','i-att']},
+ 'i-pack':{t:'Unterlagen-Pakete',b:`<p>Für Steuererklärung, Wohngeld- und Kinderzuschlag-Antrag zeigt die App eine Checkliste, was vorhanden ist und was fehlt – z. B. Lohnsteuerbescheinigung je Person, Steuerbescheid des Vorjahres, Belege zu den steuerlich markierten Buchungen bzw. Gehaltsabrechnungen der letzten 6 oder 12 Monate, letzter Bescheid, Kindergeld-Nachweis.</p>
+<p>Mit <b>Als ein PDF</b> wird alles zu einer Datei zusammengefügt (mit Deckblatt und Buchungsliste), <b>Als ZIP</b> kommt jede Datei einzeln in Ordnern plus Übersicht als CSV – zum Hochladen beim Amt oder für ELSTER.</p>
+<p class="mut">Gefunden wird über die Ordner der Ablage – lege die Dokumente also im passenden Ordner ab. Die Liste ersetzt nicht die Vorgaben des jeweiligen Antrags.</p>`,rel:['dokumente','i-tax']},
+ 'i-rq':{t:'Belegaufforderung',b:`<p>In <b>Einstellungen › Kategorien</b> kannst du je Kategorie festlegen, dass ein Beleg angefordert wird – und wofür: Steuer, Kinderzuschlag, Wohngeld, Versicherung/Erstattung. Bei einer Oberkategorie gilt das für alle Unterkategorien.</p>
+<ul><li>Beim Buchen erscheint dann im Bereich „Belege“ der Hinweis „📎 Beleg für … hinzufügen?“ – mit Foto/PDF, Link oder <b>Nicht nötig</b>. Speichern geht immer auch ohne Beleg.</li>
+<li>Beim Import wird nicht gefragt. Stattdessen sammelt die Startseite „📎 n Belege fehlen“; antippen zeigt die Buchungen nacheinander – Foto machen, Datei wählen, Link, Nicht nötig oder Überspringen.</li>
+<li>In den Buchungen filtert „Beleg fehlt“, im Monatsabschluss gibt es den Schritt „Belege vollständig“.</li>
+<li>Optional markiert die Kategorie Buchungen gleich für die Steuer (z. B. Arzt → Krankheitskosten).</li></ul>`,rel:['i-att','i-tax','dokumente']},
  'i-att':{t:'Belege',b:`<p>An jede Buchung kannst du Belege hängen – Kassenbon, Rechnung, Vertrag.</p>
 <ul><li><b>＋ Foto / PDF</b> (in der OneDrive-Version): Die Datei wird im Unterordner <b>Belege</b> eures Haushaltsbuch-Ordners gespeichert, mit Datum, Empfänger und Betrag im Dateinamen. Fotos werden vorher verkleinert. Am Handy kannst du direkt die Kamera nehmen.</li>
 <li><b>＋ Link</b>: einen Link auf eine Datei, die schon woanders liegt (OneDrive, Google Drive, Kundenkonto).</li>
@@ -2283,7 +2332,7 @@ const HELP={
  'i-bauspar':{t:'Bausparverträge',b:`<p>In der Sparphase zeigt die App das Guthaben aus Kontobuch bzw. letztem Stand plus monatlicher Sparrate. Prämien, Zulagen und Gebühren trägst du im Kontobuch ein; im Plan sind sie nicht enthalten.</p>`},
  'i-abgleich':{t:'Kontostand-Abgleich',b:`<p>Trage je Konto ein Datum und den Stand laut Bank (bzw. Geldbeutel) ein. Die App rechnet ihren eigenen Stand zu diesem Tag aus. Weicht er ab, fehlen meist Buchungen oder der Anfangssaldo stimmt nicht – „Anfangssaldo anpassen“ gleicht ihn an.</p>`}
 };
-const HELP_PAGE={uebersicht:'start',buchungen:'buchungen',auswertung:'bericht',einstellungen:'einstellungen',aufraeumen:'aufraeumen',pruefen:'pruefen'};
+const HELP_PAGE={dokumente:'dokumente',uebersicht:'start',buchungen:'buchungen',auswertung:'bericht',einstellungen:'einstellungen',aufraeumen:'aufraeumen',pruefen:'pruefen'};
 const helpOf=v=>v==='budget'?(ui.budView==='table'?'budtab':ui.budView==='fix'?'i-fix':'budget'):v==='darlehen'?(ui.openLoan?'kontobuch':'darlehen'):HELP_PAGE[v];
 const info=k=>`<button type="button" class="ifo" data-act="help" data-v="${k}" aria-label="Info: ${esc(HELP[k]?.t||'')}" title="${esc(HELP[k]?.t||'')}">i</button>`;
 const helpBtn=k=>`<button type="button" class="hlp" data-act="help" data-v="${k}" aria-label="Hilfe zu dieser Seite" title="Hilfe zu dieser Seite">?</button>`;
@@ -2335,20 +2384,25 @@ function txDlg(id,type){
   <div id="tf-rmw">${t?.rm?'':`<button type="button" class="linkbtn" id="tf-rmb">＋ In einem anderen Monat auswerten</button>${info('i-rm')}`}<label id="tf-rml"${t?.rm?'':' hidden'}>Zählt im Bericht und Budget für Monat ${info('i-rm')} <small class="mut">(Kontoauszug bleibt beim Datum)</small><span class="rmrow"><input id="tf-rm" type="month" placeholder="MM.JJJJ" value="${esc(t?.rm||'')}"><button type="button" class="btn ghost sm" id="tf-rmx" title="Wieder im Monat des Buchungsdatums auswerten">Zurücksetzen</button></span></label></div></div>
  <div class="acts">${t?'<button type="button" class="btn ghost danger" id="tf-del">Löschen</button>':''}<span class="sp"></span><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button class="btn pri">Speichern</button></div></form>`);
  const fillCats=()=>{const cur=$('#tf-cat').value||t?.cat||'';$('#tf-cat').innerHTML=catOptsAll(cur,'– ohne Kategorie –',t?.b||ui.book);showBook()};
+ let NB=!!(isSplit?G0[0].nb:t?.nb);
  const attDraw=()=>{const w=$('#tf-att');if(!w)return;
-  w.innerHTML=ATT.map((a,i)=>`<span class="att"><a href="${esc(a.u)}" target="_blank" rel="noopener" title="Beleg öffnen">📎 ${esc(a.n)}</a><button type="button" data-ai="${i}" aria-label="Beleg entfernen" title="Verknüpfung entfernen (Datei bleibt im Ordner Belege)">×</button></span>`).join('')
+  const cats=[...new Set([$('#tf-cat')?.value,...(SP.on?SP.parts.map(x=>x.cat):[])].filter(Boolean))],rq=[...new Set(cats.flatMap(rqOf))],linked=t?docsOfTx(t.id):[];
+  const ask=rq.length&&!ATT.length&&!linked.length&&ty!=='tr';$('#tf-attw').classList.toggle('ask',ask&&!NB);
+  w.innerHTML=(ask?NB?`<span class="att-nb">Kein Beleg nötig <button type="button" class="linkbtn" id="tf-nb0">rückgängig</button></span>`:`<span class="att-ask">📎 Beleg für <b>${esc(rqNames(rq))}</b> hinzufügen? <button type="button" class="linkbtn" id="tf-nb">Nicht nötig</button></span>`:'')
+   +linked.map(([did,d])=>`<span class="att"><a href="#" data-act="doc-open" data-id="${esc(did)}" title="Dokument öffnen">🗂 ${esc(d.t)}</a></span>`).join('')+ATT.map((a,i)=>`<span class="att"><a href="${esc(a.u)}" target="_blank" rel="noopener" title="Beleg öffnen">📎 ${esc(a.n)}</a><button type="button" data-ai="${i}" aria-label="Beleg entfernen" title="Verknüpfung entfernen (Datei bleibt im Ordner Belege)">×</button></span>`).join('')
    +(window.HHB?.upload?`<label class="btn sm attup">＋ Foto / PDF<input type="file" id="tf-attf" accept="image/*,application/pdf" hidden></label>`:'')
    +`<button type="button" class="linkbtn" id="tf-attl">＋ Link</button>`;
   w.querySelectorAll('[data-ai]').forEach(b=>b.onclick=()=>{ATT.splice(+b.dataset.ai,1);attDraw()});
   const f=$('#tf-attf');if(f)f.onchange=async()=>{const file=f.files[0];if(!file)return;const lb=f.parentElement;lb.classList.add('busy');lb.firstChild.textContent='Lade hoch …';
    try{const a=await attUpload(file,{d:$('#tf-d').value,p:$('#tf-p').value,a:parseAmount($('#tf-a').value)});ATT.push(a);toast('Beleg gespeichert – mit „Speichern“ an die Buchung hängen')}catch(e){console.error(e);toast(e.message||'Hochladen fehlgeschlagen')}attDraw()};
+  $('#tf-nb')&&($('#tf-nb').onclick=()=>{NB=true;attDraw()});$('#tf-nb0')&&($('#tf-nb0').onclick=()=>{NB=false;attDraw()});
   $('#tf-attl').onclick=()=>{const u=prompt('Link zum Beleg (z. B. aus OneDrive, Google Drive oder dem Kundenkonto):','https://');if(!u||!/^https:\/\/\S+$/i.test(u.trim()))return;const n=prompt('Bezeichnung:',decodeURIComponent(u.split('/').pop()||'Beleg').slice(0,40))||'Beleg';ATT.push({n:n.slice(0,60),u:u.trim()});attDraw()}};
  attDraw();
  const showBook=()=>{const c=$('#tf-cat').value;$('#tf-bk').textContent=BOOKS[c?bookOfCat(c):t?.b||ui.book]};
  $('#tf-rmx').onclick=e=>{e.preventDefault();$('#tf-rm').value='';$('#tf-rml').hidden=true;const w=$('#tf-rmw');if(!$('#tf-rmb')){const b=document.createElement('button');b.type='button';b.className='linkbtn';b.id='tf-rmb';b.textContent='＋ In einem anderen Monat auswerten';w.prepend(b);b.onclick=()=>{b.remove();$('#tf-rml').hidden=false;$('#tf-rm').value=($('#tf-d').value||today()).slice(0,7);$('#tf-rm').focus()}}};
  const rmb=$('#tf-rmb');if(rmb)rmb.onclick=()=>{rmb.remove();$('#tf-rml').hidden=false;const i=$('#tf-rm');if(!i.value)i.value=($('#tf-d').value||today()).slice(0,7);i.focus()};
  const total=()=>{const a=parseAmount($('#tf-a').value);return a>0?a:0};
- const spRender=()=>{const w=$('#tf-sp');if($('#tf-prl'))$('#tf-prl').hidden=SP.on||ty==='tr';if(!SP.on){w.hidden=true;$('#tf-spb').hidden=ty==='tr';$('#tf-catl').hidden=ty==='tr';$('#tf-meml').hidden=ty==='tr';$('#tf-rl').hidden=ty==='tr';return}
+ const spRender=()=>{setTimeout(attDraw);const w=$('#tf-sp');if($('#tf-prl'))$('#tf-prl').hidden=SP.on||ty==='tr';if(!SP.on){w.hidden=true;$('#tf-spb').hidden=ty==='tr';$('#tf-catl').hidden=ty==='tr';$('#tf-meml').hidden=ty==='tr';$('#tf-rl').hidden=ty==='tr';return}
   $('#tf-spb').hidden=true;$('#tf-catl').hidden=true;$('#tf-meml').hidden=true;$('#tf-rl').hidden=true;w.hidden=false;
   const others=SP.parts.slice(1).reduce((a,x)=>a+(+x.a||0),0);SP.parts[0].a=r2(total()-others);
   const memChips=(x,k)=>mems().map(([mid,m])=>`<button type="button" data-sp="mem" data-k="${k}" data-v="${esc(mid)}" aria-pressed="${x.m.includes(mid)}"><i class="dot" style="background:${okColor(m.color)}"></i>${esc(m.name)}</button>`).join('');
@@ -2371,7 +2425,7 @@ function txDlg(id,type){
  const setTy=v=>{ty=v;$('#tf').className='tf ty-'+v;$('#tf-sg').textContent=v==='out'?'−':v==='in'?'+':'⇄';$('#tf-pw').firstChild.textContent=v==='tr'?'Beschreibung':v==='in'?'Zahler':'Empfänger';$('#tf-p').placeholder=v==='out'?'z. B. Supermarkt':v==='in'?'z. B. Arbeitgeber':'';$('#tf-rmw').hidden=v==='tr';if($('#tf-prl'))$('#tf-prl').hidden=v==='tr';document.querySelectorAll('#tf-typ button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===v));$('#tf-tol').hidden=v!=='tr';$('#tf-catl').hidden=v==='tr';$('#tf-meml').hidden=v==='tr';$('#tf-rl').hidden=v==='tr';$('#tf-accl').firstChild.textContent=v==='tr'?'Von Konto':'Konto';if(v==='tr')SP.on=false;spRender()};
  fillCats();setTy(ty);
  $('#tf-typ').onclick=e=>{const b=e.target.closest('button');if(b)setTy(b.dataset.t)};
- $('#tf-cat').onchange=showBook;
+ $('#tf-cat').onchange=()=>{showBook();attDraw();const cs=cstOf($('#tf-cat').value);if(cs&&$('#tf-st')&&!$('#tf-st').value)$('#tf-st').value=cs};
  $('#tf-m').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;const on=!st.m.includes(v);st.m=on?[...st.m,v]:st.m.filter(x=>x!==v);b.setAttribute('aria-pressed',on)};
  $('#tf-p').onchange=()=>{if(t||$('#tf-cat').value)return;const g=guess($('#tf-p').value,'');if(g){$('#tf-cat').value=g.cat||'';showBook()}};
  if(!t)setTimeout(()=>$('#tf-a')?.focus(),50);
@@ -2389,12 +2443,12 @@ function txDlg(id,type){
    const P=SP.parts.filter((x,k)=>k===0||x.a>0);if(P[0].a<=0)return toast('Die Teile sind größer als der Gesamtbetrag');
    if(P.length<2)return toast('Bitte mindestens einen zweiten Teil mit Betrag eingeben');
    const g=isSplit&&G0[0].g?G0[0].g:'s'+uid(),mainT=$('#tf-t').value.replace(/\s*\n\s*/g,' ').trim(),p=$('#tf-p').value.trim(),ids=P.map((x,k)=>x.id||(k===0&&t&&!isSplit?id:null)||uid());
-   const W={};for(const [k,x] of P.entries()){const n={d,rm,att:ATT.length?ATT:null,st:$('#tf-st')?.value||(t?.st==='x'?'x':null),pr:x.pr||null,a:r2(sg*x.a),acc,to:null,cat:x.cat||null,m:x.m,p,t:x.t||mainT,b:bookOfCat(x.cat||null,t?.b),h:base?base+'/'+k:null,g};
+   const W={};for(const [k,x] of P.entries()){const n={d,rm,att:ATT.length?ATT:null,nb:NB&&!ATT.length?1:null,st:$('#tf-st')?.value||(t?.st==='x'?'x':null),pr:x.pr||null,a:r2(sg*x.a),acc,to:null,cat:x.cat||null,m:x.m,p,t:x.t||mainT,b:bookOfCat(x.cat||null,t?.b),h:base?base+'/'+k:null,g};
     const old=txAll.find(y=>y.id===ids[k]);if(old&&old.d.slice(0,7)!==d.slice(0,7))(W[old.d.slice(0,7)]??={})[ids[k]]=null;(W[d.slice(0,7)]??={})[ids[k]]=clean(n)}
    for(const x of G0)if(!ids.includes(x.id))(W[x.d.slice(0,7)]??={})[x.id]=null;
    try{for(const ym in W)await writeItems(ym,W[ym]);closeDlg();toast(`Gespeichert – aufgeteilt in ${P.length} Teile`)}catch(e){}
    return}
-  const n={d,rm,att:ATT.length?ATT:null,st:ty==='tr'?null:($('#tf-st')?.value||(t?.st==='x'?'x':null)),pr:ty==='tr'?null:($('#tf-pr')?.value||null),a:ty==='out'?-a:a,acc,to:ty==='tr'?to:null,cat,m:ty==='tr'?[]:st.m,p:$('#tf-p').value.trim(),t:$('#tf-t').value.replace(/\s*\n\s*/g,' ').trim(),b:ty==='tr'?(t?.b||ui.book):bookOfCat(cat,t?.b),h:isSplit?base:(t?.h||null),...(t?.g?{g:null}:{})};
+  const n={d,rm,att:ATT.length?ATT:null,nb:NB&&!ATT.length?1:null,st:ty==='tr'?null:($('#tf-st')?.value||(t?.st==='x'?'x':null)),pr:ty==='tr'?null:($('#tf-pr')?.value||null),a:ty==='out'?-a:a,acc,to:ty==='tr'?to:null,cat,m:ty==='tr'?[]:st.m,p:$('#tf-p').value.trim(),t:$('#tf-t').value.replace(/\s*\n\s*/g,' ').trim(),b:ty==='tr'?(t?.b||ui.book):bookOfCat(cat,t?.b),h:isSplit?base:(t?.h||null),...(t?.g?{g:null}:{})};
   if(isSplit){const W={};for(const x of G0)if(x.id!==id)(W[x.d.slice(0,7)]??={})[x.id]=null;for(const ym in W)await writeItems(ym,W[ym])}
   try{await saveTx(id||uid(),n,t);
    if($('#tf-rule')?.checked&&n.p&&cat)await setDoc('rules',uid(),{k:n.p.toLowerCase(),cat,m:n.m});
@@ -2407,6 +2461,235 @@ function txDlg(id,type){
 
 
 
+/* ---------- receipt request: category field rq (purposes), inherited from the parent; booking field nb = no receipt needed ---------- */
+const RQ=[['st','Steuer'],['kz','Kinderzuschlag'],['wg','Wohngeld'],['vs','Versicherung / Erstattung']];
+const rqOf=cat=>{const c=S.cats?.[cat];if(!c)return [];return c.rq?.length?c.rq:(S.cats[c.parent]?.rq||[])};
+const cstOf=cat=>{const c=S.cats?.[cat];return c?.cst||S.cats?.[c?.parent]?.cst||''};
+const rqNames=a=>a.map(k=>RQ.find(x=>x[0]===k)?.[1]||k).join(' und ');
+const docsOfTx=id=>Object.entries(S.docs||{}).filter(([,d])=>(d.links?.tx||[]).includes(id));
+const needsAtt=t=>!t.to&&!t.nb&&rqOf(t.cat).length>0&&!(t.att||[]).length&&!docsOfTx(t.id).length;
+const missingAtt=()=>txAll.filter(needsAtt).sort((a,b)=>b.d.localeCompare(a.d));
+
+
+/* ---------- documents: files in the OneDrive folder "Dokumente/<Ordner>/<Unterordner>", details in the collection docs ---------- */
+const ABLAGE=[
+ {n:'Persönliches',sub:'person',ex:['Ausweis','Reisepass','Geburtsurkunde','Zeugnis']},
+ {n:'Steuern',sub:'year',ex:['Steuererklärung','Steuerbescheid','Lohnsteuerbescheinigung','Spendenquittung','Beleg']},
+ {n:'Arbeit & Einkommen',sub:['Arbeitsverträge','Gehaltsabrechnungen'],ex:['Arbeitsvertrag','Gehaltsabrechnung']},
+ {n:'Staatliche Leistungen',sub:['Kindergeld','Kinderzuschlag','Wohngeld'],ex:['Antrag','Bescheid','Änderungsmitteilung']},
+ {n:'Haus & Wohnen',sub:['Kaufvertrag','Grundbuch','Darlehen','Bausparen','Handwerker','Nebenkosten'],ex:['Vertrag','Jahreskontoauszug','Rechnung','Abrechnung']},
+ {n:'Versicherungen',sub:'free',ex:['Police','Beitragsrechnung','Schadenmeldung']},
+ {n:'Gesundheit',sub:'person',ex:['Befund','Impfpass','Rechnung']},
+ {n:'Kinder',sub:['Kita','Schule','Vereine'],ex:['Vertrag','Zeugnis','Beitrag']},
+ {n:'Fahrzeuge',sub:['Fahrzeugschein','Leasing','TÜV'],ex:['Fahrzeugschein','Leasingvertrag','TÜV-Bericht']},
+ {n:'Verträge & Abos',sub:['Strom','Telefon','Internet'],ex:['Vertrag','Rechnung','Kündigung']},
+ {n:'Bank & Finanzen',sub:['Kontoauszüge','Depot'],ex:['Kontoauszug','Depotauszug']},
+ {n:'Gewerbe',sub:['Rechnungen','Gewerbeanmeldung'],ex:['Rechnung','Gewerbeanmeldung']}];
+const DUEK=[['ablauf','läuft ab'],['einspruch','Einspruchsfrist'],['kuendigung','Kündigungsfrist'],['antrag','neu beantragen'],['zahlung','Zahlung fällig'],['sonst','Frist']];
+const dueName=k=>DUEK.find(x=>x[0]===k)?.[1]||'Frist';
+const subsOf=top=>{const a=ABLAGE.find(x=>x.n===top);if(!a)return [];const used=[...new Set(Object.values(S.docs||{}).filter(d=>d.f?.startsWith(top+'/')).map(d=>d.f.slice(top.length+1)))];
+ const base=a.sub==='person'?mems().map(([,m])=>m.name):a.sub==='year'?Array.from({length:4},(_,i)=>String(+today().slice(0,4)-i)):a.sub==='free'?[]:a.sub;return [...new Set([...base,...used])].filter(Boolean).sort((x,y)=>a.sub==='year'?y.localeCompare(x):0)};
+const allFolders=()=>ABLAGE.flatMap(a=>{const ss=subsOf(a.n);return ss.length?ss.map(x=>a.n+'/'+x):[a.n]});
+/* folder, title and year from a file name – only a proposal */
+const DGUESS=[[/steuerbescheid|bescheid.*einkommensteuer/i,'Steuern/{y}','Steuerbescheid {y}'],[/lohnsteuer/i,'Steuern/{y}','Lohnsteuerbescheinigung {y}'],[/steuererkl|elster/i,'Steuern/{y}','Steuererklärung {y}'],[/spende/i,'Steuern/{y}','Spendenquittung'],
+ [/gehalt|lohnabrechnung|entgelt|verdienst/i,'Arbeit & Einkommen/Gehaltsabrechnungen','Gehaltsabrechnung'],[/arbeitsvertrag/i,'Arbeit & Einkommen/Arbeitsverträge','Arbeitsvertrag'],
+ [/kindergeld|familienkasse/i,'Staatliche Leistungen/Kindergeld','Kindergeld'],[/kinderzuschlag|\bkiz\b/i,'Staatliche Leistungen/Kinderzuschlag','Kinderzuschlag'],[/wohngeld|lastenzuschuss/i,'Staatliche Leistungen/Wohngeld','Wohngeld'],
+ [/grundbuch/i,'Haus & Wohnen/Grundbuch','Grundbuchauszug'],[/kaufvertrag|notar/i,'Haus & Wohnen/Kaufvertrag','Kaufvertrag'],[/bauspar/i,'Haus & Wohnen/Bausparen','Bausparen'],[/darlehen|kredit|tilgung/i,'Haus & Wohnen/Darlehen','Darlehen'],[/nebenkosten|grundsteuer|abfall|wasser/i,'Haus & Wohnen/Nebenkosten','Abrechnung'],[/handwerk|rechnung.*(bau|sanitär|elektro)/i,'Haus & Wohnen/Handwerker','Handwerkerrechnung'],
+ [/police|versicherung/i,'Versicherungen','Versicherung'],[/befund|arzt|labor|impf|krankenhaus/i,'Gesundheit','Arztbrief'],[/kita|kindergarten/i,'Kinder/Kita','Kita'],[/schule|zeugnis/i,'Kinder/Schule','Zeugnis'],[/verein/i,'Kinder/Vereine','Verein'],
+ [/fahrzeugschein|zulassung/i,'Fahrzeuge/Fahrzeugschein','Fahrzeugschein'],[/leasing/i,'Fahrzeuge/Leasing','Leasingvertrag'],[/t[üu]v|hauptuntersuchung/i,'Fahrzeuge/TÜV','TÜV-Bericht'],
+ [/strom|enbw|gas\b|energie/i,'Verträge & Abos/Strom','Strom'],[/telekom|vodafone|o2|mobilfunk|handy/i,'Verträge & Abos/Telefon','Telefon'],[/internet|dsl|glasfaser/i,'Verträge & Abos/Internet','Internet'],
+ [/kontoauszug/i,'Bank & Finanzen/Kontoauszüge','Kontoauszug'],[/depot/i,'Bank & Finanzen/Depot','Depotauszug'],[/gewerbe/i,'Gewerbe/Gewerbeanmeldung','Gewerbe'],[/ausweis|personalausweis/i,'Persönliches','Personalausweis'],[/reisepass/i,'Persönliches','Reisepass'],[/geburtsurkunde/i,'Persönliches','Geburtsurkunde']];
+function guessDoc(name){const nm=String(name).replace(/\.[a-z0-9]+$/i,'').replace(/[_-]+/g,' '),y=(nm.match(/\b(20\d\d)\b/)||[])[1]||String(+today().slice(0,4)-(/bescheid|lohnsteuer|erkl/i.test(nm)?1:0));
+ const h=DGUESS.find(([re])=>re.test(nm));return h?{f:h[1].replace('{y}',y),t:h[2].replace('{y}',y)}:{f:'',t:nm.slice(0,60)}}
+const docDue=d=>d.due&&!d.dueDone?(new Date(d.due)-new Date(today()))/864e5:null;
+const docsDue=()=>Object.entries(S.docs||{}).filter(([,d])=>{const x=docDue(d);return x!=null&&x<=(+d.rem||30)}).sort((a,b)=>a[1].due.localeCompare(b[1].due));
+let libs={};
+function loadLib(name,url,glob){if(window[glob])return Promise.resolve();return libs[name]??=new Promise((res,rej)=>{const s=document.createElement('script');s.src=url;s.onload=res;s.onerror=()=>{libs[name]=null;rej(new Error('Bibliothek konnte nicht geladen werden'))};document.head.appendChild(s)})}
+const loadPdfLib=()=>loadLib('pdf','https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js','PDFLib');
+const loadZip=()=>loadLib('zip','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','JSZip');
+async function imgToJpeg(file){const b=await shrinkImage(file);if(b.type==='image/jpeg'||b.type==='image/png')return b;
+ const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=URL.createObjectURL(b)});const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+/* several photos -> one PDF (A4, each photo on its own page) */
+async function imagesToPdf(files){await loadPdfLib();const {PDFDocument}=PDFLib,pdf=await PDFDocument.create();
+ for(const f of files){const b=await imgToJpeg(f),buf=await b.arrayBuffer(),img=b.type==='image/png'?await pdf.embedPng(buf):await pdf.embedJpg(buf);
+  const W=595,H=842,k=Math.min((W-40)/img.width,(H-40)/img.height),pg=pdf.addPage([W,H]);pg.drawImage(img,{x:(W-img.width*k)/2,y:(H-img.height*k)/2,width:img.width*k,height:img.height*k})}
+ return new Blob([await pdf.save()],{type:'application/pdf'})}
+const fileIcon=n=>/\.pdf$/i.test(n)?'📄':/\.(jpe?g|png|gif|webp|heic)$/i.test(n)?'🖼':'🔗';
+const safeName=s=>String(s||'Dokument').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w .()-]+/g,'').trim().replace(/\s+/g,'_').slice(0,60)||'Dokument';
+
+function vDokumente(){
+ const D=S.docs||{},cur=ui.docF??'',q=(ui.docQ||'').trim().toLowerCase(),up=!!window.HHB?.upload;
+ const td=today(),fy=ui.docY||'',fm=ui.docM||'';
+ const match=([,d])=>{if(cur==='_due'){if(docDue(d)==null)return false}else if(cur==='_old'){if(!d.keep||d.keep>=td)return false}else if(cur==='_new'){}else if(cur&&!(d.f===cur||d.f?.startsWith(cur+'/')))return false;
+  if(fy&&!String(d.d||'').startsWith(fy)&&!(d.f||'').includes('/'+fy))return false;if(fm&&!(d.m||[]).includes(fm))return false;
+  if(q){const hay=[d.t,d.f,d.note,d.d,(d.m||[]).map(memName).join(' '),(d.files||[]).map(x=>x.n).join(' ')].join(' ').toLowerCase();if(!q.split(/\s+/).every(w=>hay.includes(w)))return false}return true};
+ let L=Object.entries(D).filter(match);
+ L.sort(cur==='_new'?(a,b)=>(b[1].at||'').localeCompare(a[1].at||''):cur==='_due'?(a,b)=>a[1].due.localeCompare(b[1].due):(a,b)=>(b[1].d||'').localeCompare(a[1].d||'')||(a[1].t||'').localeCompare(b[1].t||''));
+ if(cur==='_new')L=L.slice(0,30);
+ const cnt=f=>Object.values(D).filter(d=>d.f===f||d.f?.startsWith(f+'/')).length;
+ const nDue=docsDue().length,nOld=Object.values(D).filter(d=>d.keep&&d.keep<td).length;
+ const belegTx=txAll.filter(t=>(t.att||[]).length),nav=`<nav class="setnav docnav" aria-label="Ablage">
+  ${[['','Alle Dokumente',Object.keys(D).length],['_new','Zuletzt abgelegt',''],['_due','Fristen',nDue||'']].map(([k,l,n])=>`<button type="button" data-act="doc-f" data-v="${k}" aria-pressed="${cur===k}">${l}${n!==''?`<small class="${k==='_due'&&n?'neg':''}">${n}</small>`:''}</button>`).join('')}
+  <span class="docnav-h">Ablage</span>
+  ${ABLAGE.map(a=>{const open=cur===a.n||cur.startsWith(a.n+'/'),n=cnt(a.n);return `<button type="button" data-act="doc-f" data-v="${esc(a.n)}" aria-pressed="${cur===a.n}">${esc(a.n)}${n?`<small>${n}</small>`:''}</button>${open?subsOf(a.n).map(x=>{const f=a.n+'/'+x,m=cnt(f);return `<button type="button" class="dsub" data-act="doc-f" data-v="${esc(f)}" aria-pressed="${cur===f}">${esc(x)}${m?`<small>${m}</small>`:''}</button>`}).join(''):''}`}).join('')}
+  <span class="docnav-h">Weitere</span>
+  <button type="button" data-act="doc-f" data-v="_belege" aria-pressed="${cur==='_belege'}">Belege aus Buchungen<small>${belegTx.length||''}</small></button>
+  ${nOld?`<button type="button" data-act="doc-f" data-v="_old" aria-pressed="${cur==='_old'}">Aufbewahrung abgelaufen<small>${nOld}</small></button>`:''}</nav>`;
+ const years=[...new Set(Object.values(D).map(d=>String(d.d||'').slice(0,4)).filter(Boolean))].sort().reverse();
+ const row=([id,d])=>{const x=docDue(d),fl=d.files||[];return `<div class="docr" data-act="doc-open" data-id="${esc(id)}"><span class="doc-ic" aria-hidden="true">${fl.length>1?'🗂':fileIcon(fl[0]?.n||'')}</span><div class="doc-m"><b>${esc(d.t||'Ohne Titel')}</b><small>${esc(d.f||'ohne Ordner')}${d.d?' · '+esc(dShort(d.d)):''}${(d.m||[]).length?' · '+d.m.map(m=>esc(memName(m))).join(', '):''}${fl.length>1?` · ${fl.length} Dateien`:''}${(d.links?.tx||[]).length?` · 🔗 ${d.links.tx.length} Buchung${d.links.tx.length>1?'en':''}`:''}</small></div>
+  ${x!=null?`<span class="dbadge ${x<0?'over':x<=14?'soon':''}">${x<0?'überfällig':x<1?'heute':`in ${Math.ceil(x)} T.`} · ${esc(dueName(d.dueK))} ${esc(dShort(d.due))}</span>`:d.due&&d.dueDone?`<span class="dbadge done">✓ ${esc(dueName(d.dueK))}</span>`:''}</div>`};
+ const body=cur==='_belege'?(()=>{const by={};for(const t of belegTx.filter(t=>!q||((t.p||'')+' '+(t.t||'')+' '+t.att.map(a=>a.n).join(' ')).toLowerCase().includes(q)))(by[t.d.slice(0,4)]??=[]).push(t);
+   return Object.keys(by).sort().reverse().map(y=>`<h3 class="doch">${y}</h3>${by[y].sort((a,b)=>b.d.localeCompare(a.d)).map(t=>`<div class="docr" data-act="tx" data-id="${esc(t.id)}"><span class="doc-ic">📎</span><div class="doc-m"><b>${esc(t.p||cleanText(t.t||'').slice(0,50))}</b><small>${esc(dShort(t.d))} · ${esc(catName(t.cat))} · ${t.att.map(a=>`<a href="${esc(a.u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(a.n)}</a>`).join(', ')}</small></div><b class="amt ${t.a<0?'neg':'pos'}">${eur(t.a)}</b></div>`).join('')}`).join('')||'<div class="empty">Noch keine Belege an Buchungen.</div>'})()
+  :L.length?L.map(row).join(''):`<div class="empty">${q||fy||fm?'Nichts gefunden.':cur?'In diesem Ordner liegt noch nichts.':'Noch keine Dokumente abgelegt.'}<br><button class="btn pri" data-act="doc-new" data-v="${esc(cur.startsWith('_')?'':cur)}">＋ Dokument ablegen</button></div>`;
+ const title=cur===''?'Alle Dokumente':cur==='_new'?'Zuletzt abgelegt':cur==='_due'?'Fristen':cur==='_old'?'Aufbewahrung abgelaufen':cur==='_belege'?'Belege aus Buchungen':cur;
+ return `<div class="top"><h2>Dokumente</h2><button class="btn" data-act="pack">Unterlagen-Pakete</button><button class="btn pri" data-act="doc-new" data-v="${esc(cur.startsWith('_')?'':cur)}">＋ Dokument</button></div>
+ ${up?'':`<div class="banner"><span>In dieser Version lassen sich nur <b>Links</b> ablegen. Dateien hochladen geht in der OneDrive-Version (GitHub Pages).</span></div>`}
+ <div class="setwrap">${nav}<div>
+  <div class="filters"><input id="doc-q" type="search" placeholder="Suchen: Titel, Ordner, Person, Notiz …" value="${esc(ui.docQ||'')}" autocomplete="off"><select data-act-change="doc-y" id="doc-y"><option value="">alle Jahre</option>${years.map(y=>`<option${y===fy?' selected':''}>${y}</option>`).join('')}</select><select id="doc-m"><option value="">alle Personen</option>${mems().map(([mid,m])=>`<option value="${esc(mid)}"${mid===fm?' selected':''}>${esc(m.name)}</option>`).join('')}</select>${info('dokumente')}</div>
+  <section class="card docc"><h3 class="doch top">${esc(title)}${cur&&!cur.startsWith('_')?` <button type="button" class="btn ghost sm" data-act="doc-new" data-v="${esc(cur)}">＋ hier ablegen</button>`:''}</h3>${body}</section>
+  ${!Object.keys(D).length&&up?`<p class="mut note2">Tipp: <button type="button" class="linkbtn" data-act="doc-mk">Ordnerstruktur jetzt in OneDrive anlegen</button> – dann findet ihr die Ordner auch ohne App.</p>`:''}
+ </div></div>`;
+}
+
+function docDlg(id,preset={}){
+ const d0=id?S.docs[id]:{f:preset.f||'',t:'',d:today(),m:[],files:[],links:{tx:preset.tx?[preset.tx]:[]}};
+ const D={...d0,m:[...(d0.m||[])],files:[...(d0.files||[])],links:{tx:[...(d0.links?.tx||[])],loan:d0.links?.loan||'',proj:d0.links?.proj||''}};
+ const PEND=[...(preset.files||[])],up=!!window.HHB?.upload;let merge=true;if(PEND.length&&!id){const g=guessDoc(PEND[0].name);D.t=g.t;if(!D.f&&g.f)D.f=g.f}
+ const top=()=>(D.f||'').split('/')[0],sub=()=>(D.f||'').split('/').slice(1).join('/');
+ const draw=()=>{const a=ABLAGE.find(x=>x.n===top());
+  openDlg(`<h2>${id?'Dokument':'Dokument ablegen'}${helpBtn('dokumente')}</h2><form id="dd" class="dd">
+  <div class="tff"><span class="tfl">Dateien</span><div class="attl" id="dd-files">${D.files.map((f,i)=>`<span class="att"><a href="${esc(f.u)}" target="_blank" rel="noopener">${fileIcon(f.n)} ${esc(f.n)}</a><button type="button" data-fi="${i}" aria-label="Datei entfernen" title="Verknüpfung entfernen (Datei bleibt in OneDrive)">×</button></span>`).join('')}${PEND.map((f,i)=>`<span class="att pend">⏳ ${esc(f.name)}<button type="button" data-pi="${i}" aria-label="entfernen">×</button></span>`).join('')}
+   ${up?`<label class="btn sm attup">📷 Fotos<input type="file" id="dd-cam" accept="image/*" capture="environment" multiple hidden></label><label class="btn sm attup">📄 Dateien<input type="file" id="dd-file" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.odt,.txt" multiple hidden></label>`:''}<button type="button" class="linkbtn" id="dd-link">＋ Link</button></div>
+   ${PEND.filter(f=>/^image\//.test(f.type)).length>1?`<label class="chk sm"><input type="checkbox" id="dd-merge"${merge?' checked':''}> ${PEND.filter(f=>/^image\//.test(f.type)).length} Fotos zu einem PDF zusammenfügen</label>`:''}</div>
+  <label>Titel<input id="dd-t" value="${esc(D.t||'')}" list="dd-tl" required placeholder="z. B. Steuerbescheid 2025"><datalist id="dd-tl">${(a?.ex||[]).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label>
+  <div class="two"><label>Ordner<select id="dd-top"><option value="">– wählen –</option>${ABLAGE.map(x=>`<option${x.n===top()?' selected':''}>${esc(x.n)}</option>`).join('')}</select></label>
+   <label>Unterordner<input id="dd-sub" list="dd-sl" value="${esc(sub())}" placeholder="${a?.sub==='year'?'Jahr':a?.sub==='person'?'Person':a?.sub==='free'?'z. B. Hausrat':'optional'}"><datalist id="dd-sl">${subsOf(top()).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label></div>
+  <div class="two"><label>Datum des Dokuments<input id="dd-d" type="date" value="${esc(D.d||'')}"></label><label>Aufbewahren bis <small class="mut">optional</small><input id="dd-keep" type="date" value="${esc(D.keep||'')}"></label></div>
+  <div class="tff"><span class="tfl">Personen</span><div class="chips" id="dd-m">${mems().map(([mid,m])=>`<button type="button" data-v="${esc(mid)}" aria-pressed="${D.m.includes(mid)}"><i class="dot" style="background:${okColor(m.color)}"></i>${esc(m.name)}</button>`).join('')}</div></div>
+  <div class="ddue"><label>Frist <small class="mut">optional</small><input id="dd-due" type="date" value="${esc(D.due||'')}"></label><label>Art<select id="dd-dk">${DUEK.map(([k,l])=>`<option value="${k}"${(D.dueK||'sonst')===k?' selected':''}>${esc(l)}</option>`).join('')}</select></label><label>Erinnern<select id="dd-rem">${[[7,'1 Woche'],[14,'2 Wochen'],[30,'1 Monat'],[60,'2 Monate'],[90,'3 Monate']].map(([v,l])=>`<option value="${v}"${(+D.rem||30)===v?' selected':''}>${l} vorher</option>`).join('')}</select></label>${D.due?`<label class="chk"><input type="checkbox" id="dd-done"${D.dueDone?' checked':''}> erledigt</label>`:''}</div>
+  <p class="mut dd-hint" id="dd-hint"></p>
+  <label>Notiz<textarea id="dd-note" rows="2">${esc(D.note||'')}</textarea></label>
+  <div class="tff"><span class="tfl">Verknüpft mit Buchungen</span><div class="attl" id="dd-tx">${D.links.tx.map((tid,i)=>{const t=txAll.find(x=>x.id===tid);return t?`<span class="att"><a href="#" data-act="tx" data-id="${esc(tid)}">${esc(dShort(t.d))} · ${esc((t.p||'').slice(0,28))} · ${eur(t.a)}</a><button type="button" data-ti="${i}" aria-label="Verknüpfung lösen">×</button></span>`:''}).join('')}</div>
+   <input id="dd-txq" placeholder="Buchung suchen: Empfänger oder Betrag …" autocomplete="off"><div id="dd-txr" class="ddres"></div></div>
+  <div class="two">${Object.keys(S.loans).length?`<label>Darlehen<select id="dd-loan"><option value="">–</option>${Object.entries(S.loans).map(([lid,l])=>`<option value="${esc(lid)}"${D.links.loan===lid?' selected':''}>${esc(l.name)}</option>`).join('')}</select></label>`:''}${projs(true).length?`<label>Projekt<select id="dd-proj">${projOpts(D.links.proj||'','–')}</select></label>`:''}</div>
+  <div class="acts">${id?'<button type="button" class="btn ghost danger" id="dd-del">Löschen</button>':''}<span class="sp"></span><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button class="btn pri" id="dd-save">Speichern</button></div></form>`);
+  wire()};
+ const pull=()=>{D.t=$('#dd-t').value.trim();const tp=$('#dd-top').value,sb=$('#dd-sub').value.trim().replace(/\//g,'-');D.f=tp?(sb?tp+'/'+sb:tp):'';D.d=$('#dd-d').value;D.keep=$('#dd-keep').value;
+  D.m=[...dlg.querySelectorAll('#dd-m [aria-pressed=true]')].map(b=>b.dataset.v);D.due=$('#dd-due').value;D.dueK=$('#dd-dk').value;D.rem=+$('#dd-rem').value;D.dueDone=!!$('#dd-done')?.checked;D.note=$('#dd-note').value.trim();
+  D.links.loan=$('#dd-loan')?.value||'';D.links.proj=$('#dd-proj')?.value||'';merge=$('#dd-merge')?.checked??merge};
+ const hint=()=>{const t=$('#dd-t').value,h=$('#dd-hint');let s='';
+  if(!$('#dd-due').value){if(/bescheid/i.test(t))s=`<button type="button" class="linkbtn" data-h="einspruch">Einspruchsfrist eintragen (1 Monat nach Datum)</button>`;else if(/ausweis|reisepass|pass\b/i.test(t))s=`<button type="button" class="linkbtn" data-h="ablauf">Ablaufdatum als Frist eintragen</button>`;else if(/wohngeld|kinderzuschlag/i.test(t))s=`<button type="button" class="linkbtn" data-h="antrag">Ende des Bewilligungszeitraums als Frist „neu beantragen“</button>`;else if(/vertrag|police/i.test(t))s=`<button type="button" class="linkbtn" data-h="kuendigung">Kündigungsfrist eintragen</button>`}
+  if(top()==='Gewerbe'&&!$('#dd-keep').value)s+=` <button type="button" class="linkbtn" data-h="keep10">Aufbewahrung 10 Jahre</button>`;
+  h.innerHTML=s;h.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const k=b.dataset.h,dd=$('#dd-d').value||today();
+   if(k==='keep10'){$('#dd-keep').value=`${+dd.slice(0,4)+10}-12-31`}else{$('#dd-dk').value=k;if(k==='einspruch'){const x=new Date(dd);x.setMonth(x.getMonth()+1);$('#dd-due').value=x.toISOString().slice(0,10)}else $('#dd-due').focus()}hint()})};
+ const wire=()=>{
+  $('#dd-m').onclick=e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
+  $('#dd-top').onchange=()=>{pull();const a=ABLAGE.find(x=>x.n===top());if(a?.sub==='year'&&!sub())D.f=top()+'/'+(D.d||today()).slice(0,4);draw()};
+  ['#dd-t','#dd-due','#dd-keep','#dd-d'].forEach(s=>$(s).addEventListener('input',hint));hint();
+  dlg.querySelectorAll('[data-fi]').forEach(b=>b.onclick=()=>{pull();D.files.splice(+b.dataset.fi,1);draw()});
+  dlg.querySelectorAll('[data-pi]').forEach(b=>b.onclick=()=>{pull();PEND.splice(+b.dataset.pi,1);draw()});
+  dlg.querySelectorAll('[data-ti]').forEach(b=>b.onclick=()=>{pull();D.links.tx.splice(+b.dataset.ti,1);draw()});
+  const addFiles=fl=>{pull();for(const f of fl)PEND.push(f);if(!D.t||!D.f){const g=guessDoc(fl[0].name);if(!D.t)D.t=g.t;if(!D.f&&g.f)D.f=g.f}draw()};
+  $('#dd-cam')&&($('#dd-cam').onchange=e=>addFiles([...e.target.files]));$('#dd-file')&&($('#dd-file').onchange=e=>addFiles([...e.target.files]));
+  $('#dd-link').onclick=()=>{const u=prompt('Link zum Dokument:','https://');if(!u||!/^https:\/\/\S+$/i.test(u.trim()))return;pull();const n=prompt('Bezeichnung:',decodeURIComponent(u.split('/').pop()||'Dokument').slice(0,50))||'Dokument';D.files.push({n:n.slice(0,80),u:u.trim()});if(!D.t)D.t=n.slice(0,60);draw()};
+  const tq=$('#dd-txq');tq.oninput=()=>{const v=tq.value.trim().toLowerCase(),am=parseAmount(v);if(v.length<2){$('#dd-txr').innerHTML='';return}
+   const hits=txAll.filter(t=>!t.to&&!D.links.tx.includes(t.id)&&(((t.p||'')+' '+(t.t||'')).toLowerCase().includes(v)||(!isNaN(am)&&Math.abs(Math.abs(t.a)-am)<0.01))).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,8);
+   $('#dd-txr').innerHTML=hits.map(t=>`<button type="button" data-tid="${esc(t.id)}">${esc(dShort(t.d))} · ${esc((t.p||cleanText(t.t||'')).slice(0,36))} <b>${eur(t.a)}</b></button>`).join('')||'<small class="mut">Keine Buchung gefunden</small>';
+   $('#dd-txr').querySelectorAll('[data-tid]').forEach(b=>b.onclick=()=>{pull();D.links.tx.push(b.dataset.tid);draw()})};
+  $('#dd-del')&&($('#dd-del').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.c){b.dataset.c=1;b.textContent='Wirklich löschen?';return}await S.db.doc('docs/'+id).delete();closeDlg();toast('Dokument gelöscht – die Dateien bleiben im OneDrive-Ordner')});
+  $('#dd').onsubmit=async e=>{e.preventDefault();pull();if(!D.t)return toast('Bitte einen Titel eingeben');if(!D.f)return toast('Bitte einen Ordner wählen');
+   if(!D.files.length&&!PEND.length&&!confirm('Ohne Datei speichern (nur als Eintrag, z. B. für eine Frist)?'))return;
+   const btn=$('#dd-save');btn.disabled=true;
+   try{const imgs=PEND.filter(f=>/^image\//.test(f.type)),rest=PEND.filter(f=>!/^image\//.test(f.type)),base=`${D.d||today()}_${safeName(D.t)}`;const folder='Dokumente/'+D.f;
+    if(imgs.length>1&&merge){btn.textContent='Erstelle PDF …';const pdf=await imagesToPdf(imgs);btn.textContent='Lade hoch …';const r=await window.HHB.upload(pdf,base+'.pdf',folder);D.files.push({n:r.name,u:r.webUrl,id:r.id,sz:r.size})}
+    else for(const f of imgs){btn.textContent='Lade hoch …';const b=await shrinkImage(f),r=await window.HHB.upload(b,base+(imgs.length>1?'_'+(imgs.indexOf(f)+1):'')+'.'+(b.type==='image/jpeg'?'jpg':(f.name.split('.').pop()||'jpg')),folder);D.files.push({n:r.name,u:r.webUrl,id:r.id,sz:r.size})}
+    for(const f of rest){btn.textContent='Lade hoch …';const ext=(f.name.split('.').pop()||'pdf').toLowerCase(),r=await window.HHB.upload(f,base+(rest.length>1?'_'+(rest.indexOf(f)+1):'')+'.'+ext,folder);D.files.push({n:r.name,u:r.webUrl,id:r.id,sz:r.size})}
+    const out={f:D.f,t:D.t,d:D.d||null,m:D.m,files:D.files,links:D.links,note:D.note||null,due:D.due||null,dueK:D.due?D.dueK:null,rem:D.due?D.rem:null,dueDone:D.due?D.dueDone:null,keep:D.keep||null,at:d0.at||new Date().toISOString(),by:d0.by||window.HHB?.info?.().name||''};
+    await setDoc('docs',id||uid(),out);closeDlg();toast('Dokument gespeichert')}catch(err){console.error(err);toast(err.message||'Speichern fehlgeschlagen');btn.disabled=false;btn.textContent='Speichern'}};
+ };
+ draw();
+}
+
+/* ---------- document packages: checklist + download as ZIP or one PDF ---------- */
+function packItems(kind,y,end){
+ const D=Object.entries(S.docs||{}),inF=(f,pred=()=>true)=>D.filter(([,d])=>(d.f===f||d.f?.startsWith(f+'/'))&&pred(d));
+ const docFiles=L=>L.flatMap(([,d])=>(d.files||[]).map(f=>({...f,from:d.t})));
+ const txFiles=T=>T.flatMap(t=>[...(t.att||[]).map(a=>({...a,from:`${dShort(t.d)} ${t.p||''}`})),...docsOfTx(t.id).flatMap(([,d])=>(d.files||[]).map(f=>({...f,from:d.t})))]);
+ const I=[];
+ if(kind==='st'){
+  const earners=[...new Set(txAll.filter(t=>t.b!=='gew'&&t.a>0&&/gehalt|lohn/i.test(catPath(t.cat))&&t.d.startsWith(String(y))).flatMap(t=>t.m))];
+  for(const m of earners.length?earners:['']){const L=inF('Steuern/'+y,d=>/lohnsteuer/i.test(d.t)&&(!m||!(d.m||[]).length||d.m.includes(m)));I.push({t:`Lohnsteuerbescheinigung ${y}${m?' – '+memName(m):''}`,ok:L.length>0,files:docFiles(L),need:1})}
+  const B=inF('Steuern/'+(y-1),d=>/bescheid/i.test(d.t));I.push({t:`Steuerbescheid ${y-1}`,ok:B.length>0,files:docFiles(B),need:1});
+  for(const [k,l] of TAX){const T=txAll.filter(t=>t.st===k&&!t.to&&rmOf(t).startsWith(String(y)));if(!T.length)continue;const miss=T.filter(t=>!(t.att||[]).length&&!docsOfTx(t.id).length).length;
+   I.push({t:`${l}: ${T.length} Buchungen · ${eur(-T.reduce((a,t)=>a+t.a,0))}`,ok:!miss,sub:miss?`${miss} ohne Beleg`:'alle mit Beleg',files:txFiles(T),tx:T})}
+  const O=inF('Steuern/'+y,d=>!/lohnsteuer/i.test(d.t));if(O.length)I.push({t:`Weitere Dokumente in Steuern/${y}`,ok:true,files:docFiles(O)});
+ }else{
+  const months=kind==='wg'?12:6,start=ymAdd(end,-(months-1)),inP=d=>d&&d.slice(0,7)>=start&&d.slice(0,7)<=end,name=kind==='wg'?'Wohngeld':'Kinderzuschlag';
+  const earners=[...new Set(txAll.filter(t=>t.b!=='gew'&&t.a>0&&/gehalt|lohn/i.test(catPath(t.cat))&&inP(t.d)).flatMap(t=>t.m))];
+  for(const m of earners.length?earners:['']){const L=inF('Arbeit & Einkommen/Gehaltsabrechnungen',d=>inP(d.d)&&(!m||!(d.m||[]).length||d.m.includes(m)));I.push({t:`Gehaltsabrechnungen ${MON[+start.slice(5,7)-1]} ${start.slice(0,4)} – ${MON[+end.slice(5,7)-1]} ${end.slice(0,4)}${m?' – '+memName(m):''}`,ok:L.length>=months,sub:`${L.length} von ${months}`,files:docFiles(L)})}
+  const BL=inF('Staatliche Leistungen/'+name).sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||''));I.push({t:`Letzter ${name}-Bescheid`,ok:BL.length>0,files:docFiles(BL.slice(0,1)),need:1});
+  const KG=inF('Staatliche Leistungen/Kindergeld').sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||''));I.push({t:'Kindergeld-Nachweis',ok:KG.length>0,files:docFiles(KG.slice(0,1)),need:1});
+  if(kind==='wg'){const H=inF('Haus & Wohnen/Darlehen').sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||''));I.push({t:'Belastung Haus (Darlehen: Jahreskontoauszug/Vertrag)',ok:H.length>0,files:docFiles(H.slice(0,3)),need:1})}
+  const T=txAll.filter(t=>!t.to&&rqOf(t.cat).includes(kind)&&inP(t.d));if(T.length){const miss=T.filter(t=>!(t.att||[]).length&&!docsOfTx(t.id).length).length;I.push({t:`Belege zu ${T.length} Buchungen (${name})`,ok:!miss,sub:miss?`${miss} ohne Beleg`:'alle mit Beleg',files:txFiles(T),tx:T})}
+ }
+ return I;
+}
+function packDlg(){
+ const y0=ui.packY||+today().slice(0,4)-1,k0=ui.packK||'st',e0=ui.packE||ymAdd(today().slice(0,7),-1),dl=!!window.HHB?.download;
+ const I=packItems(k0,y0,e0),nOk=I.filter(x=>x.ok).length,nf=I.reduce((a,x)=>a+x.files.filter(f=>f.id).length,0);
+ openDlg(`<h2>Unterlagen-Paket${helpBtn('i-pack')}</h2>
+ <div class="segc" style="margin-bottom:10px">${[['st','Steuererklärung'],['wg','Wohngeld-Antrag'],['kz','Kinderzuschlag-Antrag']].map(([k,l])=>`<button type="button" data-act="pack-k" data-v="${k}" aria-pressed="${k0===k}">${l}</button>`).join('')}</div>
+ ${k0==='st'?`<label>Steuerjahr<select id="pk-y">${[0,1,2,3].map(i=>+today().slice(0,4)-i).map(y=>`<option${y===y0?' selected':''}>${y}</option>`).join('')}</select></label>`:`<label>Zeitraum bis (letzter Monat vor dem Antrag)<input type="month" id="pk-e" value="${e0}"></label><p class="mut" style="font-size:13px;margin-top:-4px">${k0==='wg'?'Wohngeld: Einkommen der letzten 12 Monate':'Kinderzuschlag: Einkommen der letzten 6 Monate'} – bitte mit den Vorgaben im Antrag abgleichen.</p>`}
+ <p><b>${nOk} von ${I.length}</b> Punkten vorhanden · ${nf} Dateien</p>
+ <ol class="clist pk">${I.map(x=>`<li class="${x.ok?'ok':''}"><span class="cl-n">${x.ok?'✓':'!'}</span><div class="cl-m"><b>${esc(x.t)}</b><small>${x.sub?esc(x.sub)+' · ':''}${x.files.length?x.files.slice(0,4).map(f=>`<a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.n)}</a>`).join(', ')+(x.files.length>4?` … +${x.files.length-4}`:''):'<span class="neg">fehlt</span>'}</small></div></li>`).join('')}</ol>
+ ${dl?'':'<p class="mut">Herunterladen geht in der OneDrive-Version.</p>'}
+ <div class="acts">${dl?`<button type="button" class="btn pri" data-act="pack-dl" data-v="pdf"${nf?'':' disabled'}>Als ein PDF</button><button type="button" class="btn" data-act="pack-dl" data-v="zip"${nf?'':' disabled'}>Als ZIP</button>`:''}<span class="sp"></span><button type="button" class="btn ghost" data-act="close">Schließen</button></div>`);
+ $('#pk-y')&&($('#pk-y').onchange=e=>{ui.packY=+e.target.value;packDlg()});$('#pk-e')&&($('#pk-e').onchange=e=>{ui.packE=e.target.value;packDlg()});
+}
+async function packDownload(fmt){
+ const k=ui.packK||'st',y=ui.packY||+today().slice(0,4)-1,e=ui.packE||ymAdd(today().slice(0,7),-1);
+ const I=packItems(k,y,e),label=k==='st'?`Steuererklaerung_${y}`:`${k==='wg'?'Wohngeld':'Kinderzuschlag'}_bis_${e}`,btn=dlg.querySelector(`[data-v="${fmt}"]`);
+ const setB=t=>{if(btn)btn.textContent=t};btn&&(btn.disabled=true);
+ try{
+  const rows=[['Punkt','Status','Datei','Herkunft']],seen=new Set(),files=[];
+  for(const [i,x] of I.entries()){if(!x.files.length)rows.push([x.t,'fehlt','',''])
+   for(const f of x.files){rows.push([x.t,x.ok?'vorhanden':'unvollständig',f.n,f.from||'']);if(f.id&&!seen.has(f.id)){seen.add(f.id);files.push({...f,grp:`${String(i+1).padStart(2,'0')}_${safeName(x.t).slice(0,40)}`})}}}
+  const txRows=I.flatMap(x=>(x.tx||[]).map(t=>[x.t.split(':')[0],dShort(t.d),t.p||'',cleanText(t.t||''),catPath(t.cat),String(r2(-t.a)).replace('.',','),(t.att||[]).length||docsOfTx(t.id).length?'ja':'nein']));
+  const csv=a=>'\ufeff'+a.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(';')).join('\r\n');
+  let blob,name;
+  if(fmt==='zip'){await loadZip();const z=new JSZip();z.file('Uebersicht.csv',csv(rows));if(txRows.length)z.file('Buchungen.csv',csv([['Art','Datum','Empfänger','Verwendungszweck','Kategorie','Betrag','Beleg'],...txRows]));
+   let n=0;for(const f of files){setB(`Lade ${++n}/${files.length} …`);try{z.file(`${f.grp}/${f.n}`,await window.HHB.download(f.id))}catch(err){rows.push(['Fehler beim Laden',f.n,err.message,''])}}
+   setB('Packe …');blob=await z.generateAsync({type:'blob'});name=label+'.zip'}
+  else{await loadPdfLib();const {PDFDocument,StandardFonts,rgb}=PDFLib,out=await PDFDocument.create(),font=await out.embedFont(StandardFonts.Helvetica),bold=await out.embedFont(StandardFonts.HelveticaBold);
+   const clean=t=>String(t).replace(/[^\x20-\x7e\xa0-\xff€–]/g,'').replace(/–/g,'-');
+   let pg=out.addPage([595,842]),yy=800;const line=(t,f=font,sz=10,c=rgb(0,0,0))=>{if(yy<50){pg=out.addPage([595,842]);yy=800}pg.drawText(clean(t).slice(0,105),{x:40,y:yy,size:sz,font:f,color:c});yy-=sz+5};
+   line(k==='st'?`Unterlagen Steuererklärung ${y}`:`Unterlagen ${k==='wg'?'Wohngeld':'Kinderzuschlag'} (bis ${e})`,bold,15);line(`${S.settings?.appName||'Haushaltsbuch'} · erstellt am ${dShort(today())}`,font,9,rgb(.35,.35,.35));yy-=8;
+   for(const x of I){line(`${x.ok?'[x]':'[ ]'} ${x.t}${x.sub?' ('+x.sub+')':''}`,bold,10.5);for(const f of x.files.slice(0,12))line(`     ${f.n}`,font,8.5,rgb(.3,.3,.3));if(x.files.length>12)line(`     … und ${x.files.length-12} weitere`,font,8.5,rgb(.3,.3,.3))}
+   if(txRows.length){yy-=8;line('Buchungen',bold,11);for(const r of txRows)line(`${r[1]}  ${r[2].slice(0,40)}  ${r[5]} EUR  ${r[6]==='ja'?'':'(ohne Beleg)'}`,font,8.5)}
+   let n=0;for(const f of files){setB(`Lade ${++n}/${files.length} …`);try{const b=await window.HHB.download(f.id),buf=await b.arrayBuffer();
+    if(/\.pdf$/i.test(f.n)||b.type==='application/pdf'){const src=await PDFDocument.load(buf,{ignoreEncryption:true});const ps=await out.copyPages(src,src.getPageIndices());ps.forEach(p=>out.addPage(p))}
+    else if(/^image\//.test(b.type)||/\.(jpe?g|png)$/i.test(f.n)){const jb=await imgToJpeg(new File([b],f.n,{type:b.type||'image/jpeg'})),ib=await jb.arrayBuffer(),img=jb.type==='image/png'?await out.embedPng(ib):await out.embedJpg(ib);const W=595,H=842,s2=Math.min((W-40)/img.width,(H-60)/img.height),p=out.addPage([W,H]);p.drawText(clean(f.n).slice(0,90),{x:20,y:H-20,size:8,font});p.drawImage(img,{x:(W-img.width*s2)/2,y:(H-30-img.height*s2)/2,width:img.width*s2,height:img.height*s2})}
+   }catch(err){console.error(err)}}
+   setB('Erstelle PDF …');blob=new Blob([await out.save()],{type:'application/pdf'});name=label+'.pdf'}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast(`${name} heruntergeladen`);packDlg()
+ }catch(err){console.error(err);toast(err.message||'Herunterladen fehlgeschlagen');packDlg()}
+}
+/* ---------- missing receipts: one booking after the other ---------- */
+let AQ=null;
+function attOpen(ym){const q=missingAtt().filter(t=>!ym||t.d.startsWith(ym)).map(t=>t.id);if(!q.length)return toast('Alle angeforderten Belege sind da ✓');AQ={q,i:0,done:0,ym};attShow()}
+function attShow(){
+ while(AQ.i<AQ.q.length){const t=txAll.find(x=>x.id===AQ.q[AQ.i]);if(t&&needsAtt(t))break;AQ.i++}
+ if(AQ.i>=AQ.q.length){openDlg(`<h2>Belege nachreichen${helpBtn('i-rq')}</h2><div class="qa-done"><div class="qa-big">✓</div><p><b>${AQ.done} erledigt</b></p><p class="mut">${missingAtt().length?missingAtt().length+' Belege fehlen noch.':'Alle angeforderten Belege sind da.'}</p></div><div class="acts"><span class="sp"></span><button class="btn ghost" data-act="aq-close">Schließen</button></div>`);return}
+ const t=txAll.find(x=>x.id===AQ.q[AQ.i]),left=AQ.q.slice(AQ.i).filter(id=>{const x=txAll.find(y=>y.id===id);return x&&needsAtt(x)}).length,up=!!window.HHB?.upload;
+ openDlg(`<h2>Belege nachreichen <small class="mut qa-cnt">noch ${left}</small>${helpBtn('i-rq')}</h2>
+ <div class="qa-card"><div class="qa-top"><b class="qa-p">${esc(t.p||cleanText(t.t||'')||'ohne Empfänger')}</b><b class="amt ${t.a<0?'neg':'pos'}">${eur(t.a)}</b></div>
+  <div class="qa-sub">${esc(dShort(t.d))} · ${esc(accName(t.acc))} · ${esc(catName(t.cat))}</div>${t.t?`<div class="qa-t">${esc(cleanText(t.t))}</div>`:''}
+  <p class="aq-why">📎 Beleg für <b>${esc(rqNames(rqOf(t.cat)))}</b></p></div>
+ <div class="aq-btns">${up?`<label class="btn pri aq-up">📷 Foto<input type="file" accept="image/*" capture="environment" hidden></label><label class="btn aq-up">📄 Datei wählen<input type="file" accept="image/*,application/pdf" hidden></label>`:''}<button type="button" class="btn" data-act="aq-link">＋ Link</button></div>
+ <div class="acts"><button type="button" class="btn ghost" data-act="aq-nb">Nicht nötig</button><button type="button" class="btn ghost" data-act="aq-skip">Überspringen</button><span class="sp"></span><button type="button" class="btn ghost" data-act="aq-close">Fertig</button></div>`);
+ dlg.querySelectorAll('.aq-up input').forEach(inp=>inp.onchange=async()=>{const f=inp.files[0];if(!f)return;const lb=inp.parentElement;lb.classList.add('busy');lb.firstChild.textContent='Lade hoch …';
+  try{const a=await attUpload(f,t);await writeItems(t.d.slice(0,7),{[t.id]:{att:[...(t.att||[]),a]}});AQ.done++;AQ.i++;toast('Beleg gespeichert');attShow()}catch(e){console.error(e);toast(e.message||'Hochladen fehlgeschlagen');attShow()}});
+}
 /* ---------- receipts: uploaded to the folder "Belege" next to Haushaltsbuch.json (standalone) or linked ---------- */
 async function shrinkImage(file){
  if(!/^image\//.test(file.type)||file.size<1.2e6)return file;
@@ -2570,6 +2853,7 @@ function closeSteps(ym){
   {k:'chk',t:'Keine offenen Prüfpunkte',auto:!other,d:other?`${other} ${other===1?'Punkt':'Punkte'}, z. B. Umbuchungen ohne Gegenbuchung`:'Umbuchungen und Bargeld in Ordnung',btn:other?['nav:pruefen','Prüfen öffnen']:null},
   {k:'bal',t:'Kontostände mit der Bank abgeglichen',auto:acc.every(x=>x.st==='ok'),d:acc.map(x=>`<span class="${x.st==='ok'?'pos':x.st==='diff'?'neg':'mut'}">${esc(x.name)} ${x.st==='ok'?'✓':x.st==='diff'?'Differenz':x.st==='old'?'älter':'offen'}</span>`).join(' · '),btn:['nav:pruefen','Abgleichen'],hint:`Stand zum ${dShort(end)} oder später eintragen`},
   ...(loans.length?[{k:'loan',t:'Darlehen: Raten im Kontobuch gebucht',auto:loans.every(x=>!x.n),d:loans.map(x=>`<span class="${x.n?'neg':''}">${esc(x.name)}${x.n?` – ${x.n} fehlen`:' ✓'}</span>`).join(' · '),btn:['nav:darlehen','Darlehen öffnen']}]:[]),
+  ...(()=>{const m=missingAtt().filter(t=>t.d.startsWith(ym)).length,any=txAll.some(t=>t.d.startsWith(ym)&&rqOf(t.cat).length);return any?[{k:'att',t:'Belege vollständig',auto:!m,d:m?`${m} angeforderte ${m===1?'Beleg fehlt':'Belege fehlen'} (Steuer, Kinderzuschlag, Wohngeld …)`:'Alle angeforderten Belege sind da',btn:m?['att:'+ym,'Belege nachreichen']:null}]:[]})(),
   {k:'bud',t:'Budget angeschaut',auto:null,d:over.length?`Überzogen: ${over.slice(0,4).map(r=>esc(r.bu.cat?catName(r.bu.cat):r.label)).join(', ')}${over.length>4?' …':''}`:'Kein Budget im Monat überzogen',btn:['nav:budget','Budget öffnen']}];
 }
 function closeDlgShow(ym){
@@ -2621,7 +2905,7 @@ async function qaAssign(cat){
  const t=txAll.find(x=>x.id===QA.q[QA.i]);if(!t||!cat)return toast('Bitte eine Kategorie wählen');
  const m=[...dlg.querySelectorAll('#qa-m [aria-pressed=true]')].map(b=>b.dataset.v),pr=$('#qa-pr')?.value||'';
  const ids=[t.id,...($('#qa-same')?.checked?qaQueue().filter(id=>{const x=txAll.find(y=>y.id===id);return x&&x.id!==t.id&&normP(x.p)===normP(t.p)&&(x.a>0)===(t.a>0)}):[])];
- const g={};for(const id of ids){const x=txAll.find(y=>y.id===id);(g[x.d.slice(0,7)]??={})[id]={cat,b:bookOfCat(cat,x.b),...(m.length||x.id===t.id?{m}:{}),...(pr?{pr}:{})}}
+ const g={};for(const id of ids){const x=txAll.find(y=>y.id===id);(g[x.d.slice(0,7)]??={})[id]={cat,b:bookOfCat(cat,x.b),...(cstOf(cat)&&!x.st?{st:cstOf(cat)}:{}),...(m.length||x.id===t.id?{m}:{}),...(pr?{pr}:{})}}
  const rule=$('#qa-rule')?.checked;
  for(const id of ids)QA.as.add(id);QA.done+=ids.length;QA.i++;qaShow();
  try{for(const ym in g)await writeItems(ym,g[ym]);
@@ -2668,16 +2952,18 @@ function catDlg(id,parent){
  const n=id?txAll.filter(t=>t.cat===id).length:0,hasKids=id&&!isLeaf(id);
  const col0=isHex(c.color)?c.color:(id?catColor(id):parent?catColor(parent):'#7c5cbf');
  const parents=[['','– keine (Hauptkategorie) –'],...Object.entries(S.cats).filter(([pid,p])=>pid!==id&&!p.parent).sort((a,b)=>(a[1].b+a[1].k).localeCompare(b[1].b+b[1].k)||byOrd(a,b)).map(([pid,p])=>[pid,p.name+' · '+BOOKS[p.b]+' · '+(p.k==='in'?'Einnahme':'Ausgabe')])];
- formDlg({title:id?'Kategorie bearbeiten':parent?'Neue Unterkategorie':'Neue Kategorie',val:{...c,parent:c.parent||'',color:col0,move:''},
+ formDlg({title:id?'Kategorie bearbeiten':parent?'Neue Unterkategorie':'Neue Kategorie',help:'i-rq',val:{...c,parent:c.parent||'',color:col0,move:'',rq:c.rq||[],cst:c.cst||''},
   intro:hasKids&&n?`<p class="neg" style="font-size:14px;margin-top:0">${n} Buchungen liegen direkt auf dieser Oberkategorie. Gebucht wird nur auf Unterkategorien – bitte unten verschieben.</p>`:id&&n?`<p class="mut" style="font-size:14px;margin-top:0">${n} Buchungen in dieser Kategorie.</p>`:'',
   fields:[{k:'name',label:'Name',req:1},
   ...(hasKids?[]:[{k:'parent',label:'Gehört zu Oberkategorie',type:'select',opts:parents}]),
   {k:'color',label:'Farbe',type:'color'},
   {k:'k',label:'Art',type:'select',opts:[['out','Ausgabe'],['in','Einnahme']],show:v=>!v.parent},{k:'b',label:'Buchhaltung',type:'select',opts:bookOpts,show:v=>!v.parent},
   {k:'ord',label:'Reihenfolge (kleiner = weiter oben)',type:'num'},
+  {k:'rq',label:hasKids?'Beleg anfordern für … (gilt für alle Unterkategorien)':'Beleg anfordern für …',type:'chips',opts:RQ},
+  {k:'cst',label:'Buchungen automatisch steuerlich markieren als',type:'select',opts:[['','– nein –'],...TAX.filter(([k])=>k!=='so')]},
   ...(n?[{k:'move',label:`Alle ${n} Buchungen verschieben nach …`,type:'select',opts:catOptsAll('','– nicht verschieben –',c.b).replace(`<option value="${esc(id)}"`,`<option disabled value="${esc(id)}"`)}]:[])],
   onSave:async v=>{if(!v.name)return 'Bitte einen Namen eingeben';
-   const d={name:v.name,k:v.k,b:v.b,ord:v.ord,parent:v.parent||''};
+   const d={name:v.name,k:v.k,b:v.b,ord:v.ord,parent:v.parent||'',rq:v.rq||[],cst:v.cst||''};
    if(d.parent){const p=S.cats[d.parent];if(!p)return 'Oberkategorie fehlt';d.b=p.b;d.k=p.k}
    if(v.color!==col0||isHex(c.color))d.color=v.color;
    const cid=id||uid();await setDoc('cats',cid,d);
@@ -3161,7 +3447,7 @@ async function exportXlsx(){
 const BACKUP_NAME='Haushaltsbuch_Kopie.json';
 async function exportJson(){
  const at=new Date().toISOString();
- const ok=await save(BACKUP_NAME,JSON.stringify({app:'haushaltsbuch',version:1,exportiert:at,buchungen:txAll.length,accounts:S.accounts,cats:S.cats,members:S.members,budgets:S.budgets,rules:S.rules,loans:S.loans,projects:S.projects,bnotes:S.bnotes,closing:S.closing,tx:S.months},null,1));
+ const ok=await save(BACKUP_NAME,JSON.stringify({app:'haushaltsbuch',version:1,exportiert:at,buchungen:txAll.length,accounts:S.accounts,cats:S.cats,members:S.members,budgets:S.budgets,rules:S.rules,loans:S.loans,projects:S.projects,docs:S.docs,bnotes:S.bnotes,closing:S.closing,tx:S.months},null,1));
  if(ok){try{await S.db.doc('meta/backup').set({at,n:txAll.length})}catch(e){}toast('Kopie heruntergeladen')}
 }
 const appName=()=>String(S.settings?.appName||'').trim()||'Haushaltsbuch';
@@ -3186,11 +3472,11 @@ function restoreDlg(){
   $('#rs-body').innerHTML=`<p>Sicherung vom <b>${esc(j.exportiert?new Date(j.exportiert).toLocaleString('de-DE'):'?')}</b> mit <b>${n}</b> Buchungen, ${Object.keys(j.accounts).length} Konten, ${Object.keys(j.loans||{}).length} Darlehen, ${Object.keys(j.cats||{}).length} Kategorien.</p><label class="chk" style="margin:8px 0"><input type="checkbox" id="rs-rep"${j.ersetzen?' checked':''}> <span><b>Alles ersetzen</b> – bisherige Buchungen, Kategorien, Budgets und Regeln, die nicht in der Sicherung stehen, werden gelöscht</span></label><p class="mut" style="font-size:13.5px;margin:0 0 6px">Tipp: Vorher unter „Kopie herunterladen“ den aktuellen Stand sichern.</p><div class="acts"><button class="btn pri" id="rs-go">Zurückspielen</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div>`;
   $('#rs-go').onclick=async()=>{const bt=$('#rs-go');bt.disabled=true;
    try{const okId=id=>/^[A-Za-z0-9_.~:@+-]{1,200}$/.test(id)&&id!=='.'&&id!=='..';const rep=$('#rs-rep')?.checked;
-    if(rep){for(const c of ['accounts','cats','members','budgets','rules','loans','projects'])for(const id of Object.keys(S[c]||{}))if(!(j[c]||{})[id]){bt.textContent='Räume auf …';await S.db.doc(c+'/'+id).delete()}
+    if(rep){for(const c of ['accounts','cats','members','budgets','rules','loans','projects','docs'])for(const id of Object.keys(S[c]||{}))if(!(j[c]||{})[id]){bt.textContent='Räume auf …';await S.db.doc(c+'/'+id).delete()}
      for(const ym of Object.keys(S.months)){const keep=j.tx[ym]?.items||{},it={};for(const [id,t] of Object.entries(S.months[ym].items||{}))if(t&&!keep[id])it[id]=null;if(Object.keys(it).length){bt.textContent=`Entferne alte Buchungen ${ym} …`;await writeItems(ym,it)}}}
     if(j.bnotes&&typeof j.bnotes==='object')await S.db.doc('meta/bnotes').set(j.bnotes);
     if(j.closing&&typeof j.closing==='object')await S.db.doc('meta/closing').set(j.closing);
-    for(const c of ['accounts','cats','members','budgets','rules','loans','projects'])for(const [id,v] of Object.entries(j[c]||{}))if(okId(id)&&v&&typeof v==='object'){bt.textContent='Stelle '+c+' wieder her …';await S.db.doc(c+'/'+id).set(v)}
+    for(const c of ['accounts','cats','members','budgets','rules','loans','projects','docs'])for(const [id,v] of Object.entries(j[c]||{}))if(okId(id)&&v&&typeof v==='object'){bt.textContent='Stelle '+c+' wieder her …';await S.db.doc(c+'/'+id).set(v)}
     const months=Object.keys(j.tx).filter(k=>/^\d{4}-\d{2}$/.test(k)).sort();
     for(const [i,ym] of months.entries()){const it={};for(const [id,t] of Object.entries(j.tx[ym].items||{}))if(t&&t.d&&okId(id))it[id]=clean({...t,m:Array.isArray(t.m)?t.m:[]});bt.textContent=`Buchungen ${i+1}/${months.length} …`;if(Object.keys(it).length)await writeItems(ym,it)}
     closeDlg();toast(rep?'Haushaltsbuch ersetzt':'Sicherung zurückgespielt')}catch(e){console.error(e);bt.disabled=false;bt.textContent='Erneut versuchen'}};
@@ -3284,7 +3570,11 @@ const A={
  'proj-new':()=>projDlg(),'proj-edit':el=>projDlg(el.dataset.id),'pdrill':el=>{const m=+el.dataset.m;ui.ym=`${ui.year}-${p2(m+1)}`;ui.f={q:'',acc:'',cat:'',mem:'',pr:el.dataset.id,per:'month'};go('buchungen')},
  'proj-show':el=>{ui.f={q:'',acc:'',cat:'',mem:'',pr:el.dataset.id,per:'all'};go('buchungen')},
  'mem-new':()=>memDlg(),'mem-edit':el=>memDlg(el.dataset.id),'rule-new':()=>ruleDlg(),'rule-edit':el=>ruleDlg(el.dataset.id),
- 'loan-new':()=>loanDlg(),'help':el=>helpShow(el.dataset.v),'print':()=>{document.body.classList.add('printing');document.body.classList.toggle('prl',(document.querySelector('main table.hm thead tr')?.children.length||0)>16);setTimeout(()=>{try{window.print()}catch(e){toast('Drucken ist hier nicht möglich – bitte die App im Browser öffnen')}document.body.classList.remove('printing')},60)},'qa':()=>qaOpen(),
+ 'loan-new':()=>loanDlg(),'help':el=>helpShow(el.dataset.v),'print':()=>{document.body.classList.add('printing');document.body.classList.toggle('prl',(document.querySelector('main table.hm thead tr')?.children.length||0)>16);setTimeout(()=>{try{window.print()}catch(e){toast('Drucken ist hier nicht möglich – bitte die App im Browser öffnen')}document.body.classList.remove('printing')},60)},'qa':()=>qaOpen(),'docs-due':()=>{ui.docF='_due';go('dokumente')},'doc-f':el=>{ui.docF=el.dataset.v;render();scrollTo(0,0)},'doc-new':el=>docDlg(null,{f:el.dataset.v||''}),'doc-open':el=>{const id=el.dataset.id;if(S.docs?.[id])docDlg(id)},
+ 'doc-mk':async()=>{try{toast('Lege Ordner an …');await window.HHB.mkdirs(['Belege',...ABLAGE.flatMap(a=>{const ss=subsOf(a.n);return ss.length?ss.map(x=>'Dokumente/'+a.n+'/'+x):['Dokumente/'+a.n]})]);toast('Ordnerstruktur in OneDrive angelegt ✓')}catch(e){console.error(e);toast(e.message||'Konnte Ordner nicht anlegen')}},
+ 'pack':()=>packDlg(),'pack-k':el=>{ui.packK=el.dataset.v;packDlg()},'pack-dl':el=>packDownload(el.dataset.v),'att-q':el=>attOpen(el.dataset.v||''),'aq-close':()=>{closeDlg();schedule()},'aq-skip':()=>{AQ.i++;attShow()},
+ 'aq-nb':async()=>{const t=txAll.find(x=>x.id===AQ.q[AQ.i]);await writeItems(t.d.slice(0,7),{[t.id]:{nb:1}});AQ.done++;AQ.i++;attShow()},
+ 'aq-link':async()=>{const t=txAll.find(x=>x.id===AQ.q[AQ.i]);const u=prompt('Link zum Beleg:','https://');if(!u||!/^https:\/\/\S+$/i.test(u.trim()))return;await writeItems(t.d.slice(0,7),{[t.id]:{att:[...(t.att||[]),{n:'Beleg (Link)',u:u.trim()}]}});AQ.done++;AQ.i++;attShow()},
  'bulk-st':()=>{formDlg({title:`Steuer für ${S.sel.size} Buchungen`,help:'i-tax',val:{st:''},fields:[{k:'st',label:'Steuerlich relevant als (leer = nicht relevant)',type:'select',opts:[['','– nicht relevant –'],...TAX]}],onSave:async v=>{const sn=snapTx([...S.sel]),nn=S.sel.size;const g={};for(const id of S.sel){const t=txAll.find(x=>x.id===id);if(t&&!t.to)(g[t.d.slice(0,7)]??={})[id]={st:v.st||null}}for(const ym in g)await writeItems(ym,g[ym]);toast(`${nn} Buchungen geändert`,undoTx(sn));S.sel.clear();schedule()}})},
  'tax-sug':async el=>{const k=el.dataset.v,L=taxSuggest(+ui.year).filter(x=>x.k===k);const g={};for(const x of L)(g[x.t.d.slice(0,7)]??={})[x.t.id]={st:k};for(const ym in g)await writeItems(ym,g[ym]);toast(`${L.length} Buchungen als „${taxName(k)}“ markiert`)},
  'tax-xlsx':()=>taxXlsx(+ui.year),'tax-open':el=>{ui.taxOpen={...(ui.taxOpen||{}),[el.dataset.v]:!ui.taxOpen?.[el.dataset.v]};render()},
@@ -3293,7 +3583,7 @@ const A={
  'fx-ign':async(el,e)=>{e?.stopPropagation?.();const k=el.dataset.v;await S.db.doc('meta/settings').set({...(S.settings||{}),fxIgnore:{...(S.settings?.fxIgnore||{}),[k]:1}});toast('Ausgeblendet')},
  'fx-unign':async()=>{const st={...(S.settings||{})};delete st.fxIgnore;await S.db.doc('meta/settings').set(st);toast('Alle wieder sichtbar')},
  'fx-show':el=>{const x=fixedCosts(ui.book).find(f=>f.key===el.dataset.v);if(!x)return;S.fxIds=new Set(x.ids);ui.f={q:'',acc:'',cat:'',mem:'',per:'all',fx:x.name};go('buchungen')},'close-m':el=>closeDlgShow(el.dataset.v||prevYm()),'cl-x':()=>{closeDlg();schedule()},
- 'cl-go':el=>{const v=el.dataset.v;closeDlg();if(v==="import")A.import();else if(v==='qa')qaOpen();else if(v.startsWith('nav:')){if(v==='nav:budget'){ui.ym=ui.closeYm;ui.budView='list'}go(v.slice(4))}},
+ 'cl-go':el=>{const v=el.dataset.v;closeDlg();if(v==="import")A.import();else if(v==='qa')qaOpen();else if(v.startsWith('att:'))attOpen(v.slice(4));else if(v.startsWith('nav:')){if(v==='nav:budget'){ui.ym=ui.closeYm;ui.budView='list'}go(v.slice(4))}},
  'cl-tick':async el=>{await closeSave(ui.closeYm,{steps:{[el.dataset.k]:el.checked?1:0}});closeDlgShow(ui.closeYm)},
  'cl-done':async()=>{const ym=ui.closeYm,st=closeSteps(ym),cur=S.closing?.[ym]||{},open=st.filter(x=>!(x.auto===true||cur.steps?.[x.k]));
   if(open.length&&!confirm(`Noch offen: ${open.map(x=>x.t).join(', ')}.\nMonat trotzdem abschließen?`))return;
@@ -3355,7 +3645,8 @@ main.addEventListener('focusin',e=>{const el=e.target;if(el.dataset?.pc==null)re
  if(S.refocus)return;try{el.select();el._sel=1}catch(_){}});
 main.addEventListener('input',e=>{if(e.target.dataset?.pc!=null)e.target._dirty=1});
 main.addEventListener('mouseup',e=>{const el=e.target;if(el._sel){el._sel=0;e.preventDefault()}});
-main.addEventListener('change',e=>{const el=e.target;
+main.addEventListener('input',e=>{if(e.target.id==='doc-q'){ui.docQ=e.target.value;clearTimeout(S.dqT);S.dqT=setTimeout(render,250)}});
+main.addEventListener('change',e=>{const el=e.target;if(el.id==='doc-y'){ui.docY=el.value;render();return}if(el.id==='doc-m'){ui.docM=el.value;render();return}
  if(el.id==='pt-note'){saveNote(el.dataset.nk,el.dataset.ns,el.value).then(()=>toast(el.value.trim()?'Notiz gespeichert':'Notiz gelöscht')).catch(err=>{console.error(err);toast('Konnte nicht speichern')});return}
  if(el.dataset.pc!=null){const cat=el.dataset.pc,b=ui.book;const val=el.value.trim()===''?0:parseAmount(el.value);if(isNaN(val)){toast('Bitte eine Zahl eingeben');return}
   const mem=el.dataset.pm||'';let v=famVec(b,cat,mem);if(el.dataset.m==='all')v=v.map(()=>val);else v[+el.dataset.m]=val;
@@ -3363,8 +3654,9 @@ main.addEventListener('change',e=>{const el=e.target;
 dlg.addEventListener('close',()=>{dlg.innerHTML=''});
 /* drop a bank statement anywhere to import it */
 {let dz=null,hide;const isFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
- addEventListener('dragover',e=>{if(!isFiles(e)||dlg.open)return;e.preventDefault();if(!dz){dz=document.createElement('div');dz.id='dropz';dz.innerHTML='<div>⇩<b>Kontoauszug hier ablegen</b><small>CSV-Datei aus dem Online-Banking</small></div>';document.body.append(dz)}clearTimeout(hide);hide=setTimeout(()=>{dz?.remove();dz=null},250)});
+ addEventListener('dragover',e=>{if(!isFiles(e)||dlg.open)return;e.preventDefault();if(!dz){dz=document.createElement('div');dz.id='dropz';dz.innerHTML=ui.view==='dokumente'?'<div>⇩<b>Dokument hier ablegen</b><small>PDF, Fotos oder andere Dateien</small></div>':'<div>⇩<b>Kontoauszug hier ablegen</b><small>CSV-Datei aus dem Online-Banking</small></div>';document.body.append(dz)}clearTimeout(hide);hide=setTimeout(()=>{dz?.remove();dz=null},250)});
  addEventListener('drop',e=>{if(!isFiles(e)||dlg.open)return;e.preventDefault();dz?.remove();dz=null;const f=[...e.dataTransfer.files][0];if(!f)return;
+  if(ui.view==='dokumente'){if(!window.HHB?.upload)return toast('Dateien ablegen geht in der OneDrive-Version');return docDlg(null,{f:(ui.docF||'').startsWith('_')?'':ui.docF||'',files:[...e.dataTransfer.files]})}
   if(!/\.(csv|txt)$/i.test(f.name))return toast('Bitte eine CSV-Datei ablegen. Excel-Dateien aus finanzblick: Einstellungen › Speicher & Daten › Aus finanzblick übernehmen');
   A.import();setTimeout(()=>{const inp=$('#im-file');if(!inp)return;const dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}))},50)})}
 document.addEventListener('keydown',e=>{if(!dlg.open||document.getElementById('hdlg')?.open||!dlg.querySelector('.qa-card')||e.target.matches?.('select,input:not([type=checkbox]),textarea'))return;
@@ -3383,9 +3675,9 @@ async function connect(){
  if(!db){S.status='nodb';render();return}
  S.db=db;
  const timer=setTimeout(()=>{if(S.status==='loading'){S.status='slow';render()}},10000);
- const done=()=>{if(S.loaded.size>=8&&S.status!=='err'){S.status='ok';clearTimeout(timer)}};
+ const done=()=>{if(S.loaded.size>=9&&S.status!=='err'){S.status='ok';clearTimeout(timer)}};
  const fail=e=>{console.error(e);S.status='err';clearTimeout(timer);toast('Verbindung zum Speicher verloren – bitte Seite neu öffnen.');schedule()};
- for(const c of ['accounts','cats','members','budgets','rules','loans','projects'])db.collection(c).onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=d.data();S[c]=o;if(!s.metadata.fromCache)S.loaded.add(c);done();schedule()},fail);
+ for(const c of ['accounts','cats','members','budgets','rules','loans','projects','docs'])db.collection(c).onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=d.data();S[c]=o;if(!s.metadata.fromCache)S.loaded.add(c);done();schedule()},fail);
  try{db.doc('meta/settings').onSnapshot(s=>{S.settings=s.exists?s.data():{};applyName();schedule()},()=>{})}catch(e){console.error(e)}
  try{db.doc('meta/appver').onSnapshot(s=>{const v=s.exists?+(s.data().build||0):0;if(v>APP_BUILD)verNote(v);else if(v<APP_BUILD)db.doc('meta/appver').set({build:APP_BUILD,at:new Date().toISOString()}).catch(()=>{})},()=>{})}catch(e){console.error(e)}
  try{db.doc('meta/closing').onSnapshot(s=>{S.closing=s.exists?s.data():{};schedule()},()=>{})}catch(e){console.error(e)}
