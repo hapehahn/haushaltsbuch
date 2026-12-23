@@ -561,6 +561,7 @@ td.hasn{position:relative}td.hasn::after{content:'';position:absolute;top:2px;ri
 .mphead{padding:12px 16px;margin-bottom:12px}.mpt{font-size:17px;font-weight:600;margin:2px 0 8px;display:flex;align-items:center;gap:6px}.mph1,.mph2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mph2{margin-top:8px}.mph2 .mut{margin-right:auto;font-size:13px}.mph1 .sp{flex:1}
 .mpst{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--p)}.mpst.st-eingereicht{background:light-dark(#e3eefc,#1d2b40);color:light-dark(#1d5fb4,#8db8f0)}.mpst.st-bewilligt,.mpst.st-fertig{background:light-dark(#e1f3ef,#163530);color:var(--teal)}.mpst.st-abgelehnt{background:light-dark(#fde2e1,#4a1f1d);color:var(--red)}
 .mpnote{margin:8px 0 0;font-size:14px;white-space:pre-wrap}
+.tfmp{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:13px}.tfmp .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}.tfmp .chip[aria-pressed=true]{background:var(--soft);border-color:var(--p);color:var(--p)}
 .mpa-l{max-height:55vh;overflow:auto;margin:10px 0;border-top:1px solid var(--line)}.mpa-r{display:flex;gap:10px;align-items:flex-start;padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer;margin:0;font-weight:400}.mpa-r input{width:auto;margin:3px 0 0}.mpa-r b{display:block;font-weight:500}.mpa-r small{color:var(--mut);font-size:12.5px}
 .ab3{margin:0;font-size:12.5px;white-space:nowrap}.ab3 input{width:auto}
 .docnav .dmng{color:var(--mut);font-size:13.5px}.ablr .ablmv{display:flex;gap:2px;flex:none}.ablr .ablmv .btn{padding:2px 9px}
@@ -1196,7 +1197,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='2.2 · 23.12.2026 09:24';
+const APP_VERSION='2.3 · 23.12.2026 09:46';
 const APP_BUILD=(m=>m?(+m[1]>1?+m[1]*1000:0)+ +m[2]:0)(APP_VERSION.match(/^(\d+)\.(\d+)/));const verStr=b=>b>=1000?`${Math.floor(b/1000)}.${b%1000}`:`1.${b}`;window.HHB_BUILD=APP_BUILD;
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
@@ -1346,7 +1347,7 @@ function writeItems(ym,items){
   }catch(e){werr(e)}
  });
 }
-const clean=t=>({...(t.nb||'nb' in t?{nb:t.nb?1:null}:{}),...(t.att||'att' in t?{att:t.att&&t.att.length?t.att:null}:{}),...(t.pr||'pr' in t?{pr:t.pr||null}:{}),...(t.st||'st' in t?{st:t.st||null}:{}),d:t.d,a:r2(+t.a),acc:t.acc,to:t.to||null,cat:t.cat||null,m:t.m||[],p:t.p||'',t:t.t||'',b:t.b,h:t.h||null,...(t.rm||'rm' in t?{rm:t.rm||null}:{}),...(t.g||'g' in t?{g:t.g||null}:{})});/* explicit null clears the field: stored items are merged field by field */
+const clean=t=>({...(t.mp||'mp' in t?{mp:t.mp&&t.mp.length?t.mp:null}:{}),...(t.nb||'nb' in t?{nb:t.nb?1:null}:{}),...(t.att||'att' in t?{att:t.att&&t.att.length?t.att:null}:{}),...(t.pr||'pr' in t?{pr:t.pr||null}:{}),...(t.st||'st' in t?{st:t.st||null}:{}),d:t.d,a:r2(+t.a),acc:t.acc,to:t.to||null,cat:t.cat||null,m:t.m||[],p:t.p||'',t:t.t||'',b:t.b,h:t.h||null,...(t.rm||'rm' in t?{rm:t.rm||null}:{}),...(t.g||'g' in t?{g:t.g||null}:{})});/* explicit null clears the field: stored items are merged field by field */
 /* projects: an optional tag on a booking (e.g. "Garagensanierung"), shown in reports only where bookings exist */
 const projs=(all)=>Object.entries(S.projects||{}).filter(([,x])=>all||!x.done).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||''));
 const projName=id=>S.projects?.[id]?.name||'';
@@ -2314,7 +2315,8 @@ const HELP={
 <li>Einen neuen Unterordner könnt ihr auch direkt beim Ablegen eines Dokuments eintippen.</li></ul>`,rel:['dokumente']},
  'i-mappe':{t:'Mappen',b:`<p>Eine <b>Mappe</b> bündelt Dokumente für einen Vorgang – z. B. „Wohngeld-Antrag 2026“ oder „Steuererklärung 2026“ –, ohne sie aus ihren Ordnern zu nehmen. Ein Dokument kann in mehreren Mappen liegen: Die Gehaltsabrechnung Oktober bleibt unter Arbeit &amp; Einkommen und steckt gleichzeitig in „Wohngeld 2026“ und „Kinderzuschlag 2027“.</p>
 <ul><li><b>＋ Mappe</b> (links unter „Mappen“): Name, Stand (in Arbeit, eingereicht, bewilligt …), Frist und Notiz, z. B. Aktenzeichen.</li>
-<li>Dokumente hinein: in der Mappe <b>＋ Dokumente hinzufügen</b> (mehrere ankreuzen) oder im Dokument unter „In Mappen“. <b>×</b> in der Mappe nimmt ein Dokument wieder heraus – es bleibt in seinem Ordner.</li>
+<li>Dokumente hinein: in der Mappe <b>＋ Dokumente hinzufügen</b> (mehrere ankreuzen) oder im Dokument unter „In Mappen“.</li>
+<li><b>Belege aus Buchungen</b> gehören genauso hinein: in der Buchung unter „Belege“ die Mappe antippen oder in der Mappe bei „＋ Dokumente hinzufügen“ den Reiter „Belege aus Buchungen“ (Suche nach Empfänger oder Betrag). <b>×</b> in der Mappe nimmt ein Dokument wieder heraus – es bleibt in seinem Ordner.</li>
 <li><b>Als ein PDF / Als ZIP</b> lädt die ganze Mappe herunter – fürs Amt oder fürs Hochladen.</li>
 <li>Im <b>Unterlagen-Paket</b> legt „Als Mappe speichern“ eine Mappe mit allen gefundenen Dokumenten an.</li>
 <li>Mappen mit Frist erscheinen rechtzeitig auf der Startseite. Bewilligte, abgelehnte und abgeschlossene Mappen stehen grau unten in der Liste.</li>
@@ -2425,7 +2427,7 @@ function txDlg(id,type){
   <div id="tf-rmw">${t?.rm?'':`<button type="button" class="linkbtn" id="tf-rmb">＋ In einem anderen Monat auswerten</button>${info('i-rm')}`}<label id="tf-rml"${t?.rm?'':' hidden'}>Zählt im Bericht und Budget für Monat ${info('i-rm')} <small class="mut">(Kontoauszug bleibt beim Datum)</small><span class="rmrow"><input id="tf-rm" type="month" placeholder="MM.JJJJ" value="${esc(t?.rm||'')}"><button type="button" class="btn ghost sm" id="tf-rmx" title="Wieder im Monat des Buchungsdatums auswerten">Zurücksetzen</button></span></label></div></div>
  <div class="acts">${t?'<button type="button" class="btn ghost danger" id="tf-del">Löschen</button>':''}<span class="sp"></span><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button class="btn pri">Speichern</button></div></form>`);
  const fillCats=()=>{const cur=$('#tf-cat').value||t?.cat||'';$('#tf-cat').innerHTML=catOptsAll(cur,'– ohne Kategorie –',t?.b||ui.book);showBook()};
- let NB=!!(isSplit?G0[0].nb:t?.nb),LATER=false;
+ let NB=!!(isSplit?G0[0].nb:t?.nb),LATER=false,MPS=[...((isSplit?G0[0].mp:t?.mp)||[])];
  const attConfirm=rq=>{dlg.querySelector('.attconf')?.remove();const box=document.createElement('div');box.className='attconf';box.setAttribute('role','alertdialog');box.setAttribute('aria-label','Beleg fehlt');
   box.innerHTML=`<p><b>📎 Beleg für ${esc(rqNames(rq))} fehlt</b><small>Jetzt anhängen, später nachreichen (erscheint unter „Belege fehlen“) oder als nicht nötig markieren.</small></p><div><button type="button" class="btn pri" data-c="now">Beleg jetzt hinzufügen</button><button type="button" class="btn" data-c="later">Später</button><button type="button" class="btn ghost" data-c="nb">Nicht nötig</button><button type="button" class="btn ghost" data-c="back">Zurück</button></div>`;
   const acts=dlg.querySelector('#tf .acts');acts.prepend(box);$('#tf').classList.add('confirming');box.querySelector('[data-c=now]').focus();
@@ -2438,7 +2440,9 @@ function txDlg(id,type){
   w.innerHTML=(ask?NB?`<span class="att-nb">Kein Beleg nötig <button type="button" class="linkbtn" id="tf-nb0">rückgängig</button></span>`:`<span class="att-ask">📎 Beleg für <b>${esc(rqNames(rq))}</b> hinzufügen? <button type="button" class="linkbtn" id="tf-nb">Nicht nötig</button></span>`:'')
    +linked.map(([did,d])=>`<span class="att"><a href="#" data-act="doc-open" data-id="${esc(did)}" title="Dokument öffnen">🗂 ${esc(d.t)}</a></span>`).join('')+ATT.map((a,i)=>`<span class="att"><a href="${esc(a.u)}" target="_blank" rel="noopener" title="Beleg öffnen">📎 ${esc(a.n)}</a><button type="button" data-ai="${i}" aria-label="Beleg entfernen" title="Verknüpfung entfernen (Datei bleibt im Ordner Belege)">×</button></span>`).join('')
    +(window.HHB?.upload?`<label class="btn sm attup">＋ Foto / PDF<input type="file" id="tf-attf" accept="image/*,application/pdf" hidden></label>`:'')
-   +`<button type="button" class="linkbtn" id="tf-attl">＋ Link</button>`;
+   +`<button type="button" class="linkbtn" id="tf-attl">＋ Link</button>`
+   +(ATT.length&&Object.keys(S.mappen||{}).length?`<div class="tfmp"><span class="mut">In Mappe:</span> ${mappenL().filter(([mid,m])=>mpOpen(m)||MPS.includes(mid)).map(([mid,m])=>`<button type="button" class="chip sm" data-mpv="${esc(mid)}" aria-pressed="${MPS.includes(mid)}">🗂 ${esc(m.n)}</button>`).join('')}</div>`:'');
+  w.querySelectorAll('[data-mpv]').forEach(b=>b.onclick=()=>{const v=b.dataset.mpv;MPS=MPS.includes(v)?MPS.filter(x=>x!==v):[...MPS,v];b.setAttribute('aria-pressed',MPS.includes(v))});
   w.querySelectorAll('[data-ai]').forEach(b=>b.onclick=()=>{ATT.splice(+b.dataset.ai,1);attDraw()});
   const f=$('#tf-attf');if(f)f.onchange=async()=>{const file=f.files[0];if(!file)return;const lb=f.parentElement;lb.classList.add('busy');lb.firstChild.textContent='Lade hoch …';
    try{const a=await attUpload(file,{d:$('#tf-d').value,p:$('#tf-p').value,a:parseAmount($('#tf-a').value)});ATT.push(a);toast('Beleg gespeichert – mit „Speichern“ an die Buchung hängen')}catch(e){console.error(e);toast(e.message||'Hochladen fehlgeschlagen')}attDraw()};
@@ -2493,12 +2497,12 @@ function txDlg(id,type){
    const P=SP.parts.filter((x,k)=>k===0||x.a>0);if(P[0].a<=0)return toast('Die Teile sind größer als der Gesamtbetrag');
    if(P.length<2)return toast('Bitte mindestens einen zweiten Teil mit Betrag eingeben');
    const g=isSplit&&G0[0].g?G0[0].g:'s'+uid(),mainT=$('#tf-t').value.replace(/\s*\n\s*/g,' ').trim(),p=$('#tf-p').value.trim(),ids=P.map((x,k)=>x.id||(k===0&&t&&!isSplit?id:null)||uid());
-   const W={};for(const [k,x] of P.entries()){const n={d,rm,att:ATT.length?ATT:null,nb:NB&&!ATT.length?1:null,st:$('#tf-st')?.value||(t?.st==='x'?'x':null),pr:x.pr||null,a:r2(sg*x.a),acc,to:null,cat:x.cat||null,m:x.m,p,t:x.t||mainT,b:bookOfCat(x.cat||null,t?.b),h:base?base+'/'+k:null,g};
+   const W={};for(const [k,x] of P.entries()){const n={d,rm,att:ATT.length?ATT:null,mp:ATT.length&&MPS.length?MPS:null,nb:NB&&!ATT.length?1:null,st:$('#tf-st')?.value||(t?.st==='x'?'x':null),pr:x.pr||null,a:r2(sg*x.a),acc,to:null,cat:x.cat||null,m:x.m,p,t:x.t||mainT,b:bookOfCat(x.cat||null,t?.b),h:base?base+'/'+k:null,g};
     const old=txAll.find(y=>y.id===ids[k]);if(old&&old.d.slice(0,7)!==d.slice(0,7))(W[old.d.slice(0,7)]??={})[ids[k]]=null;(W[d.slice(0,7)]??={})[ids[k]]=clean(n)}
    for(const x of G0)if(!ids.includes(x.id))(W[x.d.slice(0,7)]??={})[x.id]=null;
    try{for(const ym in W)await writeItems(ym,W[ym]);closeDlg();toast(`Gespeichert – aufgeteilt in ${P.length} Teile`)}catch(e){}
    return}
-  const n={d,rm,att:ATT.length?ATT:null,nb:NB&&!ATT.length?1:null,st:ty==='tr'?null:($('#tf-st')?.value||(t?.st==='x'?'x':null)),pr:ty==='tr'?null:($('#tf-pr')?.value||null),a:ty==='out'?-a:a,acc,to:ty==='tr'?to:null,cat,m:ty==='tr'?[]:st.m,p:$('#tf-p').value.trim(),t:$('#tf-t').value.replace(/\s*\n\s*/g,' ').trim(),b:ty==='tr'?(t?.b||ui.book):bookOfCat(cat,t?.b),h:isSplit?base:(t?.h||null),...(t?.g?{g:null}:{})};
+  const n={d,rm,att:ATT.length?ATT:null,mp:ATT.length&&MPS.length?MPS:null,nb:NB&&!ATT.length?1:null,st:ty==='tr'?null:($('#tf-st')?.value||(t?.st==='x'?'x':null)),pr:ty==='tr'?null:($('#tf-pr')?.value||null),a:ty==='out'?-a:a,acc,to:ty==='tr'?to:null,cat,m:ty==='tr'?[]:st.m,p:$('#tf-p').value.trim(),t:$('#tf-t').value.replace(/\s*\n\s*/g,' ').trim(),b:ty==='tr'?(t?.b||ui.book):bookOfCat(cat,t?.b),h:isSplit?base:(t?.h||null),...(t?.g?{g:null}:{})};
   if(isSplit){const W={};for(const x of G0)if(x.id!==id)(W[x.d.slice(0,7)]??={})[x.id]=null;for(const ym in W)await writeItems(ym,W[ym])}
   try{await saveTx(id||uid(),n,t);
    if($('#tf-rule')?.checked&&n.p&&cat)await setDoc('rules',uid(),{k:n.p.toLowerCase(),cat,m:n.m});
@@ -2587,7 +2591,7 @@ function vDokumente(){
  const belegTx=txAll.filter(t=>(t.att||[]).length),nav=`<nav class="setnav docnav" aria-label="Ablage">
   ${[['','Alle Dokumente',Object.keys(D).length],['_new','Zuletzt abgelegt',''],['_due','Fristen',nDue||'']].map(([k,l,n])=>`<button type="button" data-act="doc-f" data-v="${k}" aria-pressed="${cur===k}">${l}${n!==''?`<small class="${k==='_due'&&n?'neg':''}">${n}</small>`:''}</button>`).join('')}
   <span class="docnav-h">Mappen</span>
-  ${mappenL().map(([mid,m])=>{const k=Object.values(D).filter(d=>(d.mp||[]).includes(mid)).length;return `<button type="button" class="${mpOpen(m)?'':'mpdone'}" data-act="doc-f" data-v="_m:${esc(mid)}" aria-pressed="${MP===mid}">🗂 ${esc(m.n)}${k?`<small>${k}</small>`:''}</button>`}).join('')}
+  ${mappenL().map(([mid,m])=>{const k=Object.values(D).filter(d=>(d.mp||[]).includes(mid)).length+txInMp(mid).length;return `<button type="button" class="${mpOpen(m)?'':'mpdone'}" data-act="doc-f" data-v="_m:${esc(mid)}" aria-pressed="${MP===mid}">🗂 ${esc(m.n)}${k?`<small>${k}</small>`:''}</button>`}).join('')}
   <button type="button" class="dmng" data-act="mp-new">＋ Mappe</button>
   <span class="docnav-h">Ablage</span>
   ${ablageV(cur.split('/')[0]).map(a=>{const open=cur===a.n||cur.startsWith(a.n+'/'),n=cnt(a.n);return `<button type="button" data-act="doc-f" data-v="${esc(a.n)}" aria-pressed="${cur===a.n}">${esc(a.n)}${n?`<small>${n}</small>`:''}</button>${open?subsOf(a.n).map(x=>{const f=a.n+'/'+x,m=cnt(f);return `<button type="button" class="dsub" data-act="doc-f" data-v="${esc(f)}" aria-pressed="${cur===f}">${esc(x)}${has3(a.n,x)?' <span class="d3" aria-hidden="true">▸</span>':''}${m?`<small>${m}</small>`:''}</button>${has3(a.n,x)&&(cur===f||cur.startsWith(f+'/'))?yearsOf(f).map(yy=>{const g=f+'/'+yy,k=cnt(g);return `<button type="button" class="dsub dsub2" data-act="doc-f" data-v="${esc(g)}" aria-pressed="${cur===g}">${esc(yy)}${k?`<small>${k}</small>`:''}</button>`}).join(''):''}`}).join(''):''}`}).join('')}
@@ -2600,13 +2604,14 @@ function vDokumente(){
   ${x!=null?`<span class="dbadge ${x<0?'over':x<=14?'soon':''}">${x<0?'überfällig':x<1?'heute':`in ${Math.ceil(x)} T.`} · ${esc(dueName(d.dueK))} ${esc(dShort(d.due))}</span>`:d.due&&d.dueDone?`<span class="dbadge done">✓ ${esc(dueName(d.dueK))}</span>`:''}</div>`};
  const body=cur==='_belege'?(()=>{const by={};for(const t of belegTx.filter(t=>!q||((t.p||'')+' '+(t.t||'')+' '+t.att.map(a=>a.n).join(' ')).toLowerCase().includes(q)))(by[t.d.slice(0,4)]??=[]).push(t);
    return Object.keys(by).sort().reverse().map(y=>`<h3 class="doch">${y}</h3>${by[y].sort((a,b)=>b.d.localeCompare(a.d)).map(t=>`<div class="docr" data-act="tx" data-id="${esc(t.id)}"><span class="doc-ic">📎</span><div class="doc-m"><b>${esc(t.p||cleanText(t.t||'').slice(0,50))}</b><small>${esc(dShort(t.d))} · ${esc(catName(t.cat))} · ${t.att.map(a=>`<a href="${esc(a.u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(a.n)}</a>`).join(', ')}</small></div><b class="amt ${t.a<0?'neg':'pos'}">${eur(t.a)}</b></div>`).join('')}`).join('')||'<div class="empty">Noch keine Belege an Buchungen.</div>'})()
-  :L.length?L.map(row).join(''):MP?`<div class="empty">Diese Mappe ist noch leer.<br><button class="btn pri" data-act="mp-add" data-id="${esc(MP)}">＋ Dokumente hinzufügen</button></div>`:`<div class="empty">${q||fy||fm?'Nichts gefunden.':cur?'In diesem Ordner liegt noch nichts.':'Noch keine Dokumente abgelegt.'}<br><button class="btn pri" data-act="doc-new" data-v="${esc(cur.startsWith('_')?'':cur)}">＋ Dokument ablegen</button></div>`;
+  :MP&&!L.length&&txInMp(MP).length?'<p class="mut" style="font-size:13.5px;padding:8px 0">Keine Dokumente aus der Ablage – nur Belege aus Buchungen (unten).</p>':L.length?L.map(row).join(''):MP?`<div class="empty">Diese Mappe ist noch leer.<br><button class="btn pri" data-act="mp-add" data-id="${esc(MP)}">＋ Dokumente hinzufügen</button></div>`:`<div class="empty">${q||fy||fm?'Nichts gefunden.':cur?'In diesem Ordner liegt noch nichts.':'Noch keine Dokumente abgelegt.'}<br><button class="btn pri" data-act="doc-new" data-v="${esc(cur.startsWith('_')?'':cur)}">＋ Dokument ablegen</button></div>`;
  const title=MP?'Dokumente in der Mappe':cur===''?'Alle Dokumente':cur==='_new'?'Zuletzt abgelegt':cur==='_due'?'Fristen':cur==='_old'?'Aufbewahrung abgelaufen':cur==='_belege'?'Belege aus Buchungen':cur;
  return `<div class="top"><h2>Dokumente</h2><button class="btn" data-act="pack">Unterlagen-Pakete</button><button class="btn pri" data-act="doc-new" data-v="${esc(cur.startsWith('_')?'':cur)}"${MP?` data-mp="${esc(MP)}"`:''}>＋ Dokument</button></div>
  ${up?'':`<div class="banner"><span>In dieser Version lassen sich nur <b>Links</b> ablegen. Dateien hochladen geht in der OneDrive-Version (GitHub Pages).</span></div>`}
  <div class="setwrap">${nav}<div>
   <div class="filters"><input id="doc-q" type="search" placeholder="Suchen: Titel, Ordner, Person, Notiz …" value="${esc(ui.docQ||'')}" autocomplete="off"><select data-act-change="doc-y" id="doc-y"><option value="">alle Jahre</option>${years.map(y=>`<option${y===fy?' selected':''}>${y}</option>`).join('')}</select><select id="doc-m"><option value="">alle Personen</option>${mems().map(([mid,m])=>`<option value="${esc(mid)}"${mid===fm?' selected':''}>${esc(m.name)}</option>`).join('')}</select>${info('dokumente')}</div>
   ${MP?mpHead(MP,M,L):''}<section class="card docc"><h3 class="doch top">${esc(title)}${MP?` <button type="button" class="btn ghost sm" data-act="mp-add" data-id="${esc(MP)}">＋ Dokumente hinzufügen</button>`:''}${cur&&!cur.startsWith('_')?` <button type="button" class="btn ghost sm" data-act="doc-new" data-v="${esc(cur)}">＋ hier ablegen</button>`:''}</h3>${body}</section>
+  ${MP&&txInMp(MP).length?`<section class="card docc"><h3 class="doch top">Belege aus Buchungen</h3>${txInMp(MP).map(t=>`<div class="docr" data-act="tx" data-id="${esc(t.id)}"><span class="doc-ic">📎</span><div class="doc-m"><b>${esc(t.p||cleanText(t.t||'').slice(0,50))}</b><small>${esc(dShort(t.d))} · ${esc(catName(t.cat))} · ${t.att.map(a=>`<a href="${esc(a.u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(a.n)}</a>`).join(', ')}</small></div><b class="amt ${t.a<0?'neg':'pos'}">${eur(t.a)}</b><button type="button" class="btn ghost sm mprm" data-act="mp-rmtx" data-id="${esc(t.id)}" title="Aus der Mappe nehmen (Beleg bleibt an der Buchung)" aria-label="Aus der Mappe nehmen">×</button></div>`).join('')}</section>`:''}
   ${!Object.keys(D).length&&up?`<p class="mut note2">Tipp: <button type="button" class="linkbtn" data-act="doc-mk">Ordnerstruktur jetzt in OneDrive anlegen</button> – dann findet ihr die Ordner auch ohne App.</p>`:''}
  </div></div>`;
 }
@@ -2682,11 +2687,16 @@ const MPST=[['arbeit','in Arbeit'],['eingereicht','eingereicht'],['bewilligt','b
 const mpOpen=m=>!['bewilligt','abgelehnt','fertig'].includes(m?.st);
 const mappenL=()=>Object.entries(S.mappen||{}).sort((a,b)=>(mpOpen(b[1])-mpOpen(a[1]))||(b[1].at||'').localeCompare(a[1].at||''));
 const mpDue=m=>m.due&&mpOpen(m)?(new Date(m.due)-new Date(today()))/864e5:null;
+const txInMp=mid=>{const seen=new Set();return txAll.filter(t=>(t.mp||[]).includes(mid)&&(t.att||[]).length).filter(t=>{const k=t.g||t.id;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>b.d.localeCompare(a.d))};
+/* set/unset a Mappe on bookings (all parts of a split booking) */
+async function txMpSet(ids,mid,on){const g={},grp=new Set(ids.map(id=>txAll.find(t=>t.id===id)?.g).filter(Boolean));
+ for(const t of txAll.filter(t=>ids.includes(t.id)||(t.g&&grp.has(t.g)))){const cur=t.mp||[],mp=on?[...new Set([...cur,mid])]:cur.filter(x=>x!==mid);(g[t.d.slice(0,7)]??={})[t.id]={mp:mp.length?mp:null}}
+ for(const ym in g)await writeItems(ym,g[ym])}
 const mappenDue=()=>Object.entries(S.mappen||{}).filter(([,m])=>{const x=mpDue(m);return x!=null&&x<=30}).sort((a,b)=>a[1].due.localeCompare(b[1].due));
-function mpHead(id,m,L){const x=mpDue(m),nf=L.reduce((a,[,d])=>a+(d.files||[]).filter(f=>f.id).length,0),dl=!!window.HHB?.download;
+function mpHead(id,m,L){const x=mpDue(m),T=txInMp(id),nf=L.reduce((a,[,d])=>a+(d.files||[]).filter(f=>f.id).length,0)+T.reduce((a,t)=>a+t.att.filter(f=>f.id).length,0),dl=!!window.HHB?.download;
  return `<section class="card mphead"><h3 class="mpt">🗂 ${esc(m.n)}${helpBtn('i-mappe')}</h3><div class="mph1"><span class="mpst st-${esc(m.st||'arbeit')}">${esc(MPST.find(s=>s[0]===(m.st||'arbeit'))?.[1]||'')}</span>${m.due?`<span class="dbadge ${x==null?'done':x<0?'over':x<=14?'soon':''}">Frist ${esc(dShort(m.due))}${x!=null&&x<0?' · überfällig':''}</span>`:''}<span class="sp"></span><button type="button" class="btn ghost sm" data-act="mp-edit" data-id="${esc(id)}">Bearbeiten</button></div>
  ${m.note?`<p class="mpnote">${esc(m.note)}</p>`:''}
- <div class="mph2"><span class="mut">${L.length} Dokument${L.length===1?'':'e'} · ${nf} Datei${nf===1?'':'en'}</span>${dl?`<button type="button" class="btn sm" data-act="mp-dl" data-id="${esc(id)}" data-v="pdf"${nf?'':' disabled'}>Als ein PDF</button><button type="button" class="btn sm" data-act="mp-dl" data-id="${esc(id)}" data-v="zip"${nf?'':' disabled'}>Als ZIP</button>`:'<small class="mut">Herunterladen in der OneDrive-Version</small>'}</div></section>`}
+ <div class="mph2"><span class="mut">${L.length} Dokument${L.length===1?'':'e'}${T.length?` · ${T.length} Beleg${T.length===1?'':'e'} aus Buchungen`:''} · ${nf} Datei${nf===1?'':'en'}</span>${dl?`<button type="button" class="btn sm" data-act="mp-dl" data-id="${esc(id)}" data-v="pdf"${nf?'':' disabled'}>Als ein PDF</button><button type="button" class="btn sm" data-act="mp-dl" data-id="${esc(id)}" data-v="zip"${nf?'':' disabled'}>Als ZIP</button>`:'<small class="mut">Herunterladen in der OneDrive-Version</small>'}</div></section>`}
 function mpDlg(id,preset={}){const m=id?S.mappen[id]:{n:preset.n||'',st:'arbeit'};
  openDlg(`<h2>${id?'Mappe bearbeiten':'Neue Mappe'}${helpBtn('i-mappe')}</h2><form id="mpf">
  <label>Name<input id="mp-n" value="${esc(m.n||'')}" maxlength="60" required placeholder="z. B. Wohngeld-Antrag 2026" autocomplete="off"></label>
@@ -2695,21 +2705,29 @@ function mpDlg(id,preset={}){const m=id?S.mappen[id]:{n:preset.n||'',st:'arbeit'
  <div class="acts">${id?'<button type="button" class="btn ghost danger" id="mp-del">Mappe löschen</button>':''}<span class="sp"></span><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button class="btn pri">Speichern</button></div></form>`);
  $('#mp-del')&&($('#mp-del').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.c){b.dataset.c=1;b.textContent='Wirklich löschen? (Dokumente bleiben)';return}
   for(const [did,d] of Object.entries(S.docs||{}))if((d.mp||[]).includes(id)){const mp=d.mp.filter(x=>x!==id);await setDoc('docs',did,{...d,mp:mp.length?mp:null})}
+  const tx=txAll.filter(t=>(t.mp||[]).includes(id)).map(t=>t.id);if(tx.length)await txMpSet(tx,id,false);
   await S.db.doc('mappen/'+id).delete();if(ui.docF==='_m:'+id)ui.docF='';closeDlg();toast('Mappe gelöscht – die Dokumente bleiben in ihren Ordnern')});
  $('#mpf').onsubmit=async e=>{e.preventDefault();const n=$('#mp-n').value.trim();if(!n)return;const nid=id||uid();
   await setDoc('mappen',nid,{...(id?m:{}),n,st:$('#mp-st').value,due:$('#mp-due').value||null,note:$('#mp-note').value.trim()||null,at:m.at||new Date().toISOString(),by:m.by||window.HHB?.info?.().name||''});
   for(const did of preset.docs||[]){const d=S.docs[did];if(d&&!(d.mp||[]).includes(nid))await setDoc('docs',did,{...d,mp:[...(d.mp||[]),nid]})}
-  closeDlg();ui.docF='_m:'+nid;go('dokumente');toast(id?'Mappe gespeichert':`Mappe angelegt${preset.docs?.length?` · ${preset.docs.length} Dokumente hinein`:''}`)};
+  if(preset.txs?.length)await txMpSet(preset.txs,nid,true);
+  closeDlg();ui.docF='_m:'+nid;go('dokumente');toast(id?'Mappe gespeichert':`Mappe angelegt${preset.docs?.length||preset.txs?.length?` · ${(preset.docs?.length||0)+(preset.txs?.length||0)} Dokumente und Belege hinein`:''}`)};
 }
-function mpAddDlg(id){const m=S.mappen[id],sel=new Set(Object.entries(S.docs||{}).filter(([,d])=>(d.mp||[]).includes(id)).map(([k])=>k)),orig=new Set(sel);let q='';
+function mpAddDlg(id){const m=S.mappen[id],sel=new Set([...Object.entries(S.docs||{}).filter(([,d])=>(d.mp||[]).includes(id)).map(([k])=>'d:'+k),...txInMp(id).map(t=>'t:'+t.id)]),orig=new Set(sel);let q='',tab=ui.mpaTab||'d';
+ const seenG=new Set(),TX=txAll.filter(t=>(t.att||[]).length).filter(t=>{const k=t.g||t.id;if(seenG.has(k))return false;seenG.add(k);return true}).sort((a,b)=>b.d.localeCompare(a.d));
  const draw=()=>{const L=Object.entries(S.docs||{}).filter(([,d])=>!q||q.split(/\s+/).every(w=>[d.t,d.f,d.note,d.d,(d.m||[]).map(memName).join(' ')].join(' ').toLowerCase().includes(w))).sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||''));
-  $('#mpa-l').innerHTML=L.map(([did,d])=>`<label class="mpa-r"><input type="checkbox" data-id="${esc(did)}"${sel.has(did)?' checked':''}><span><b>${esc(d.t)}</b><small>${esc(d.f||'')}${d.d?' · '+esc(dShort(d.d)):''}</small></span></label>`).join('')||'<p class="mut">Nichts gefunden.</p>';
+  const am=parseAmount(q),TL=TX.filter(t=>!q||q.split(/\s+/).every(w=>[t.p,t.t,catPath(t.cat),dShort(t.d),t.att.map(a=>a.n).join(' ')].join(' ').toLowerCase().includes(w))||(!isNaN(am)&&Math.abs(Math.abs(t.a)-am)<0.01));
+  dlg.querySelectorAll('[data-mtab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mtab===tab));
+  if(tab==='t'){$('#mpa-l').innerHTML=TL.slice(0,200).map(t=>`<label class="mpa-r"><input type="checkbox" data-id="t:${esc(t.id)}"${sel.has('t:'+t.id)?' checked':''}><span><b>${esc(t.p||cleanText(t.t||'').slice(0,50))} · ${eur(t.a)}</b><small>${esc(dShort(t.d))} · ${esc(catName(t.cat))} · 📎 ${t.att.map(a=>esc(a.n)).join(', ')}</small></span></label>`).join('')||'<p class="mut">Keine Buchung mit Beleg gefunden.</p>';$('#mpa-n').textContent=`${sel.size} ausgewählt`;return}
+  $('#mpa-l').innerHTML=L.map(([did,d])=>`<label class="mpa-r"><input type="checkbox" data-id="d:${esc(did)}"${sel.has('d:'+did)?' checked':''}><span><b>${esc(d.t)}</b><small>${esc(d.f||'')}${d.d?' · '+esc(dShort(d.d)):''}</small></span></label>`).join('')||'<p class="mut">Nichts gefunden.</p>';
   $('#mpa-n').textContent=`${sel.size} ausgewählt`};
- openDlg(`<h2>Dokumente in „${esc(m.n)}“</h2><input id="mpa-q" type="search" placeholder="Suchen: Titel, Ordner, Person, Jahr …" autocomplete="off"><div id="mpa-l" class="mpa-l"></div>
+ openDlg(`<h2>Dokumente in „${esc(m.n)}“</h2><div class="segc" style="margin-bottom:8px"><button type="button" data-mtab="d">Dokumente</button><button type="button" data-mtab="t">Belege aus Buchungen</button></div><input id="mpa-q" type="search" placeholder="Suchen: Titel, Ordner, Empfänger, Betrag …" autocomplete="off"><div id="mpa-l" class="mpa-l"></div>
  <div class="acts"><span class="mut" id="mpa-n"></span><span class="sp"></span><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button type="button" class="btn pri" id="mpa-ok">Übernehmen</button></div>`);
  draw();$('#mpa-q').oninput=e=>{q=e.target.value.trim().toLowerCase();draw()};
+ dlg.querySelectorAll('[data-mtab]').forEach(b=>b.onclick=()=>{tab=ui.mpaTab=b.dataset.mtab;draw()});
  $('#mpa-l').onchange=e=>{const c=e.target.closest('[data-id]');if(!c)return;c.checked?sel.add(c.dataset.id):sel.delete(c.dataset.id);$('#mpa-n').textContent=`${sel.size} ausgewählt`};
- $('#mpa-ok').onclick=async()=>{let n=0;for(const did of new Set([...sel,...orig])){if(sel.has(did)===orig.has(did))continue;const d=S.docs[did];if(!d)continue;const mp=sel.has(did)?[...(d.mp||[]),id]:(d.mp||[]).filter(x=>x!==id);await setDoc('docs',did,{...d,mp:mp.length?mp:null});n++}
+ $('#mpa-ok').onclick=async()=>{let n=0;const tOn=[],tOff=[];for(const key of new Set([...sel,...orig])){if(sel.has(key)===orig.has(key))continue;const did=key.slice(2);if(key[0]==='t'){(sel.has(key)?tOn:tOff).push(did);n++;continue}const d=S.docs[did];if(!d)continue;const mp=sel.has(key)?[...(d.mp||[]),id]:(d.mp||[]).filter(x=>x!==id);await setDoc('docs',did,{...d,mp:mp.length?mp:null});n++}
+  if(tOn.length)await txMpSet(tOn,id,true);if(tOff.length)await txMpSet(tOff,id,false);
   closeDlg();toast(n?`${n} Änderung${n>1?'en':''} gespeichert`:'Keine Änderung')}}
 /* ---------- managing the filing structure (settings.ablage) ---------- */
 const saveAblage=L=>S.db.doc('meta/settings').set({...(S.settings||{}),ablage:L.map(a=>({n:a.n,sub:a.sub,...(a.ex?{ex:a.ex}:{}),...(a.extra?.length&&!Array.isArray(a.sub)?{extra:a.extra}:{}),...(a.y3?.length&&Array.isArray(a.sub)?{y3:a.y3}:{}),...(a.off?{off:1}:{})}))});
@@ -3734,11 +3752,12 @@ const A={
  'proj-show':el=>{ui.f={q:'',acc:'',cat:'',mem:'',pr:el.dataset.id,per:'all'};go('buchungen')},
  'mem-new':()=>memDlg(),'mem-edit':el=>memDlg(el.dataset.id),'rule-new':()=>ruleDlg(),'rule-edit':el=>ruleDlg(el.dataset.id),
  'loan-new':()=>loanDlg(),'help':el=>helpShow(el.dataset.v),'print':()=>{document.body.classList.add('printing');document.body.classList.toggle('prl',(document.querySelector('main table.hm thead tr')?.children.length||0)>16);setTimeout(()=>{try{window.print()}catch(e){toast('Drucken ist hier nicht möglich – bitte die App im Browser öffnen')}document.body.classList.remove('printing')},60)},'qa':()=>qaOpen(),'docs-due':()=>{ui.docF='_due';go('dokumente')},'mp-new':()=>mpDlg(null),'mp-edit':el=>mpDlg(el.dataset.id),'mp-add':el=>mpAddDlg(el.dataset.id),
+ 'mp-rmtx':async el=>{const tid=el.dataset.id,mid=ui.docF.slice(3);await txMpSet([tid],mid,false);toast('Aus der Mappe genommen',()=>txMpSet([tid],mid,true))},
  'mp-rm':async el=>{const did=el.dataset.id,mid=ui.docF.slice(3),d=S.docs[did];if(!d)return;const mp=(d.mp||[]).filter(x=>x!==mid);await setDoc('docs',did,{...d,mp:mp.length?mp:null});toast('Aus der Mappe genommen',async()=>{await setDoc('docs',did,{...S.docs[did],mp:[...(S.docs[did].mp||[]),mid]})})},
  'mp-dl':el=>{const mid=el.dataset.id,m=S.mappen[mid],L=Object.entries(S.docs||{}).filter(([,d])=>(d.mp||[]).includes(mid)).sort((a,b)=>(a[1].f||'').localeCompare(b[1].f||'')||(a[1].d||'').localeCompare(b[1].d||''));
-  packDownload(el.dataset.v,{I:L.map(([,d])=>({t:`${d.t}${d.d?' ('+dShort(d.d)+')':''}`,ok:true,files:d.files||[]})),label:safeName(m.n),title:m.n,note:m.note||'',btn:el,after:render})},
- 'pack-mp':()=>{const k=ui.packK||'st',y=ui.packY||+today().slice(0,4)-1,e=ui.packE||ymAdd(today().slice(0,7),-1),I=packItems(k,y,e),ids=[...new Set(I.flatMap(x=>x.files.ids||[]))];
-  mpDlg(null,{n:k==='st'?`Steuererklärung ${y}`:`${k==='wg'?'Wohngeld':'Kinderzuschlag'}-Antrag ${MON[+e.slice(5,7)%12]} ${+e.slice(5,7)===12?+e.slice(0,4)+1:e.slice(0,4)}`,docs:ids})},
+  packDownload(el.dataset.v,{I:[...L.map(([,d])=>({t:`${d.t}${d.d?' ('+dShort(d.d)+')':''}`,ok:true,files:d.files||[]})),...txInMp(mid).sort((a,b)=>a.d.localeCompare(b.d)).map(t=>({t:`Beleg ${dShort(t.d)} ${t.p||''} ${eur(t.a)}`,ok:true,files:t.att}))],label:safeName(m.n),title:m.n,note:m.note||'',btn:el,after:render})},
+ 'pack-mp':()=>{const k=ui.packK||'st',y=ui.packY||+today().slice(0,4)-1,e=ui.packE||ymAdd(today().slice(0,7),-1),I=packItems(k,y,e),ids=[...new Set(I.flatMap(x=>x.files.ids||[]))],txs=I.flatMap(x=>(x.tx||[]).filter(t=>(t.att||[]).length).map(t=>t.id));
+  mpDlg(null,{n:k==='st'?`Steuererklärung ${y}`:`${k==='wg'?'Wohngeld':'Kinderzuschlag'}-Antrag ${MON[+e.slice(5,7)%12]} ${+e.slice(5,7)===12?+e.slice(0,4)+1:e.slice(0,4)}`,docs:ids,txs})},
  'abl-new':()=>ablDlg(null),'abl-edit':el=>ablDlg(+el.dataset.i),
  'abl-up':async(el,e)=>{e?.stopPropagation?.();const i=+el.dataset.i,L=[...ablage()];if(i<1)return;[L[i-1],L[i]]=[L[i],L[i-1]];await saveAblage(L)},
  'abl-dn':async(el,e)=>{e?.stopPropagation?.();const i=+el.dataset.i,L=[...ablage()];if(i>=L.length-1)return;[L[i+1],L[i]]=[L[i],L[i+1]];await saveAblage(L)},
