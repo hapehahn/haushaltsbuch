@@ -1271,7 +1271,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='2.8 · 23.12.2026 20:10';
+const APP_VERSION='2.9 · 23.12.2026 21:55';
 const APP_BUILD=(m=>m?(+m[1]>1?+m[1]*1000:0)+ +m[2]:0)(APP_VERSION.match(/^(\d+)\.(\d+)/));const verStr=b=>b>=1000?`${Math.floor(b/1000)}.${b%1000}`:`1.${b}`;window.HHB_BUILD=APP_BUILD;
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
@@ -2442,7 +2442,7 @@ const HELP={
 <li><b>Belege aus Buchungen</b> gehören genauso hinein: in der Buchung unter „Belege“ die Mappe antippen oder in der Mappe bei „＋ Dokumente hinzufügen“ den Reiter „Belege aus Buchungen“ (Suche nach Empfänger oder Betrag). <b>×</b> in der Mappe nimmt ein Dokument wieder heraus – es bleibt in seinem Ordner.</li>
 <li><b>Als ein PDF / Als ZIP</b> lädt die ganze Mappe herunter – fürs Amt oder fürs Hochladen.</li>
 <li>Im <b>Unterlagen-Paket</b> legt „Als Mappe speichern“ eine Mappe mit allen gefundenen Dokumenten an.</li>
-<li>Mappen mit Frist erscheinen rechtzeitig auf der Startseite. Bewilligte, abgelehnte und abgeschlossene Mappen stehen grau unten in der Liste.</li>
+<li>Mappen mit Frist erscheinen rechtzeitig auf der Startseite, solange sie „in Arbeit“ sind – ab „eingereicht“ gilt die Frist als eingehalten. Bewilligte, abgelehnte und abgeschlossene Mappen stehen grau unten in der Liste.</li>
 <li>In OneDrive gibt es Mappen nicht – die Dateien bleiben in ihren Ordnern.</li></ul>`,rel:['dokumente','i-pack','i-abl']},
  'i-pack':{t:'Unterlagen-Pakete',b:`<p>Für Steuererklärung, Wohngeld- und Kinderzuschlag-Antrag zeigt die App eine Checkliste, was vorhanden ist und was fehlt – z. B. Lohnsteuerbescheinigung je Person, Steuerbescheid des Vorjahres, Belege zu den steuerlich markierten Buchungen bzw. Gehaltsabrechnungen der letzten 6 oder 12 Monate, letzter Bescheid, Kindergeld-Nachweis.</p>
 <p>Mit <b>Als ein PDF</b> wird alles zu einer Datei zusammengefügt (mit Deckblatt und Buchungsliste), <b>Als ZIP</b> kommt jede Datei einzeln in Ordnern plus Übersicht als CSV – zum Hochladen beim Amt oder für ELSTER.</p>
@@ -2815,7 +2815,8 @@ function docDlg(id,preset={}){
 const MPST=[['arbeit','in Arbeit'],['eingereicht','eingereicht'],['bewilligt','bewilligt'],['abgelehnt','abgelehnt'],['fertig','abgeschlossen']];
 const mpOpen=m=>!['bewilligt','abgelehnt','fertig'].includes(m?.st);
 const mappenL=()=>Object.entries(S.mappen||{}).sort((a,b)=>(mpOpen(b[1])-mpOpen(a[1]))||(b[1].at||'').localeCompare(a[1].at||''));
-const mpDue=m=>m.due&&mpOpen(m)?(new Date(m.due)-new Date(today()))/864e5:null;
+/* a deadline only counts while the Mappe is still being worked on – once submitted it has been met */
+const mpDue=m=>m.due&&(!m.st||m.st==='arbeit')?(new Date(m.due)-new Date(today()))/864e5:null;
 const txInMp=mid=>{const seen=new Set();return txAll.filter(t=>(t.mp||[]).includes(mid)&&(t.att||[]).length).filter(t=>{const k=t.g||t.id;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>b.d.localeCompare(a.d))};
 /* set/unset a Mappe on bookings (all parts of a split booking) */
 async function txMpSet(ids,mid,on){const g={},grp=new Set(ids.map(id=>txAll.find(t=>t.id===id)?.g).filter(Boolean));
@@ -2823,7 +2824,7 @@ async function txMpSet(ids,mid,on){const g={},grp=new Set(ids.map(id=>txAll.find
  for(const ym in g)await writeItems(ym,g[ym])}
 const mappenDue=()=>Object.entries(S.mappen||{}).filter(([,m])=>{const x=mpDue(m);return x!=null&&x<=30}).sort((a,b)=>a[1].due.localeCompare(b[1].due));
 function mpHead(id,m,L){const x=mpDue(m),T=txInMp(id),nf=L.reduce((a,[,d])=>a+(d.files||[]).filter(f=>f.id).length,0)+T.reduce((a,t)=>a+t.att.filter(f=>f.id).length,0),dl=!!window.HHB?.download;
- return `<section class="card mphead"><h3 class="mpt">🗂 ${esc(m.n)}${helpBtn('i-mappe')}</h3><div class="mph1"><span class="mpst st-${esc(m.st||'arbeit')}">${esc(MPST.find(s=>s[0]===(m.st||'arbeit'))?.[1]||'')}</span>${m.due?`<span class="dbadge ${x==null?'done':x<0?'over':x<=14?'soon':''}">Frist ${esc(dShort(m.due))}${x!=null&&x<0?' · überfällig':''}</span>`:''}<span class="sp"></span><button type="button" class="btn ghost sm" data-act="mp-edit" data-id="${esc(id)}">Bearbeiten</button></div>
+ return `<section class="card mphead"><h3 class="mpt">🗂 ${esc(m.n)}${helpBtn('i-mappe')}</h3><div class="mph1"><span class="mpst st-${esc(m.st||'arbeit')}">${esc(MPST.find(s=>s[0]===(m.st||'arbeit'))?.[1]||'')}</span>${m.due?`<span class="dbadge ${x==null?'done':x<0?'over':x<=14?'soon':''}">${x==null?'✓ ':''}Frist ${esc(dShort(m.due))}${x!=null&&x<0?' · überfällig':''}</span>`:''}<span class="sp"></span><button type="button" class="btn ghost sm" data-act="mp-edit" data-id="${esc(id)}">Bearbeiten</button></div>
  ${m.note?`<p class="mpnote">${esc(m.note)}</p>`:''}
  <div class="mph2"><span class="mut">${L.length} Dokument${L.length===1?'':'e'}${T.length?` · ${T.length} Beleg${T.length===1?'':'e'} aus Buchungen`:''} · ${nf} Datei${nf===1?'':'en'}</span>${dl?`<button type="button" class="btn sm" data-act="mp-dl" data-id="${esc(id)}" data-v="pdf"${nf?'':' disabled'}>Als ein PDF</button><button type="button" class="btn sm" data-act="mp-dl" data-id="${esc(id)}" data-v="zip"${nf?'':' disabled'}>Als ZIP</button>`:'<small class="mut">Herunterladen in der OneDrive-Version</small>'}</div></section>`}
 function mpDlg(id,preset={}){const m=id?S.mappen[id]:{n:preset.n||'',st:'arbeit'};
