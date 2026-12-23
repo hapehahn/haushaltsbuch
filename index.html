@@ -556,6 +556,13 @@ td.hasn{position:relative}td.hasn::after{content:'';position:absolute;top:2px;ri
 .att-ask{font-size:14px}.att-ask .linkbtn,.att-nb .linkbtn{margin-left:8px;font-size:13px}.att-nb{font-size:13px;color:var(--mut)}
 .aq-why{margin:8px 0 0;font-size:14px}.aq-btns{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 8px}.aq-up{cursor:pointer}.aq-up.busy{opacity:.6;pointer-events:none}
 .docnav .docnav-h{display:block;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);padding:14px 12px 4px}
+.docnav .mpdone{color:var(--mut)}.dsub2{padding-left:40px!important;font-size:13.5px!important}.d3{font-size:10px;color:var(--mut)}
+.docr{position:relative}.mprm{flex:none;order:9;padding:2px 9px}
+.mphead{padding:12px 16px;margin-bottom:12px}.mpt{font-size:17px;font-weight:600;margin:2px 0 8px;display:flex;align-items:center;gap:6px}.mph1,.mph2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mph2{margin-top:8px}.mph2 .mut{margin-right:auto;font-size:13px}.mph1 .sp{flex:1}
+.mpst{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--p)}.mpst.st-eingereicht{background:light-dark(#e3eefc,#1d2b40);color:light-dark(#1d5fb4,#8db8f0)}.mpst.st-bewilligt,.mpst.st-fertig{background:light-dark(#e1f3ef,#163530);color:var(--teal)}.mpst.st-abgelehnt{background:light-dark(#fde2e1,#4a1f1d);color:var(--red)}
+.mpnote{margin:8px 0 0;font-size:14px;white-space:pre-wrap}
+.mpa-l{max-height:55vh;overflow:auto;margin:10px 0;border-top:1px solid var(--line)}.mpa-r{display:flex;gap:10px;align-items:flex-start;padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer;margin:0;font-weight:400}.mpa-r input{width:auto;margin:3px 0 0}.mpa-r b{display:block;font-weight:500}.mpa-r small{color:var(--mut);font-size:12.5px}
+.ab3{margin:0;font-size:12.5px;white-space:nowrap}.ab3 input{width:auto}
 .docnav .dmng{color:var(--mut);font-size:13.5px}.ablr .ablmv{display:flex;gap:2px;flex:none}.ablr .ablmv .btn{padding:2px 9px}
 .abrows{display:flex;flex-direction:column;gap:6px;margin:-4px 0 14px}.abrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.abrow input{flex:1;min-width:140px;margin:0}.abrow.rm input{text-decoration:line-through;opacity:.6}.abmv{flex-basis:100%;font-size:12.5px;margin:0 0 4px 4px}.abmv select{margin-top:2px}.abdel{margin:6px 0}
 .docnav .dsub{padding-left:26px;font-size:14px}
@@ -1189,7 +1196,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='2.0 · 22.12.2026 21:19';
+const APP_VERSION='2.2 · 23.12.2026 09:24';
 const APP_BUILD=(m=>m?(+m[1]>1?+m[1]*1000:0)+ +m[2]:0)(APP_VERSION.match(/^(\d+)\.(\d+)/));const verStr=b=>b>=1000?`${Math.floor(b/1000)}.${b%1000}`:`1.${b}`;window.HHB_BUILD=APP_BUILD;
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
@@ -1213,7 +1220,7 @@ const ymLabel=ym=>MONL[+ym.slice(5,7)-1]+' '+ym.slice(0,4);
 const dShort=d=>d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'';
 const okColor=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#55606e';
 
-const S={backup:null,settings:{},accounts:{},cats:{},members:{},budgets:{},rules:{},loans:{},projects:{},docs:{},bnotes:{},closing:{},months:{},db:null,dl:null,loaded:new Set(),status:'loading',sel:new Set(),bal:{}};
+const S={backup:null,settings:{},accounts:{},cats:{},members:{},budgets:{},rules:{},loans:{},projects:{},docs:{},mappen:{},bnotes:{},closing:{},months:{},db:null,dl:null,loaded:new Set(),status:'loading',sel:new Set(),bal:{}};
 let ui={pr:{open:''},cl:{mode:'none',per:'year',q:'',open:''},view:'uebersicht',book:'fam',ym:today().slice(0,7),year:+today().slice(0,4),f:{q:'',acc:'',cat:'',mem:'',per:'month'},repMem:'',limit:200,openLoan:''};
 let txAll=[];
 
@@ -1461,12 +1468,13 @@ function vUebersicht(){
   ...(!isClosed(prevYm())&&txAll.some(t=>t.d.startsWith(prevYm()))?[`<button type="button" class="todo" data-act="close-m" data-v="${prevYm()}">Monatsabschluss ${MONL[+prevYm().slice(5,7)-1]}</button>`]:[]),
   ...(()=>{const fa=fixedCosts(b).filter(x=>x.missing||x.up);return fa.length?[`<button type="button" class="todo soft" data-act="fx-go">${fa.length===1?`Fixkosten: ${esc(fa[0].name.slice(0,28))} ${fa[0].missing?'ausgeblieben':'teurer'}`:`${fa.length} Hinweise bei Fixkosten`}</button>`]:[]})(),
   ...docsDue().slice(0,2).map(([id,d])=>{const x=docDue(d);return `<button type="button" class="todo${x<0?'':' soft'}" data-act="doc-open" data-id="${esc(id)}">⏰ ${esc(d.t.slice(0,34))}: ${esc(dueName(d.dueK))} ${x<0?'<b>überfällig</b>':'bis '+esc(dShort(d.due))}</button>`}),
+  ...mappenDue().slice(0,2).map(([id,m])=>{const x=mpDue(m);return `<button type="button" class="todo${x<0?'':' soft'}" data-act="doc-f" data-v="_m:${esc(id)}" data-go="1">🗂 ${esc(m.n.slice(0,34))}: Frist ${x<0?'<b>überfällig</b>':'bis '+esc(dShort(m.due))}</button>`}),
   ...(docsDue().length>2?[`<button type="button" class="todo soft" data-act="docs-due">+ ${docsDue().length-2} weitere Fristen</button>`]:[]),
   ...(()=>{const n=missingAtt().length;return n?[`<button type="button" class="todo" data-act="att-q">📎 <b>${n}</b> ${n===1?'Beleg fehlt':'Belege fehlen'}</button>`]:[]})(),
   ...(lostProjs().length?[`<button type="button" class="todo" data-act="set-go" data-v="pp">${lostProjs().length===1?'Ein Projekt fehlt':lostProjs().length+' Projekte fehlen'} – wiederherstellen</button>`]:[]),
   ...due.map(x=>`<button type="button" class="todo" data-act="loan-go" data-id="${esc(x.id)}">Kontobuch ${esc(x.l.name)}: <b>${x.n}</b> ${x.n===1?'Monat':'Monate'} fehlen</button>`),
   ...(C.unchecked&&!C.problems?[`<button type="button" class="todo soft" data-act="nav" data-v="pruefen">${C.unchecked} ${C.unchecked===1?'Konto':'Konten'} nicht mit der Bank abgeglichen</button>`]:[])];
- const hard=nc||other||due.length||docsDue().some(([,d])=>docDue(d)<0)||lostProjs().length||(!isClosed(prevYm())&&txAll.some(t=>t.d.startsWith(prevYm())));
+ const hard=nc||other||due.length||docsDue().some(([,d])=>docDue(d)<0)||mappenDue().some(([,m])=>mpDue(m)<0)||lostProjs().length||(!isClosed(prevYm())&&txAll.some(t=>t.d.startsWith(prevYm())));
  const todoCard=hard||todo.length?`<div class="todos${hard?'':' calm'}"><span class="todo-h">Zu erledigen</span>${todo.join('')}</div>`
   :`<button type="button" class="okline" data-act="nav" data-v="pruefen">✓ Alles in Ordnung · Kontostände stimmen mit der Bank ›</button>`;
 
@@ -2295,14 +2303,22 @@ const HELP={
 <li><b>Verknüpfen</b> mit Buchungen (gilt dann auch als Beleg), Darlehen oder Projekt.</li>
 <li><b>Aufbewahren bis</b>: abgelaufene stehen unter „Aufbewahrung abgelaufen“.</li>
 <li>„Belege aus Buchungen“ zeigt alle Belege, die an Buchungen hängen.</li>
-<li>Löschen entfernt nur den Eintrag – die Dateien bleiben in OneDrive.</li></ul>`,rel:['i-abl','i-pack','i-rq','i-att']},
+<li>Löschen entfernt nur den Eintrag – die Dateien bleiben in OneDrive.</li></ul>`,rel:['i-mappe','i-abl','i-pack','i-rq','i-att']},
  'i-abl':{t:'Ordner verwalten',b:`<p>Unter <b>Einstellungen › Dokumenten-Ablage</b> legt ihr fest, welche Ordner es im Menü „Dokumente“ gibt – für alle in der Familie gleich.</p>
 <ul><li><b>＋ Ordner</b> legt einen neuen Hauptordner an, <b>↑ ↓</b> sortiert.</li>
 <li>Ordner antippen: <b>umbenennen</b>, Unterordner hinzufügen, umbenennen oder entfernen, <b>ausblenden</b> oder <b>löschen</b>.</li>
+<li><b>Jahresordner</b>: Bei einem Unterordner der eigenen Liste den Haken „Jahresordner“ setzen – darunter gibt es dann je Jahr einen Ordner (z.&nbsp;B. Staatliche Leistungen › Wohngeld › 2026). Beim Ablegen fragt die App nach dem Jahr (Vorschlag: Jahr des Dokuments).</li>
 <li>Unterordner sind entweder eine <b>eigene Liste</b> (z.&nbsp;B. Kita, Schule, Vereine) oder entstehen <b>automatisch je Person</b> bzw. <b>je Jahr</b>; dazu lassen sich weitere eintragen.</li>
 <li>Liegen in einem Ordner schon Dokumente, wählt ihr beim Entfernen oder Löschen, wohin sie kommen. Beim Umbenennen ziehen sie mit. Die Dateien werden in OneDrive mitverschoben, leere alte Ordner dort gelöscht.</li>
 <li>Ausgeblendete Ordner erscheinen nicht mehr in der Auswahl, bleiben aber sichtbar, solange Dokumente darin liegen.</li>
 <li>Einen neuen Unterordner könnt ihr auch direkt beim Ablegen eines Dokuments eintippen.</li></ul>`,rel:['dokumente']},
+ 'i-mappe':{t:'Mappen',b:`<p>Eine <b>Mappe</b> bündelt Dokumente für einen Vorgang – z. B. „Wohngeld-Antrag 2026“ oder „Steuererklärung 2026“ –, ohne sie aus ihren Ordnern zu nehmen. Ein Dokument kann in mehreren Mappen liegen: Die Gehaltsabrechnung Oktober bleibt unter Arbeit &amp; Einkommen und steckt gleichzeitig in „Wohngeld 2026“ und „Kinderzuschlag 2027“.</p>
+<ul><li><b>＋ Mappe</b> (links unter „Mappen“): Name, Stand (in Arbeit, eingereicht, bewilligt …), Frist und Notiz, z. B. Aktenzeichen.</li>
+<li>Dokumente hinein: in der Mappe <b>＋ Dokumente hinzufügen</b> (mehrere ankreuzen) oder im Dokument unter „In Mappen“. <b>×</b> in der Mappe nimmt ein Dokument wieder heraus – es bleibt in seinem Ordner.</li>
+<li><b>Als ein PDF / Als ZIP</b> lädt die ganze Mappe herunter – fürs Amt oder fürs Hochladen.</li>
+<li>Im <b>Unterlagen-Paket</b> legt „Als Mappe speichern“ eine Mappe mit allen gefundenen Dokumenten an.</li>
+<li>Mappen mit Frist erscheinen rechtzeitig auf der Startseite. Bewilligte, abgelehnte und abgeschlossene Mappen stehen grau unten in der Liste.</li>
+<li>In OneDrive gibt es Mappen nicht – die Dateien bleiben in ihren Ordnern.</li></ul>`,rel:['dokumente','i-pack','i-abl']},
  'i-pack':{t:'Unterlagen-Pakete',b:`<p>Für Steuererklärung, Wohngeld- und Kinderzuschlag-Antrag zeigt die App eine Checkliste, was vorhanden ist und was fehlt – z. B. Lohnsteuerbescheinigung je Person, Steuerbescheid des Vorjahres, Belege zu den steuerlich markierten Buchungen bzw. Gehaltsabrechnungen der letzten 6 oder 12 Monate, letzter Bescheid, Kindergeld-Nachweis.</p>
 <p>Mit <b>Als ein PDF</b> wird alles zu einer Datei zusammengefügt (mit Deckblatt und Buchungsliste), <b>Als ZIP</b> kommt jede Datei einzeln in Ordnern plus Übersicht als CSV – zum Hochladen beim Amt oder für ELSTER.</p>
 <p class="mut">Gefunden wird über die Ordner der Ablage – lege die Dokumente also im passenden Ordner ab. Die Liste ersetzt nicht die Vorgaben des jeweiligen Antrags.</p>`,rel:['dokumente','i-tax']},
@@ -2524,8 +2540,10 @@ const dueName=k=>DUEK.find(x=>x[0]===k)?.[1]||'Frist';
 const ablage=()=>{const L=S.settings?.ablage;return Array.isArray(L)&&L.length?L:ABLAGE.map(a=>({...a,sub:a.sub==='free'?[]:a.sub}))};
 const docsIn=f=>Object.entries(S.docs||{}).filter(([,d])=>d.f===f||d.f?.startsWith(f+'/'));
 const ablageV=keep=>ablage().filter(a=>!a.off||a.n===keep||docsIn(a.n).length);
-const subsOf=top=>{const a=ablage().find(x=>x.n===top);if(!a)return [];const used=[...new Set(Object.values(S.docs||{}).filter(d=>d.f?.startsWith(top+'/')).map(d=>d.f.slice(top.length+1)))];
+const subsOf=top=>{const a=ablage().find(x=>x.n===top);if(!a)return [];const used=[...new Set(Object.values(S.docs||{}).filter(d=>d.f?.startsWith(top+'/')).map(d=>d.f.slice(top.length+1).split('/')[0]))];
  const base=a.sub==='person'?[...mems().map(([,m])=>m.name),...(a.extra||[])]:a.sub==='year'?[...Array.from({length:4},(_,i)=>String(+today().slice(0,4)-i)),...(a.extra||[])]:a.sub==='free'?[]:a.sub;return [...new Set([...base,...used])].filter(Boolean).sort((x,y)=>a.sub==='year'?y.localeCompare(x):0)};
+const has3=(top,sub)=>!!sub&&!!ablage().find(a=>a.n===top)?.y3?.includes(sub);
+const yearsOf=f=>{const y=+today().slice(0,4),used=Object.values(S.docs||{}).filter(d=>d.f?.startsWith(f+'/')).map(d=>d.f.slice(f.length+1).split('/')[0]);return [...new Set([String(y+1),String(y),String(y-1),String(y-2),...used])].filter(Boolean).sort().reverse()};
 const allFolders=()=>ablageV().flatMap(a=>{const ss=subsOf(a.n);return ss.length?ss.map(x=>a.n+'/'+x):[a.n]});
 /* folder, title and year from a file name – only a proposal */
 const DGUESS=[[/steuerbescheid|bescheid.*einkommensteuer/i,'Steuern/{y}','Steuerbescheid {y}'],[/lohnsteuer/i,'Steuern/{y}','Lohnsteuerbescheinigung {y}'],[/steuererkl|elster/i,'Steuern/{y}','Steuererklärung {y}'],[/spende/i,'Steuern/{y}','Spendenquittung'],
@@ -2557,9 +2575,10 @@ const safeName=s=>String(s||'Dokument').normalize('NFKD').replace(/[\u0300-\u036
 function vDokumente(){
  const D=S.docs||{},cur=ui.docF??'',q=(ui.docQ||'').trim().toLowerCase(),up=!!window.HHB?.upload;
  const td=today(),fy=ui.docY||'',fm=ui.docM||'';
- const match=([,d])=>{if(cur==='_due'){if(docDue(d)==null)return false}else if(cur==='_old'){if(!d.keep||d.keep>=td)return false}else if(cur==='_new'){}else if(cur&&!(d.f===cur||d.f?.startsWith(cur+'/')))return false;
+ const MP=cur.startsWith('_m:')?cur.slice(3):null,M=MP?S.mappen?.[MP]:null;if(MP&&!M){ui.docF='';return vDokumente()}
+ const match=([,d])=>{if(MP){if(!(d.mp||[]).includes(MP))return false}else if(cur==='_due'){if(docDue(d)==null)return false}else if(cur==='_old'){if(!d.keep||d.keep>=td)return false}else if(cur==='_new'){}else if(cur&&!(d.f===cur||d.f?.startsWith(cur+'/')))return false;
   if(fy&&!String(d.d||'').startsWith(fy)&&!(d.f||'').includes('/'+fy))return false;if(fm&&!(d.m||[]).includes(fm))return false;
-  if(q){const hay=[d.t,d.f,d.note,d.d,(d.m||[]).map(memName).join(' '),(d.files||[]).map(x=>x.n).join(' ')].join(' ').toLowerCase();if(!q.split(/\s+/).every(w=>hay.includes(w)))return false}return true};
+  if(q){const hay=[d.t,d.f,d.note,d.d,(d.mp||[]).map(x=>S.mappen?.[x]?.n||'').join(' '),(d.m||[]).map(memName).join(' '),(d.files||[]).map(x=>x.n).join(' ')].join(' ').toLowerCase();if(!q.split(/\s+/).every(w=>hay.includes(w)))return false}return true};
  let L=Object.entries(D).filter(match);
  L.sort(cur==='_new'?(a,b)=>(b[1].at||'').localeCompare(a[1].at||''):cur==='_due'?(a,b)=>a[1].due.localeCompare(b[1].due):(a,b)=>(b[1].d||'').localeCompare(a[1].d||'')||(a[1].t||'').localeCompare(b[1].t||''));
  if(cur==='_new')L=L.slice(0,30);
@@ -2567,33 +2586,37 @@ function vDokumente(){
  const nDue=docsDue().length,nOld=Object.values(D).filter(d=>d.keep&&d.keep<td).length;
  const belegTx=txAll.filter(t=>(t.att||[]).length),nav=`<nav class="setnav docnav" aria-label="Ablage">
   ${[['','Alle Dokumente',Object.keys(D).length],['_new','Zuletzt abgelegt',''],['_due','Fristen',nDue||'']].map(([k,l,n])=>`<button type="button" data-act="doc-f" data-v="${k}" aria-pressed="${cur===k}">${l}${n!==''?`<small class="${k==='_due'&&n?'neg':''}">${n}</small>`:''}</button>`).join('')}
+  <span class="docnav-h">Mappen</span>
+  ${mappenL().map(([mid,m])=>{const k=Object.values(D).filter(d=>(d.mp||[]).includes(mid)).length;return `<button type="button" class="${mpOpen(m)?'':'mpdone'}" data-act="doc-f" data-v="_m:${esc(mid)}" aria-pressed="${MP===mid}">🗂 ${esc(m.n)}${k?`<small>${k}</small>`:''}</button>`}).join('')}
+  <button type="button" class="dmng" data-act="mp-new">＋ Mappe</button>
   <span class="docnav-h">Ablage</span>
-  ${ablageV(cur.split('/')[0]).map(a=>{const open=cur===a.n||cur.startsWith(a.n+'/'),n=cnt(a.n);return `<button type="button" data-act="doc-f" data-v="${esc(a.n)}" aria-pressed="${cur===a.n}">${esc(a.n)}${n?`<small>${n}</small>`:''}</button>${open?subsOf(a.n).map(x=>{const f=a.n+'/'+x,m=cnt(f);return `<button type="button" class="dsub" data-act="doc-f" data-v="${esc(f)}" aria-pressed="${cur===f}">${esc(x)}${m?`<small>${m}</small>`:''}</button>`}).join(''):''}`}).join('')}
+  ${ablageV(cur.split('/')[0]).map(a=>{const open=cur===a.n||cur.startsWith(a.n+'/'),n=cnt(a.n);return `<button type="button" data-act="doc-f" data-v="${esc(a.n)}" aria-pressed="${cur===a.n}">${esc(a.n)}${n?`<small>${n}</small>`:''}</button>${open?subsOf(a.n).map(x=>{const f=a.n+'/'+x,m=cnt(f);return `<button type="button" class="dsub" data-act="doc-f" data-v="${esc(f)}" aria-pressed="${cur===f}">${esc(x)}${has3(a.n,x)?' <span class="d3" aria-hidden="true">▸</span>':''}${m?`<small>${m}</small>`:''}</button>${has3(a.n,x)&&(cur===f||cur.startsWith(f+'/'))?yearsOf(f).map(yy=>{const g=f+'/'+yy,k=cnt(g);return `<button type="button" class="dsub dsub2" data-act="doc-f" data-v="${esc(g)}" aria-pressed="${cur===g}">${esc(yy)}${k?`<small>${k}</small>`:''}</button>`}).join(''):''}`}).join(''):''}`}).join('')}
   <span class="docnav-h">Weitere</span>
   <button type="button" data-act="doc-f" data-v="_belege" aria-pressed="${cur==='_belege'}">Belege aus Buchungen<small>${belegTx.length||''}</small></button>
   <button type="button" class="dmng" data-act="set-go" data-v="ablage">⚙ Ordner verwalten</button>
   ${nOld?`<button type="button" data-act="doc-f" data-v="_old" aria-pressed="${cur==='_old'}">Aufbewahrung abgelaufen<small>${nOld}</small></button>`:''}</nav>`;
  const years=[...new Set(Object.values(D).map(d=>String(d.d||'').slice(0,4)).filter(Boolean))].sort().reverse();
- const row=([id,d])=>{const x=docDue(d),fl=d.files||[];return `<div class="docr" data-act="doc-open" data-id="${esc(id)}"><span class="doc-ic" aria-hidden="true">${fl.length>1?'🗂':fileIcon(fl[0]?.n||'')}</span><div class="doc-m"><b>${esc(d.t||'Ohne Titel')}</b><small>${esc(d.f||'ohne Ordner')}${d.d?' · '+esc(dShort(d.d)):''}${(d.m||[]).length?' · '+d.m.map(m=>esc(memName(m))).join(', '):''}${fl.length>1?` · ${fl.length} Dateien`:''}${(d.links?.tx||[]).length?` · 🔗 ${d.links.tx.length} Buchung${d.links.tx.length>1?'en':''}`:''}</small></div>
+ const row=([id,d])=>{const x=docDue(d),fl=d.files||[];return `<div class="docr" data-act="doc-open" data-id="${esc(id)}">${MP?`<button type="button" class="btn ghost sm mprm" data-act="mp-rm" data-id="${esc(id)}" title="Aus der Mappe nehmen (Dokument bleibt)" aria-label="Aus der Mappe nehmen">×</button>`:''}<span class="doc-ic" aria-hidden="true">${fl.length>1?'🗂':fileIcon(fl[0]?.n||'')}</span><div class="doc-m"><b>${esc(d.t||'Ohne Titel')}</b><small>${esc(d.f||'ohne Ordner')}${d.d?' · '+esc(dShort(d.d)):''}${(d.m||[]).length?' · '+d.m.map(m=>esc(memName(m))).join(', '):''}${fl.length>1?` · ${fl.length} Dateien`:''}${(d.links?.tx||[]).length?` · 🔗 ${d.links.tx.length} Buchung${d.links.tx.length>1?'en':''}`:''}</small></div>
   ${x!=null?`<span class="dbadge ${x<0?'over':x<=14?'soon':''}">${x<0?'überfällig':x<1?'heute':`in ${Math.ceil(x)} T.`} · ${esc(dueName(d.dueK))} ${esc(dShort(d.due))}</span>`:d.due&&d.dueDone?`<span class="dbadge done">✓ ${esc(dueName(d.dueK))}</span>`:''}</div>`};
  const body=cur==='_belege'?(()=>{const by={};for(const t of belegTx.filter(t=>!q||((t.p||'')+' '+(t.t||'')+' '+t.att.map(a=>a.n).join(' ')).toLowerCase().includes(q)))(by[t.d.slice(0,4)]??=[]).push(t);
    return Object.keys(by).sort().reverse().map(y=>`<h3 class="doch">${y}</h3>${by[y].sort((a,b)=>b.d.localeCompare(a.d)).map(t=>`<div class="docr" data-act="tx" data-id="${esc(t.id)}"><span class="doc-ic">📎</span><div class="doc-m"><b>${esc(t.p||cleanText(t.t||'').slice(0,50))}</b><small>${esc(dShort(t.d))} · ${esc(catName(t.cat))} · ${t.att.map(a=>`<a href="${esc(a.u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(a.n)}</a>`).join(', ')}</small></div><b class="amt ${t.a<0?'neg':'pos'}">${eur(t.a)}</b></div>`).join('')}`).join('')||'<div class="empty">Noch keine Belege an Buchungen.</div>'})()
-  :L.length?L.map(row).join(''):`<div class="empty">${q||fy||fm?'Nichts gefunden.':cur?'In diesem Ordner liegt noch nichts.':'Noch keine Dokumente abgelegt.'}<br><button class="btn pri" data-act="doc-new" data-v="${esc(cur.startsWith('_')?'':cur)}">＋ Dokument ablegen</button></div>`;
- const title=cur===''?'Alle Dokumente':cur==='_new'?'Zuletzt abgelegt':cur==='_due'?'Fristen':cur==='_old'?'Aufbewahrung abgelaufen':cur==='_belege'?'Belege aus Buchungen':cur;
- return `<div class="top"><h2>Dokumente</h2><button class="btn" data-act="pack">Unterlagen-Pakete</button><button class="btn pri" data-act="doc-new" data-v="${esc(cur.startsWith('_')?'':cur)}">＋ Dokument</button></div>
+  :L.length?L.map(row).join(''):MP?`<div class="empty">Diese Mappe ist noch leer.<br><button class="btn pri" data-act="mp-add" data-id="${esc(MP)}">＋ Dokumente hinzufügen</button></div>`:`<div class="empty">${q||fy||fm?'Nichts gefunden.':cur?'In diesem Ordner liegt noch nichts.':'Noch keine Dokumente abgelegt.'}<br><button class="btn pri" data-act="doc-new" data-v="${esc(cur.startsWith('_')?'':cur)}">＋ Dokument ablegen</button></div>`;
+ const title=MP?'Dokumente in der Mappe':cur===''?'Alle Dokumente':cur==='_new'?'Zuletzt abgelegt':cur==='_due'?'Fristen':cur==='_old'?'Aufbewahrung abgelaufen':cur==='_belege'?'Belege aus Buchungen':cur;
+ return `<div class="top"><h2>Dokumente</h2><button class="btn" data-act="pack">Unterlagen-Pakete</button><button class="btn pri" data-act="doc-new" data-v="${esc(cur.startsWith('_')?'':cur)}"${MP?` data-mp="${esc(MP)}"`:''}>＋ Dokument</button></div>
  ${up?'':`<div class="banner"><span>In dieser Version lassen sich nur <b>Links</b> ablegen. Dateien hochladen geht in der OneDrive-Version (GitHub Pages).</span></div>`}
  <div class="setwrap">${nav}<div>
   <div class="filters"><input id="doc-q" type="search" placeholder="Suchen: Titel, Ordner, Person, Notiz …" value="${esc(ui.docQ||'')}" autocomplete="off"><select data-act-change="doc-y" id="doc-y"><option value="">alle Jahre</option>${years.map(y=>`<option${y===fy?' selected':''}>${y}</option>`).join('')}</select><select id="doc-m"><option value="">alle Personen</option>${mems().map(([mid,m])=>`<option value="${esc(mid)}"${mid===fm?' selected':''}>${esc(m.name)}</option>`).join('')}</select>${info('dokumente')}</div>
-  <section class="card docc"><h3 class="doch top">${esc(title)}${cur&&!cur.startsWith('_')?` <button type="button" class="btn ghost sm" data-act="doc-new" data-v="${esc(cur)}">＋ hier ablegen</button>`:''}</h3>${body}</section>
+  ${MP?mpHead(MP,M,L):''}<section class="card docc"><h3 class="doch top">${esc(title)}${MP?` <button type="button" class="btn ghost sm" data-act="mp-add" data-id="${esc(MP)}">＋ Dokumente hinzufügen</button>`:''}${cur&&!cur.startsWith('_')?` <button type="button" class="btn ghost sm" data-act="doc-new" data-v="${esc(cur)}">＋ hier ablegen</button>`:''}</h3>${body}</section>
   ${!Object.keys(D).length&&up?`<p class="mut note2">Tipp: <button type="button" class="linkbtn" data-act="doc-mk">Ordnerstruktur jetzt in OneDrive anlegen</button> – dann findet ihr die Ordner auch ohne App.</p>`:''}
  </div></div>`;
 }
 
 function docDlg(id,preset={}){
  const d0=id?S.docs[id]:{f:preset.f||'',t:'',d:today(),m:[],files:[],links:{tx:preset.tx?[preset.tx]:[]}};
- const D={...d0,m:[...(d0.m||[])],files:[...(d0.files||[])],links:{tx:[...(d0.links?.tx||[])],loan:d0.links?.loan||'',proj:d0.links?.proj||''}};
+ if(!id&&preset.mp)d0.mp=[preset.mp];
+ const D={...d0,mp:[...(d0.mp||[])],m:[...(d0.m||[])],files:[...(d0.files||[])],links:{tx:[...(d0.links?.tx||[])],loan:d0.links?.loan||'',proj:d0.links?.proj||''}};
  const PEND=[...(preset.files||[])],up=!!window.HHB?.upload;let merge=true;if(PEND.length&&!id){const g=guessDoc(PEND[0].name);D.t=g.t;if(!D.f&&g.f)D.f=g.f}
- const top=()=>(D.f||'').split('/')[0],sub=()=>(D.f||'').split('/').slice(1).join('/');
+ const top=()=>(D.f||'').split('/')[0],sub=()=>(D.f||'').split('/')[1]||'',yr=()=>(D.f||'').split('/')[2]||'';
  const draw=()=>{const a=ablage().find(x=>x.n===top());
   openDlg(`<h2>${id?'Dokument':'Dokument ablegen'}${helpBtn('dokumente')}</h2><form id="dd" class="dd">
   <div class="tff"><span class="tfl">Dateien</span><div class="attl" id="dd-files">${D.files.map((f,i)=>`<span class="att"><a href="${esc(f.u)}" target="_blank" rel="noopener">${fileIcon(f.n)} ${esc(f.n)}</a><button type="button" data-fi="${i}" aria-label="Datei entfernen" title="Verknüpfung entfernen (Datei bleibt in OneDrive)">×</button></span>`).join('')}${PEND.map((f,i)=>`<span class="att pend">⏳ ${esc(f.name)}<button type="button" data-pi="${i}" aria-label="entfernen">×</button></span>`).join('')}
@@ -2602,9 +2625,11 @@ function docDlg(id,preset={}){
   <label>Titel<input id="dd-t" value="${esc(D.t||'')}" list="dd-tl" required placeholder="z. B. Steuerbescheid 2025"><datalist id="dd-tl">${(a?.ex||[]).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label>
   <div class="two"><label>Ordner<select id="dd-top"><option value="">– wählen –</option>${ablageV(top()).map(x=>`<option${x.n===top()?' selected':''}>${esc(x.n)}</option>`).join('')}</select></label>
    <label>Unterordner<input id="dd-sub" list="dd-sl" value="${esc(sub())}" placeholder="${a?.sub==='year'?'Jahr':a?.sub==='person'?'Person':a?.sub==='free'?'z. B. Hausrat':'optional'}"><datalist id="dd-sl">${subsOf(top()).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label></div>
+  ${has3(top(),sub())?`<label class="dd-yr">Jahresordner in ${esc(sub())}<input id="dd-yr" list="dd-yl" value="${esc(yr()||(D.d||today()).slice(0,4))}" maxlength="20"><datalist id="dd-yl">${yearsOf(top()+'/'+sub()).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label>`:''}
   <div class="two"><label>Datum des Dokuments<input id="dd-d" type="date" value="${esc(D.d||'')}"></label><label>Aufbewahren bis <small class="mut">optional</small><input id="dd-keep" type="date" value="${esc(D.keep||'')}"></label></div>
   <div class="tff"><span class="tfl">Personen</span><div class="chips" id="dd-m">${mems().map(([mid,m])=>`<button type="button" data-v="${esc(mid)}" aria-pressed="${D.m.includes(mid)}"><i class="dot" style="background:${okColor(m.color)}"></i>${esc(m.name)}</button>`).join('')}</div></div>
   <div class="ddue"><label>Frist <small class="mut">optional</small><input id="dd-due" type="date" value="${esc(D.due||'')}"></label><label>Art<select id="dd-dk">${DUEK.map(([k,l])=>`<option value="${k}"${(D.dueK||'sonst')===k?' selected':''}>${esc(l)}</option>`).join('')}</select></label><label>Erinnern<select id="dd-rem">${[[7,'1 Woche'],[14,'2 Wochen'],[30,'1 Monat'],[60,'2 Monate'],[90,'3 Monate']].map(([v,l])=>`<option value="${v}"${(+D.rem||30)===v?' selected':''}>${l} vorher</option>`).join('')}</select></label>${D.due?`<label class="chk"><input type="checkbox" id="dd-done"${D.dueDone?' checked':''}> erledigt</label>`:''}</div>
+  ${Object.keys(S.mappen||{}).length?`<div class="tff"><span class="tfl">In Mappen ${info('i-mappe')}</span><div class="chips" id="dd-mp">${mappenL().filter(([mid,m])=>mpOpen(m)||D.mp.includes(mid)).map(([mid,m])=>`<button type="button" data-v="${esc(mid)}" aria-pressed="${D.mp.includes(mid)}">🗂 ${esc(m.n)}</button>`).join('')}</div></div>`:''}
   <p class="mut dd-hint" id="dd-hint"></p>
   <label>Notiz<textarea id="dd-note" rows="2">${esc(D.note||'')}</textarea></label>
   <div class="tff"><span class="tfl">Verknüpft mit Buchungen</span><div class="attl" id="dd-tx">${D.links.tx.map((tid,i)=>{const t=txAll.find(x=>x.id===tid);return t?`<span class="att"><a href="#" data-act="tx" data-id="${esc(tid)}">${esc(dShort(t.d))} · ${esc((t.p||'').slice(0,28))} · ${eur(t.a)}</a><button type="button" data-ti="${i}" aria-label="Verknüpfung lösen">×</button></span>`:''}).join('')}</div>
@@ -2612,9 +2637,9 @@ function docDlg(id,preset={}){
   <div class="two">${Object.keys(S.loans).length?`<label>Darlehen<select id="dd-loan"><option value="">–</option>${Object.entries(S.loans).map(([lid,l])=>`<option value="${esc(lid)}"${D.links.loan===lid?' selected':''}>${esc(l.name)}</option>`).join('')}</select></label>`:''}${projs(true).length?`<label>Projekt<select id="dd-proj">${projOpts(D.links.proj||'','–')}</select></label>`:''}</div>
   <div class="acts">${id?'<button type="button" class="btn ghost danger" id="dd-del">Löschen</button>':''}<span class="sp"></span><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button class="btn pri" id="dd-save">Speichern</button></div></form>`);
   wire()};
- const pull=()=>{D.t=$('#dd-t').value.trim();const tp=$('#dd-top').value,sb=$('#dd-sub').value.trim().replace(/\//g,'-');D.f=tp?(sb?tp+'/'+sb:tp):'';D.d=$('#dd-d').value;D.keep=$('#dd-keep').value;
+ const pull=()=>{D.t=$('#dd-t').value.trim();const tp=$('#dd-top').value,sb=$('#dd-sub').value.trim().replace(/\//g,'-'),y3=has3(tp,sb)?($('#dd-yr')?.value.trim().replace(/\//g,'-')||($('#dd-d').value||today()).slice(0,4)):'';D.f=tp?(sb?tp+'/'+sb+(y3?'/'+y3:''):tp):'';D.d=$('#dd-d').value;D.keep=$('#dd-keep').value;
   D.m=[...dlg.querySelectorAll('#dd-m [aria-pressed=true]')].map(b=>b.dataset.v);D.due=$('#dd-due').value;D.dueK=$('#dd-dk').value;D.rem=+$('#dd-rem').value;D.dueDone=!!$('#dd-done')?.checked;D.note=$('#dd-note').value.trim();
-  D.links.loan=$('#dd-loan')?.value||'';D.links.proj=$('#dd-proj')?.value||'';merge=$('#dd-merge')?.checked??merge};
+  if($('#dd-mp'))D.mp=[...dlg.querySelectorAll('#dd-mp [aria-pressed=true]')].map(b=>b.dataset.v).concat(D.mp.filter(x=>!dlg.querySelector(`#dd-mp [data-v="${CSS.escape(x)}"]`)));D.links.loan=$('#dd-loan')?.value||'';D.links.proj=$('#dd-proj')?.value||'';merge=$('#dd-merge')?.checked??merge};
  const hint=()=>{const t=$('#dd-t').value,h=$('#dd-hint');let s='';
   if(!$('#dd-due').value){if(/bescheid/i.test(t))s=`<button type="button" class="linkbtn" data-h="einspruch">Einspruchsfrist eintragen (1 Monat nach Datum)</button>`;else if(/ausweis|reisepass|pass\b/i.test(t))s=`<button type="button" class="linkbtn" data-h="ablauf">Ablaufdatum als Frist eintragen</button>`;else if(/wohngeld|kinderzuschlag/i.test(t))s=`<button type="button" class="linkbtn" data-h="antrag">Ende des Bewilligungszeitraums als Frist „neu beantragen“</button>`;else if(/vertrag|police/i.test(t))s=`<button type="button" class="linkbtn" data-h="kuendigung">Kündigungsfrist eintragen</button>`}
   if(top()==='Gewerbe'&&!$('#dd-keep').value)s+=` <button type="button" class="linkbtn" data-h="keep10">Aufbewahrung 10 Jahre</button>`;
@@ -2622,6 +2647,8 @@ function docDlg(id,preset={}){
    if(k==='keep10'){$('#dd-keep').value=`${+dd.slice(0,4)+10}-12-31`}else{$('#dd-dk').value=k;if(k==='einspruch'){const x=new Date(dd);x.setMonth(x.getMonth()+1);$('#dd-due').value=x.toISOString().slice(0,10)}else $('#dd-due').focus()}hint()})};
  const wire=()=>{
   $('#dd-m').onclick=e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
+  $('#dd-mp')&&($('#dd-mp').onclick=$('#dd-m').onclick);
+  $('#dd-sub').onchange=()=>{const had=!!$('#dd-yr');pull();if(had!==has3(top(),sub()))draw()};
   $('#dd-top').onchange=()=>{pull();const a=ablage().find(x=>x.n===top());if(a?.sub==='year'&&!sub())D.f=top()+'/'+(D.d||today()).slice(0,4);draw()};
   ['#dd-t','#dd-due','#dd-keep','#dd-d'].forEach(s=>$(s).addEventListener('input',hint));hint();
   dlg.querySelectorAll('[data-fi]').forEach(b=>b.onclick=()=>{pull();D.files.splice(+b.dataset.fi,1);draw()});
@@ -2642,19 +2669,54 @@ function docDlg(id,preset={}){
     if(imgs.length>1&&merge){btn.textContent='Erstelle PDF …';const pdf=await imagesToPdf(imgs);btn.textContent='Lade hoch …';const r=await window.HHB.upload(pdf,base+'.pdf',folder);D.files.push({n:r.name,u:r.webUrl,id:r.id,sz:r.size})}
     else for(const f of imgs){btn.textContent='Lade hoch …';const b=await shrinkImage(f),r=await window.HHB.upload(b,base+(imgs.length>1?'_'+(imgs.indexOf(f)+1):'')+'.'+(b.type==='image/jpeg'?'jpg':(f.name.split('.').pop()||'jpg')),folder);D.files.push({n:r.name,u:r.webUrl,id:r.id,sz:r.size})}
     for(const f of rest){btn.textContent='Lade hoch …';const ext=(f.name.split('.').pop()||'pdf').toLowerCase(),r=await window.HHB.upload(f,base+(rest.length>1?'_'+(rest.indexOf(f)+1):'')+'.'+ext,folder);D.files.push({n:r.name,u:r.webUrl,id:r.id,sz:r.size})}
-    const out={f:D.f,t:D.t,d:D.d||null,m:D.m,files:D.files,links:D.links,note:D.note||null,due:D.due||null,dueK:D.due?D.dueK:null,rem:D.due?D.rem:null,dueDone:D.due?D.dueDone:null,keep:D.keep||null,at:d0.at||new Date().toISOString(),by:d0.by||window.HHB?.info?.().name||''};
+    const out={f:D.f,t:D.t,d:D.d||null,m:D.m,mp:D.mp.length?D.mp:null,files:D.files,links:D.links,note:D.note||null,due:D.due||null,dueK:D.due?D.dueK:null,rem:D.due?D.rem:null,dueDone:D.due?D.dueDone:null,keep:D.keep||null,at:d0.at||new Date().toISOString(),by:d0.by||window.HHB?.info?.().name||''};
     await setDoc('docs',id||uid(),out);closeDlg();toast('Dokument gespeichert')}catch(err){console.error(err);toast(err.message||'Speichern fehlgeschlagen');btn.disabled=false;btn.textContent='Speichern'}};
  };
  draw();
 }
 
 
+
+/* ---------- Mappen: collections of documents across folders (e.g. "Wohngeld-Antrag 2026"); doc field mp:[ids] ---------- */
+const MPST=[['arbeit','in Arbeit'],['eingereicht','eingereicht'],['bewilligt','bewilligt'],['abgelehnt','abgelehnt'],['fertig','abgeschlossen']];
+const mpOpen=m=>!['bewilligt','abgelehnt','fertig'].includes(m?.st);
+const mappenL=()=>Object.entries(S.mappen||{}).sort((a,b)=>(mpOpen(b[1])-mpOpen(a[1]))||(b[1].at||'').localeCompare(a[1].at||''));
+const mpDue=m=>m.due&&mpOpen(m)?(new Date(m.due)-new Date(today()))/864e5:null;
+const mappenDue=()=>Object.entries(S.mappen||{}).filter(([,m])=>{const x=mpDue(m);return x!=null&&x<=30}).sort((a,b)=>a[1].due.localeCompare(b[1].due));
+function mpHead(id,m,L){const x=mpDue(m),nf=L.reduce((a,[,d])=>a+(d.files||[]).filter(f=>f.id).length,0),dl=!!window.HHB?.download;
+ return `<section class="card mphead"><h3 class="mpt">🗂 ${esc(m.n)}${helpBtn('i-mappe')}</h3><div class="mph1"><span class="mpst st-${esc(m.st||'arbeit')}">${esc(MPST.find(s=>s[0]===(m.st||'arbeit'))?.[1]||'')}</span>${m.due?`<span class="dbadge ${x==null?'done':x<0?'over':x<=14?'soon':''}">Frist ${esc(dShort(m.due))}${x!=null&&x<0?' · überfällig':''}</span>`:''}<span class="sp"></span><button type="button" class="btn ghost sm" data-act="mp-edit" data-id="${esc(id)}">Bearbeiten</button></div>
+ ${m.note?`<p class="mpnote">${esc(m.note)}</p>`:''}
+ <div class="mph2"><span class="mut">${L.length} Dokument${L.length===1?'':'e'} · ${nf} Datei${nf===1?'':'en'}</span>${dl?`<button type="button" class="btn sm" data-act="mp-dl" data-id="${esc(id)}" data-v="pdf"${nf?'':' disabled'}>Als ein PDF</button><button type="button" class="btn sm" data-act="mp-dl" data-id="${esc(id)}" data-v="zip"${nf?'':' disabled'}>Als ZIP</button>`:'<small class="mut">Herunterladen in der OneDrive-Version</small>'}</div></section>`}
+function mpDlg(id,preset={}){const m=id?S.mappen[id]:{n:preset.n||'',st:'arbeit'};
+ openDlg(`<h2>${id?'Mappe bearbeiten':'Neue Mappe'}${helpBtn('i-mappe')}</h2><form id="mpf">
+ <label>Name<input id="mp-n" value="${esc(m.n||'')}" maxlength="60" required placeholder="z. B. Wohngeld-Antrag 2026" autocomplete="off"></label>
+ <div class="two"><label>Stand<select id="mp-st">${MPST.map(([k,l])=>`<option value="${k}"${(m.st||'arbeit')===k?' selected':''}>${l}</option>`).join('')}</select></label><label>Frist <small class="mut">optional</small><input id="mp-due" type="date" value="${esc(m.due||'')}"></label></div>
+ <label>Notiz <small class="mut">z. B. Aktenzeichen, Ansprechpartner, was noch fehlt</small><textarea id="mp-note" rows="3">${esc(m.note||'')}</textarea></label>
+ <div class="acts">${id?'<button type="button" class="btn ghost danger" id="mp-del">Mappe löschen</button>':''}<span class="sp"></span><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button class="btn pri">Speichern</button></div></form>`);
+ $('#mp-del')&&($('#mp-del').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.c){b.dataset.c=1;b.textContent='Wirklich löschen? (Dokumente bleiben)';return}
+  for(const [did,d] of Object.entries(S.docs||{}))if((d.mp||[]).includes(id)){const mp=d.mp.filter(x=>x!==id);await setDoc('docs',did,{...d,mp:mp.length?mp:null})}
+  await S.db.doc('mappen/'+id).delete();if(ui.docF==='_m:'+id)ui.docF='';closeDlg();toast('Mappe gelöscht – die Dokumente bleiben in ihren Ordnern')});
+ $('#mpf').onsubmit=async e=>{e.preventDefault();const n=$('#mp-n').value.trim();if(!n)return;const nid=id||uid();
+  await setDoc('mappen',nid,{...(id?m:{}),n,st:$('#mp-st').value,due:$('#mp-due').value||null,note:$('#mp-note').value.trim()||null,at:m.at||new Date().toISOString(),by:m.by||window.HHB?.info?.().name||''});
+  for(const did of preset.docs||[]){const d=S.docs[did];if(d&&!(d.mp||[]).includes(nid))await setDoc('docs',did,{...d,mp:[...(d.mp||[]),nid]})}
+  closeDlg();ui.docF='_m:'+nid;go('dokumente');toast(id?'Mappe gespeichert':`Mappe angelegt${preset.docs?.length?` · ${preset.docs.length} Dokumente hinein`:''}`)};
+}
+function mpAddDlg(id){const m=S.mappen[id],sel=new Set(Object.entries(S.docs||{}).filter(([,d])=>(d.mp||[]).includes(id)).map(([k])=>k)),orig=new Set(sel);let q='';
+ const draw=()=>{const L=Object.entries(S.docs||{}).filter(([,d])=>!q||q.split(/\s+/).every(w=>[d.t,d.f,d.note,d.d,(d.m||[]).map(memName).join(' ')].join(' ').toLowerCase().includes(w))).sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||''));
+  $('#mpa-l').innerHTML=L.map(([did,d])=>`<label class="mpa-r"><input type="checkbox" data-id="${esc(did)}"${sel.has(did)?' checked':''}><span><b>${esc(d.t)}</b><small>${esc(d.f||'')}${d.d?' · '+esc(dShort(d.d)):''}</small></span></label>`).join('')||'<p class="mut">Nichts gefunden.</p>';
+  $('#mpa-n').textContent=`${sel.size} ausgewählt`};
+ openDlg(`<h2>Dokumente in „${esc(m.n)}“</h2><input id="mpa-q" type="search" placeholder="Suchen: Titel, Ordner, Person, Jahr …" autocomplete="off"><div id="mpa-l" class="mpa-l"></div>
+ <div class="acts"><span class="mut" id="mpa-n"></span><span class="sp"></span><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button type="button" class="btn pri" id="mpa-ok">Übernehmen</button></div>`);
+ draw();$('#mpa-q').oninput=e=>{q=e.target.value.trim().toLowerCase();draw()};
+ $('#mpa-l').onchange=e=>{const c=e.target.closest('[data-id]');if(!c)return;c.checked?sel.add(c.dataset.id):sel.delete(c.dataset.id);$('#mpa-n').textContent=`${sel.size} ausgewählt`};
+ $('#mpa-ok').onclick=async()=>{let n=0;for(const did of new Set([...sel,...orig])){if(sel.has(did)===orig.has(did))continue;const d=S.docs[did];if(!d)continue;const mp=sel.has(did)?[...(d.mp||[]),id]:(d.mp||[]).filter(x=>x!==id);await setDoc('docs',did,{...d,mp:mp.length?mp:null});n++}
+  closeDlg();toast(n?`${n} Änderung${n>1?'en':''} gespeichert`:'Keine Änderung')}}
 /* ---------- managing the filing structure (settings.ablage) ---------- */
-const saveAblage=L=>S.db.doc('meta/settings').set({...(S.settings||{}),ablage:L.map(a=>({n:a.n,sub:a.sub,...(a.ex?{ex:a.ex}:{}),...(a.extra?.length&&!Array.isArray(a.sub)?{extra:a.extra}:{}),...(a.off?{off:1}:{})}))});
+const saveAblage=L=>S.db.doc('meta/settings').set({...(S.settings||{}),ablage:L.map(a=>({n:a.n,sub:a.sub,...(a.ex?{ex:a.ex}:{}),...(a.extra?.length&&!Array.isArray(a.sub)?{extra:a.extra}:{}),...(a.y3?.length&&Array.isArray(a.sub)?{y3:a.y3}:{}),...(a.off?{off:1}:{})}))});
 /* move documents from folder path "from" to "to" (sub-paths follow), files in OneDrive too */
-async function relocate(from,to,prog,done=new Set()){
+async function relocate(from,to,prog,done=new Set(),keep=false){
  const L=docsIn(from).filter(([id])=>!done.has(id)),up=!!window.HHB?.move;let moved=0,miss=0;
- for(const [id,d] of L){const nf=to.includes('/')?to:to+d.f.slice(from.length),files=[...(d.files||[])];
+ for(const [id,d] of L){const rest=d.f.slice(from.length),[t1,t2]=to.split('/'),nf=keep||!to.includes('/')||(to.split('/').length===2&&has3(t1,t2)&&/^\/[^/]+$/.test(rest))?to+rest:to,files=[...(d.files||[])];
   if(up){const ids=files.filter(f=>f.id).map(f=>f.id);if(ids.length){prog?.(`Verschiebe ${++moved}/${L.length} …`);const r=await window.HHB.move(ids,'Dokumente/'+nf);
    for(let i=0;i<files.length;i++){const x=files[i].id&&r[files[i].id];if(x)files[i]={...files[i],u:x.webUrl||files[i].u,n:x.name||files[i].n};else if(files[i].id&&x===null)miss++}}}
   await setDoc('docs',id,{...d,f:nf,files});done.add(id)}
@@ -2663,22 +2725,22 @@ async function tidyDirs(paths){if(!window.HHB?.rmdir)return [];const left=[];
  for(const p of [...paths].sort((a,b)=>b.split('/').length-a.split('/').length)){try{const r=await window.HHB.rmdir('Dokumente/'+p);if(r==='notempty')left.push(p)}catch(e){console.error(e)}}return left}
 function ablDlg(i){
  const L=ablage().map(a=>({...a,sub:Array.isArray(a.sub)?[...a.sub]:a.sub})),isNew=i==null,a0=isNew?{n:'',sub:[]}:L[i];
- const kind0=Array.isArray(a0.sub)?'list':a0.sub;
+ const kind0=Array.isArray(a0.sub)?'list':a0.sub,y30=a0.y3||[];
  /* rows: {o: original name or '', n: new name, del: target for its documents ('' = none / keep)} */
- let kind=kind0,rows=Array.isArray(a0.sub)?[...new Set([...a0.sub,...(isNew?[]:subsOf(a0.n))])].map(x=>({o:x,n:x})):isNew?[]:subsOf(a0.n).filter(x=>!(a0.sub==='person'?mems().some(([,m])=>m.name===x):/^\d{4}$/.test(x))).map(x=>({o:x,n:x}));
+ let kind=kind0,rows=Array.isArray(a0.sub)?[...new Set([...a0.sub,...(isNew?[]:subsOf(a0.n))])].map(x=>({o:x,n:x,y3:y30.includes(x)})):isNew?[]:subsOf(a0.n).filter(x=>!(a0.sub==='person'?mems().some(([,m])=>m.name===x):/^\d{4}$/.test(x))).map(x=>({o:x,n:x}));
  const others=()=>L.filter((x,j)=>j!==i);
  const tgtOpts=(sel,excl)=>others().flatMap(x=>{const ss=subsOf(x.n);return [x.n,...ss.map(s=>x.n+'/'+s)]}).concat(isNew?[]:subsOf(a0.n).filter(s=>s!==excl).map(s=>a0.n+'/'+s)).map(f=>`<option value="${esc(f)}"${f===sel?' selected':''}>${esc(f)}</option>`).join('');
  const draw=()=>{const nAll=isNew?0:docsIn(a0.n).length;
   openDlg(`<h2>${isNew?'Neuer Ordner':'Ordner bearbeiten'}${helpBtn('i-abl')}</h2><form id="abf">
   <label>Name<input id="ab-n" value="${esc(a0.n)}" maxlength="40" required autocomplete="off"></label>
   <label>Unterordner<select id="ab-k"><option value="list"${kind==='list'?' selected':''}>eigene Liste</option><option value="person"${kind==='person'?' selected':''}>automatisch je Person</option><option value="year"${kind==='year'?' selected':''}>automatisch je Jahr</option></select></label>
-  <div id="ab-rows" class="abrows">${rows.map((r,j)=>{const n=r.o&&!isNew?docsIn(a0.n+'/'+r.o).length:0;return `<div class="abrow${r.rm?' rm':''}"><input data-j="${j}" value="${esc(r.n)}" maxlength="40" placeholder="Name des Unterordners"${r.rm?' disabled':''}>${n?`<small class="mut">${n} Dok.</small>`:''}<button type="button" class="btn ghost sm" data-rm="${j}" aria-label="${r.rm?'doch behalten':'Unterordner entfernen'}">${r.rm?'↺':'×'}</button>${r.rm&&n?`<label class="abmv">Dokumente verschieben nach<select data-tg="${j}"><option value="${esc(a0.n)}">${esc(a0.n)} (ohne Unterordner)</option>${tgtOpts(r.tg,r.o)}</select></label>`:''}</div>`}).join('')}
+  <div id="ab-rows" class="abrows">${rows.map((r,j)=>{const n=r.o&&!isNew?docsIn(a0.n+'/'+r.o).length:0;return `<div class="abrow${r.rm?' rm':''}"><input data-j="${j}" value="${esc(r.n)}" maxlength="40" placeholder="Name des Unterordners"${r.rm?' disabled':''}>${kind==='list'&&!r.rm?`<label class="chk sm ab3" title="Darunter Ordner je Jahr, z. B. ${esc(r.n||'Wohngeld')}/2026"><input type="checkbox" data-y3="${j}"${r.y3?' checked':''}> Jahresordner</label>`:''}${n?`<small class="mut">${n} Dok.</small>`:''}<button type="button" class="btn ghost sm" data-rm="${j}" aria-label="${r.rm?'doch behalten':'Unterordner entfernen'}">${r.rm?'↺':'×'}</button>${r.rm&&n?`<label class="abmv">Dokumente verschieben nach<select data-tg="${j}"><option value="${esc(a0.n)}">${esc(a0.n)} (ohne Unterordner)</option>${tgtOpts(r.tg,r.o)}</select></label>`:''}</div>`}).join('')}
    <button type="button" class="linkbtn" id="ab-add">＋ Unterordner</button>${kind!=='list'?`<p class="mut" style="font-size:12.5px;margin:4px 0 0">Zusätzlich zu den automatischen Unterordnern (${kind==='person'?'je Person':'je Jahr'}).</p>`:''}</div>
   ${isNew?'':`<label class="chk"><input type="checkbox" id="ab-off"${a0.off?' checked':''}> Ausblenden <small class="mut">(bleibt sichtbar, solange Dokumente darin liegen)</small></label>`}
   ${!isNew&&nAll?`<div class="abdel" id="ab-delw" hidden><label>${nAll===1?'Das Dokument':`Die ${nAll} Dokumente`} vorher verschieben nach<select id="ab-tg">${tgtOpts('')}</select></label></div>`:''}
   <p class="mut" id="ab-st" style="font-size:13px"></p>
   <div class="acts">${isNew?'':'<button type="button" class="btn ghost danger" id="ab-del">Ordner löschen</button>'}<span class="sp"></span><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button class="btn pri" id="ab-save">Speichern</button></div></form>`);
-  const pull=()=>{a0.n=$('#ab-n').value.trim();kind=$('#ab-k').value;dlg.querySelectorAll('#ab-rows input[data-j]').forEach(x=>rows[+x.dataset.j].n=x.value.trim());dlg.querySelectorAll('[data-tg]').forEach(x=>rows[+x.dataset.tg].tg=x.value);if($('#ab-off'))a0.off=$('#ab-off').checked?1:0};
+  const pull=()=>{a0.n=$('#ab-n').value.trim();kind=$('#ab-k').value;dlg.querySelectorAll('#ab-rows input[data-j]').forEach(x=>rows[+x.dataset.j].n=x.value.trim());dlg.querySelectorAll('[data-tg]').forEach(x=>rows[+x.dataset.tg].tg=x.value);dlg.querySelectorAll('[data-y3]').forEach(x=>rows[+x.dataset.y3].y3=x.checked);if($('#ab-off'))a0.off=$('#ab-off').checked?1:0};
   $('#ab-k').onchange=()=>{pull();draw()};
   $('#ab-add').onclick=()=>{pull();rows.push({o:'',n:''});draw();dlg.querySelector(`#ab-rows input[data-j="${rows.length-1}"]`)?.focus()};
   dlg.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{pull();const r=rows[+b.dataset.rm];if(!r.o)rows.splice(+b.dataset.rm,1);else r.rm=!r.rm;draw()});
@@ -2686,7 +2748,7 @@ function ablDlg(i){
   const busy=on=>dlg.querySelectorAll('button,input,select').forEach(x=>x.disabled=on);
   $('#ab-del')&&($('#ab-del').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.c){b.dataset.c=1;b.textContent=nAll?'Verschieben und löschen':'Wirklich löschen?';$('#ab-delw')&&($('#ab-delw').hidden=false);return}
    const tg=$('#ab-tg')?.value;busy(true);try{const old=ORIG;let res={n:0,miss:0};if(nAll&&tg)res=await relocate(old,tg,st);
-    const NL=ablage().filter(x=>x.n!==old);await saveAblage(NL);st('Räume OneDrive auf …');const left=await tidyDirs([old,...subsOf(old).map(s=>old+'/'+s)]);
+    const NL=ablage().filter(x=>x.n!==old);await saveAblage(NL);st('Räume OneDrive auf …');const left=await tidyDirs([old,...subsOf(old).map(s=>old+'/'+s),...new Set(Object.values(S.docs||{}).map(d=>d.f).filter(f=>f?.startsWith(old+'/')))]);
     closeDlg();toast(`Ordner „${old}“ gelöscht${res.n?` · ${res.n} Dokumente nach „${tg}“ verschoben`:''}${left.length?' · in OneDrive liegen noch andere Dateien – Ordner dort behalten':''}`)}catch(err){console.error(err);busy(false);st('');toast(err.message||'Fehler')}});
   $('#abf').onsubmit=async e=>{e.preventDefault();pull();
    const nm=a0.n.replace(/\//g,'-');if(!nm)return toast('Bitte einen Namen eingeben');if(others().some(x=>x.n.toLowerCase()===nm.toLowerCase()))return toast('Diesen Ordner gibt es schon');
@@ -2696,11 +2758,13 @@ function ablDlg(i){
     if(!isNew){
      /* removed subfolders → target; renamed subfolders → new name; renamed top → everything follows */
      for(const r of rows.filter(r=>r.o&&r.rm)){if(docsIn(old+'/'+r.o).length)moves.push([old+'/'+r.o,(r.tg||old)===old?top:(r.tg.startsWith(old+'/')?top+r.tg.slice(old.length):r.tg)]);dirs.push(old+'/'+r.o)}
-     for(const r of keep.filter(r=>r.o&&r.o!==r.n)){moves.push([old+'/'+r.o,top+'/'+r.n]);dirs.push(old+'/'+r.o)}
-     if(old!==top){const handled=new Set(rows.filter(r=>r.o&&(r.rm||r.o!==r.n)).map(r=>r.o));moves.push(['@'+old,top]);dirs.push(old,...subsOf(old).filter(s=>!handled.has(s)).map(s=>old+'/'+s))}
+     for(const r of keep.filter(r=>r.o&&r.o!==r.n)){moves.push([old+'/'+r.o,top+'/'+r.n,1]);dirs.push(old+'/'+r.o)}
+     if(old!==top){const handled=new Set(rows.filter(r=>r.o&&(r.rm||r.o!==r.n)).map(r=>r.o));moves.push(['@'+old,top,1]);dirs.push(old,...subsOf(old).filter(s=>!handled.has(s)).map(s=>old+'/'+s))}
     }
-    let n=0,miss=0;const done=new Set();for(const [f,t] of moves){/* '@' = rest of the folder (top level + unchanged subfolders) */const r=await relocate(f.replace(/^@/,''),t,st,done);n+=r.n;miss+=r.miss}
-    const sub=kind==='list'?keep.map(r=>r.n):kind;const entry={...(isNew?{}:L[i]),n:top,sub,off:a0.off?1:0,extra:kind!=='list'?keep.map(r=>r.n):null};
+    /* deeper folders (years) that will be emptied */
+    const deep=Object.values(S.docs||{}).map(d=>d.f).filter(f=>f&&dirs.some(x=>f.startsWith(x+'/')));dirs.push(...new Set(deep));
+    let n=0,miss=0;const done=new Set();for(const [f,t,kp] of moves){/* '@' = rest of the folder (top level + unchanged subfolders) */const r=await relocate(f.replace(/^@/,''),t,st,done,!!kp);n+=r.n;miss+=r.miss}
+    const sub=kind==='list'?keep.map(r=>r.n):kind;const entry={...(isNew?{}:L[i]),n:top,sub,off:a0.off?1:0,extra:kind!=='list'?keep.map(r=>r.n):null,y3:kind==='list'?keep.filter(r=>r.y3).map(r=>r.n):null};
     const NL=isNew?[...L,entry]:L.map((x,j)=>j===i?entry:x);await saveAblage(NL);
     let left=[];if(dirs.length){st('Räume OneDrive auf …');left=await tidyDirs(dirs)}
     if(window.HHB?.mkdirs&&!isNew&&old!==top)try{await window.HHB.mkdirs(['Dokumente/'+top])}catch(e){}
@@ -2712,8 +2776,8 @@ function ablDlg(i){
 /* ---------- document packages: checklist + download as ZIP or one PDF ---------- */
 function packItems(kind,y,end){
  const D=Object.entries(S.docs||{}),inF=(f,pred=()=>true)=>D.filter(([,d])=>(d.f===f||d.f?.startsWith(f+'/'))&&pred(d));
- const docFiles=L=>L.flatMap(([,d])=>(d.files||[]).map(f=>({...f,from:d.t})));
- const txFiles=T=>T.flatMap(t=>[...(t.att||[]).map(a=>({...a,from:`${dShort(t.d)} ${t.p||''}`})),...docsOfTx(t.id).flatMap(([,d])=>(d.files||[]).map(f=>({...f,from:d.t})))]);
+ const docFiles=L=>Object.assign(L.flatMap(([,d])=>(d.files||[]).map(f=>({...f,from:d.t}))),{ids:L.map(([id])=>id)});
+ const txFiles=T=>Object.assign(T.flatMap(t=>[...(t.att||[]).map(a=>({...a,from:`${dShort(t.d)} ${t.p||''}`})),...docsOfTx(t.id).flatMap(([,d])=>(d.files||[]).map(f=>({...f,from:d.t})))]),{ids:T.flatMap(t=>docsOfTx(t.id).map(([id])=>id))});
  const I=[];
  if(kind==='st'){
   const earners=[...new Set(txAll.filter(t=>t.b!=='gew'&&t.a>0&&/gehalt|lohn/i.test(catPath(t.cat))&&t.d.startsWith(String(y))).flatMap(t=>t.m))];
@@ -2742,12 +2806,12 @@ function packDlg(){
  <p><b>${nOk} von ${I.length}</b> Punkten vorhanden · ${nf} Dateien</p>
  <ol class="clist pk">${I.map(x=>`<li class="${x.ok?'ok':''}"><span class="cl-n">${x.ok?'✓':'!'}</span><div class="cl-m"><b>${esc(x.t)}</b><small>${x.sub?esc(x.sub)+' · ':''}${x.files.length?x.files.slice(0,4).map(f=>`<a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.n)}</a>`).join(', ')+(x.files.length>4?` … +${x.files.length-4}`:''):'<span class="neg">fehlt</span>'}</small></div></li>`).join('')}</ol>
  ${dl?'':'<p class="mut">Herunterladen geht in der OneDrive-Version.</p>'}
- <div class="acts">${dl?`<button type="button" class="btn pri" data-act="pack-dl" data-v="pdf"${nf?'':' disabled'}>Als ein PDF</button><button type="button" class="btn" data-act="pack-dl" data-v="zip"${nf?'':' disabled'}>Als ZIP</button>`:''}<span class="sp"></span><button type="button" class="btn ghost" data-act="close">Schließen</button></div>`);
+ <div class="acts">${dl?`<button type="button" class="btn pri" data-act="pack-dl" data-v="pdf"${nf?'':' disabled'}>Als ein PDF</button><button type="button" class="btn" data-act="pack-dl" data-v="zip"${nf?'':' disabled'}>Als ZIP</button>`:''}<button type="button" class="btn ghost" data-act="pack-mp">🗂 Als Mappe speichern</button><span class="sp"></span><button type="button" class="btn ghost" data-act="close">Schließen</button></div>`);
  $('#pk-y')&&($('#pk-y').onchange=e=>{ui.packY=+e.target.value;packDlg()});$('#pk-e')&&($('#pk-e').onchange=e=>{ui.packE=e.target.value;packDlg()});
 }
-async function packDownload(fmt){
+async function packDownload(fmt,spec){
  const k=ui.packK||'st',y=ui.packY||+today().slice(0,4)-1,e=ui.packE||ymAdd(today().slice(0,7),-1);
- const I=packItems(k,y,e),label=k==='st'?`Steuererklaerung_${y}`:`${k==='wg'?'Wohngeld':'Kinderzuschlag'}_bis_${e}`,btn=dlg.querySelector(`[data-v="${fmt}"]`);
+ const I=spec?.I||packItems(k,y,e),label=spec?.label||(k==='st'?`Steuererklaerung_${y}`:`${k==='wg'?'Wohngeld':'Kinderzuschlag'}_bis_${e}`),btn=spec?.btn||dlg.querySelector(`[data-v="${fmt}"]`),after=spec?.after||packDlg;
  const setB=t=>{if(btn)btn.textContent=t};btn&&(btn.disabled=true);
  try{
   const rows=[['Punkt','Status','Datei','Herkunft']],seen=new Set(),files=[];
@@ -2762,7 +2826,7 @@ async function packDownload(fmt){
   else{await loadPdfLib();const {PDFDocument,StandardFonts,rgb}=PDFLib,out=await PDFDocument.create(),font=await out.embedFont(StandardFonts.Helvetica),bold=await out.embedFont(StandardFonts.HelveticaBold);
    const clean=t=>String(t).replace(/[^\x20-\x7e\xa0-\xff€–]/g,'').replace(/–/g,'-');
    let pg=out.addPage([595,842]),yy=800;const line=(t,f=font,sz=10,c=rgb(0,0,0))=>{if(yy<50){pg=out.addPage([595,842]);yy=800}pg.drawText(clean(t).slice(0,105),{x:40,y:yy,size:sz,font:f,color:c});yy-=sz+5};
-   line(k==='st'?`Unterlagen Steuererklärung ${y}`:`Unterlagen ${k==='wg'?'Wohngeld':'Kinderzuschlag'} (bis ${e})`,bold,15);line(`${S.settings?.appName||'Haushaltsbuch'} · erstellt am ${dShort(today())}`,font,9,rgb(.35,.35,.35));yy-=8;
+   line(spec?.title||(k==='st'?`Unterlagen Steuererklärung ${y}`:`Unterlagen ${k==='wg'?'Wohngeld':'Kinderzuschlag'} (bis ${e})`),bold,15);if(spec?.note)line(spec.note,font,9,rgb(.35,.35,.35));line(`${S.settings?.appName||'Haushaltsbuch'} · erstellt am ${dShort(today())}`,font,9,rgb(.35,.35,.35));yy-=8;
    for(const x of I){line(`${x.ok?'[x]':'[ ]'} ${x.t}${x.sub?' ('+x.sub+')':''}`,bold,10.5);for(const f of x.files.slice(0,12))line(`     ${f.n}`,font,8.5,rgb(.3,.3,.3));if(x.files.length>12)line(`     … und ${x.files.length-12} weitere`,font,8.5,rgb(.3,.3,.3))}
    if(txRows.length){yy-=8;line('Buchungen',bold,11);for(const r of txRows)line(`${r[1]}  ${r[2].slice(0,40)}  ${r[5]} EUR  ${r[6]==='ja'?'':'(ohne Beleg)'}`,font,8.5)}
    let n=0;for(const f of files){setB(`Lade ${++n}/${files.length} …`);try{const b=await window.HHB.download(f.id),buf=await b.arrayBuffer();
@@ -2770,8 +2834,8 @@ async function packDownload(fmt){
     else if(/^image\//.test(b.type)||/\.(jpe?g|png)$/i.test(f.n)){const jb=await imgToJpeg(new File([b],f.n,{type:b.type||'image/jpeg'})),ib=await jb.arrayBuffer(),img=jb.type==='image/png'?await out.embedPng(ib):await out.embedJpg(ib);const W=595,H=842,s2=Math.min((W-40)/img.width,(H-60)/img.height),p=out.addPage([W,H]);p.drawText(clean(f.n).slice(0,90),{x:20,y:H-20,size:8,font});p.drawImage(img,{x:(W-img.width*s2)/2,y:(H-30-img.height*s2)/2,width:img.width*s2,height:img.height*s2})}
    }catch(err){console.error(err)}}
    setB('Erstelle PDF …');blob=new Blob([await out.save()],{type:'application/pdf'});name=label+'.pdf'}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast(`${name} heruntergeladen`);packDlg()
- }catch(err){console.error(err);toast(err.message||'Herunterladen fehlgeschlagen');packDlg()}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast(`${name} heruntergeladen`);after()
+ }catch(err){console.error(err);toast(err.message||'Herunterladen fehlgeschlagen');after()}
 }
 /* ---------- missing receipts: one booking after the other ---------- */
 let AQ=null;
@@ -3546,7 +3610,7 @@ async function exportXlsx(){
 const BACKUP_NAME='Haushaltsbuch_Kopie.json';
 async function exportJson(){
  const at=new Date().toISOString();
- const ok=await save(BACKUP_NAME,JSON.stringify({app:'haushaltsbuch',version:1,exportiert:at,buchungen:txAll.length,accounts:S.accounts,cats:S.cats,members:S.members,budgets:S.budgets,rules:S.rules,loans:S.loans,projects:S.projects,docs:S.docs,bnotes:S.bnotes,closing:S.closing,tx:S.months},null,1));
+ const ok=await save(BACKUP_NAME,JSON.stringify({app:'haushaltsbuch',version:1,exportiert:at,buchungen:txAll.length,accounts:S.accounts,cats:S.cats,members:S.members,budgets:S.budgets,rules:S.rules,loans:S.loans,projects:S.projects,docs:S.docs,mappen:S.mappen,bnotes:S.bnotes,closing:S.closing,tx:S.months},null,1));
  if(ok){try{await S.db.doc('meta/backup').set({at,n:txAll.length})}catch(e){}toast('Kopie heruntergeladen')}
 }
 const appName=()=>String(S.settings?.appName||'').trim()||'Haushaltsbuch';
@@ -3571,11 +3635,11 @@ function restoreDlg(){
   $('#rs-body').innerHTML=`<p>Sicherung vom <b>${esc(j.exportiert?new Date(j.exportiert).toLocaleString('de-DE'):'?')}</b> mit <b>${n}</b> Buchungen, ${Object.keys(j.accounts).length} Konten, ${Object.keys(j.loans||{}).length} Darlehen, ${Object.keys(j.cats||{}).length} Kategorien.</p><label class="chk" style="margin:8px 0"><input type="checkbox" id="rs-rep"${j.ersetzen?' checked':''}> <span><b>Alles ersetzen</b> – bisherige Buchungen, Kategorien, Budgets und Regeln, die nicht in der Sicherung stehen, werden gelöscht</span></label><p class="mut" style="font-size:13.5px;margin:0 0 6px">Tipp: Vorher unter „Kopie herunterladen“ den aktuellen Stand sichern.</p><div class="acts"><button class="btn pri" id="rs-go">Zurückspielen</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div>`;
   $('#rs-go').onclick=async()=>{const bt=$('#rs-go');bt.disabled=true;
    try{const okId=id=>/^[A-Za-z0-9_.~:@+-]{1,200}$/.test(id)&&id!=='.'&&id!=='..';const rep=$('#rs-rep')?.checked;
-    if(rep){for(const c of ['accounts','cats','members','budgets','rules','loans','projects','docs'])for(const id of Object.keys(S[c]||{}))if(!(j[c]||{})[id]){bt.textContent='Räume auf …';await S.db.doc(c+'/'+id).delete()}
+    if(rep){for(const c of ['accounts','cats','members','budgets','rules','loans','projects','docs','mappen'])for(const id of Object.keys(S[c]||{}))if(!(j[c]||{})[id]){bt.textContent='Räume auf …';await S.db.doc(c+'/'+id).delete()}
      for(const ym of Object.keys(S.months)){const keep=j.tx[ym]?.items||{},it={};for(const [id,t] of Object.entries(S.months[ym].items||{}))if(t&&!keep[id])it[id]=null;if(Object.keys(it).length){bt.textContent=`Entferne alte Buchungen ${ym} …`;await writeItems(ym,it)}}}
     if(j.bnotes&&typeof j.bnotes==='object')await S.db.doc('meta/bnotes').set(j.bnotes);
     if(j.closing&&typeof j.closing==='object')await S.db.doc('meta/closing').set(j.closing);
-    for(const c of ['accounts','cats','members','budgets','rules','loans','projects','docs'])for(const [id,v] of Object.entries(j[c]||{}))if(okId(id)&&v&&typeof v==='object'){bt.textContent='Stelle '+c+' wieder her …';await S.db.doc(c+'/'+id).set(v)}
+    for(const c of ['accounts','cats','members','budgets','rules','loans','projects','docs','mappen'])for(const [id,v] of Object.entries(j[c]||{}))if(okId(id)&&v&&typeof v==='object'){bt.textContent='Stelle '+c+' wieder her …';await S.db.doc(c+'/'+id).set(v)}
     const months=Object.keys(j.tx).filter(k=>/^\d{4}-\d{2}$/.test(k)).sort();
     for(const [i,ym] of months.entries()){const it={};for(const [id,t] of Object.entries(j.tx[ym].items||{}))if(t&&t.d&&okId(id))it[id]=clean({...t,m:Array.isArray(t.m)?t.m:[]});bt.textContent=`Buchungen ${i+1}/${months.length} …`;if(Object.keys(it).length)await writeItems(ym,it)}
     closeDlg();toast(rep?'Haushaltsbuch ersetzt':'Sicherung zurückgespielt')}catch(e){console.error(e);bt.disabled=false;bt.textContent='Erneut versuchen'}};
@@ -3669,12 +3733,18 @@ const A={
  'proj-new':()=>projDlg(),'proj-edit':el=>projDlg(el.dataset.id),'pdrill':el=>{const m=+el.dataset.m;ui.ym=`${ui.year}-${p2(m+1)}`;ui.f={q:'',acc:'',cat:'',mem:'',pr:el.dataset.id,per:'month'};go('buchungen')},
  'proj-show':el=>{ui.f={q:'',acc:'',cat:'',mem:'',pr:el.dataset.id,per:'all'};go('buchungen')},
  'mem-new':()=>memDlg(),'mem-edit':el=>memDlg(el.dataset.id),'rule-new':()=>ruleDlg(),'rule-edit':el=>ruleDlg(el.dataset.id),
- 'loan-new':()=>loanDlg(),'help':el=>helpShow(el.dataset.v),'print':()=>{document.body.classList.add('printing');document.body.classList.toggle('prl',(document.querySelector('main table.hm thead tr')?.children.length||0)>16);setTimeout(()=>{try{window.print()}catch(e){toast('Drucken ist hier nicht möglich – bitte die App im Browser öffnen')}document.body.classList.remove('printing')},60)},'qa':()=>qaOpen(),'docs-due':()=>{ui.docF='_due';go('dokumente')},'abl-new':()=>ablDlg(null),'abl-edit':el=>ablDlg(+el.dataset.i),
+ 'loan-new':()=>loanDlg(),'help':el=>helpShow(el.dataset.v),'print':()=>{document.body.classList.add('printing');document.body.classList.toggle('prl',(document.querySelector('main table.hm thead tr')?.children.length||0)>16);setTimeout(()=>{try{window.print()}catch(e){toast('Drucken ist hier nicht möglich – bitte die App im Browser öffnen')}document.body.classList.remove('printing')},60)},'qa':()=>qaOpen(),'docs-due':()=>{ui.docF='_due';go('dokumente')},'mp-new':()=>mpDlg(null),'mp-edit':el=>mpDlg(el.dataset.id),'mp-add':el=>mpAddDlg(el.dataset.id),
+ 'mp-rm':async el=>{const did=el.dataset.id,mid=ui.docF.slice(3),d=S.docs[did];if(!d)return;const mp=(d.mp||[]).filter(x=>x!==mid);await setDoc('docs',did,{...d,mp:mp.length?mp:null});toast('Aus der Mappe genommen',async()=>{await setDoc('docs',did,{...S.docs[did],mp:[...(S.docs[did].mp||[]),mid]})})},
+ 'mp-dl':el=>{const mid=el.dataset.id,m=S.mappen[mid],L=Object.entries(S.docs||{}).filter(([,d])=>(d.mp||[]).includes(mid)).sort((a,b)=>(a[1].f||'').localeCompare(b[1].f||'')||(a[1].d||'').localeCompare(b[1].d||''));
+  packDownload(el.dataset.v,{I:L.map(([,d])=>({t:`${d.t}${d.d?' ('+dShort(d.d)+')':''}`,ok:true,files:d.files||[]})),label:safeName(m.n),title:m.n,note:m.note||'',btn:el,after:render})},
+ 'pack-mp':()=>{const k=ui.packK||'st',y=ui.packY||+today().slice(0,4)-1,e=ui.packE||ymAdd(today().slice(0,7),-1),I=packItems(k,y,e),ids=[...new Set(I.flatMap(x=>x.files.ids||[]))];
+  mpDlg(null,{n:k==='st'?`Steuererklärung ${y}`:`${k==='wg'?'Wohngeld':'Kinderzuschlag'}-Antrag ${MON[+e.slice(5,7)%12]} ${+e.slice(5,7)===12?+e.slice(0,4)+1:e.slice(0,4)}`,docs:ids})},
+ 'abl-new':()=>ablDlg(null),'abl-edit':el=>ablDlg(+el.dataset.i),
  'abl-up':async(el,e)=>{e?.stopPropagation?.();const i=+el.dataset.i,L=[...ablage()];if(i<1)return;[L[i-1],L[i]]=[L[i],L[i-1]];await saveAblage(L)},
  'abl-dn':async(el,e)=>{e?.stopPropagation?.();const i=+el.dataset.i,L=[...ablage()];if(i>=L.length-1)return;[L[i+1],L[i]]=[L[i],L[i+1]];await saveAblage(L)},
  'abl-reset':async()=>{if(!confirm('Die vorgeschlagenen Ordner wiederherstellen? Eigene Ordner, in denen Dokumente liegen, bleiben erhalten; leere eigene Ordner und Unterordner-Listen werden zurückgesetzt.'))return;
   const def=ABLAGE.map(a=>({...a,sub:a.sub==='free'?[]:a.sub})),keep=ablage().filter(a=>!def.some(d=>d.n===a.n)&&docsIn(a.n).length);await saveAblage([...def,...keep]);toast('Vorgeschlagene Ordner wiederhergestellt')},
- 'doc-f':el=>{ui.docF=el.dataset.v;render();scrollTo(0,0)},'doc-new':el=>docDlg(null,{f:el.dataset.v||''}),'doc-open':el=>{const id=el.dataset.id;if(S.docs?.[id])docDlg(id)},
+ 'doc-f':el=>{ui.docF=el.dataset.v;if(el.dataset.go)go('dokumente');else render();scrollTo(0,0)},'doc-new':el=>docDlg(null,{f:el.dataset.v||'',mp:el.dataset.mp||''}),'doc-open':el=>{const id=el.dataset.id;if(S.docs?.[id])docDlg(id)},
  'doc-mk':async()=>{try{toast('Lege Ordner an …');await window.HHB.mkdirs(['Belege',...ablageV().flatMap(a=>{const ss=subsOf(a.n);return ss.length?ss.map(x=>'Dokumente/'+a.n+'/'+x):['Dokumente/'+a.n]})]);toast('Ordnerstruktur in OneDrive angelegt ✓')}catch(e){console.error(e);toast(e.message||'Konnte Ordner nicht anlegen')}},
  'pack':()=>packDlg(),'pack-k':el=>{ui.packK=el.dataset.v;packDlg()},'pack-dl':el=>packDownload(el.dataset.v),'att-q':el=>attOpen(el.dataset.v||''),'aq-close':()=>{closeDlg();schedule()},'aq-skip':()=>{AQ.i++;attShow()},
  'aq-nb':async()=>{const t=txAll.find(x=>x.id===AQ.q[AQ.i]);await writeItems(t.d.slice(0,7),{[t.id]:{nb:1}});AQ.done++;AQ.i++;attShow()},
@@ -3779,9 +3849,9 @@ async function connect(){
  if(!db){S.status='nodb';render();return}
  S.db=db;
  const timer=setTimeout(()=>{if(S.status==='loading'){S.status='slow';render()}},10000);
- const done=()=>{if(S.loaded.size>=9&&S.status!=='err'){S.status='ok';clearTimeout(timer)}};
+ const done=()=>{if(S.loaded.size>=10&&S.status!=='err'){S.status='ok';clearTimeout(timer)}};
  const fail=e=>{console.error(e);S.status='err';clearTimeout(timer);toast('Verbindung zum Speicher verloren – bitte Seite neu öffnen.');schedule()};
- for(const c of ['accounts','cats','members','budgets','rules','loans','projects','docs'])db.collection(c).onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=d.data();S[c]=o;if(!s.metadata.fromCache)S.loaded.add(c);done();schedule()},fail);
+ for(const c of ['accounts','cats','members','budgets','rules','loans','projects','docs','mappen'])db.collection(c).onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=d.data();S[c]=o;if(!s.metadata.fromCache)S.loaded.add(c);done();schedule()},fail);
  try{db.doc('meta/settings').onSnapshot(s=>{S.settings=s.exists?s.data():{};applyName();schedule()},()=>{})}catch(e){console.error(e)}
  try{db.doc('meta/appver').onSnapshot(s=>{const v=s.exists?+(s.data().build||0):0;if(v>APP_BUILD)verNote(v);else if(v<APP_BUILD)db.doc('meta/appver').set({build:APP_BUILD,at:new Date().toISOString()}).catch(()=>{})},()=>{})}catch(e){console.error(e)}
  try{db.doc('meta/closing').onSnapshot(s=>{S.closing=s.exists?s.data():{};schedule()},()=>{})}catch(e){console.error(e)}
