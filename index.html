@@ -901,6 +901,77 @@ table.hm{border-spacing:3px}
  .tx{grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"av m r" "av c c"}
  .top{padding-top:14px}
 }
+
+/* ===== v2.6: phone layout clean-up (shared parts also on desktop) ===== */
+.mtab,.mm-only,.monly{display:none!important}
+#dlg.sheet{width:min(420px,calc(100vw - 24px))}
+#dlg.sheet h2{margin-bottom:6px}
+.shc{display:flex;flex-direction:column;padding-bottom:12px}
+.shi{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 4px;font:inherit;font-size:16px;color:var(--ink);cursor:pointer}
+.shi:last-child{border-bottom:0}.shi>span{width:24px;text-align:center;color:var(--mut)}.shi.on{color:var(--p);font-weight:600}.shi:hover{background:var(--soft)}
+.sheetnav .docnav{display:flex!important;flex-direction:column;overflow:visible!important;margin:0!important;padding:0!important;gap:0}
+.sheetnav .docnav>button{width:100%;justify-content:space-between;text-align:left;border-radius:8px;flex:none}
+.sheetnav .docnav .docnav-h{display:block!important}
+.sheetnav .docnav .dsub{padding-left:26px!important}.sheetnav .docnav .dsub2{padding-left:44px!important}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 10px}
+.fchip{border:1px solid var(--p);background:var(--soft);color:var(--p);border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+.mmon{display:flex;align-items:center;justify-content:center;gap:6px;margin:4px 0 10px}.mmon b{min-width:120px;text-align:center;font-weight:600}.mmon button{border:1px solid var(--line);background:var(--card);border-radius:8px;width:40px;height:36px;font-size:18px;cursor:pointer;color:var(--ink)}
+.mtbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.mtbl th{font-size:11.5px;font-weight:600;color:var(--mut);text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}.mtbl th:first-child{text-align:left}
+.mtbl td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.mtbl td:first-child{text-align:left;white-space:normal;max-width:0;width:44%;overflow:hidden;text-overflow:ellipsis}
+.mtbl tr[data-act]{cursor:pointer}.mtbl tr[data-act]:active{background:var(--soft)}
+.mtbl tr.kid td:first-child{padding-left:18px;color:var(--mut);font-size:13.5px}
+.mtbl tr.grp td{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);text-align:left;padding-top:16px}
+.mtbl tr.tot td{font-weight:600}.mtbl tr.res td{font-weight:700;border-top:2px solid var(--ink);font-size:15px}
+.mtbl .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.mtbl input{width:84px;text-align:right;font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.mtbl .mut{color:var(--mut)}
+.mlist td{padding:10px 4px}
+@media(max-width:760px){
+ .donly,.donly-i{display:none!important}
+ .mtab{display:flex!important}
+ .mm-only{display:inline-flex!important}
+ .monly{display:block!important}.fchips.monly{display:flex!important}
+ nav.tabs button[data-v=auswertung],nav.tabs button[data-v=darlehen]{display:none}
+ header #appname,header #ver{display:none}
+ header h1{flex:1}
+ .seg button{padding:6px 10px;font-size:14px}
+ .filters.acts2{display:none!important}
+ .srow{flex-wrap:nowrap!important}.srow input[type=search]{flex:1 1 auto!important;min-width:0}
+ .top .mm-only{padding:6px 14px;font-size:18px;line-height:1}
+ main[data-view=dokumente] .docnav{display:none!important}
+ .docpick{display:flex!important;width:100%;justify-content:space-between;margin:0 0 10px;font-size:15px}
+ .docpick span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .fp-pre{display:none}
+ /* compact booking rows: line 1 payee + amount, line 2 category · icons + date */
+ .tx{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"m r" "c r"!important;gap:3px 10px!important;padding:9px 14px!important}
+ .tx>.av,.tx>input[type=checkbox]{display:none!important}
+ .tx-c{flex-wrap:nowrap!important;overflow:hidden;min-width:0;margin-top:0!important;gap:5px!important}
+ .tx-c>*{flex:0 1 auto;min-width:0}
+ .tx-c .pill{max-width:100%;overflow:hidden;white-space:nowrap}
+ .tx-c .prj-l{flex-basis:auto!important;min-width:0}.tx-c .prj-l .rmt{font-size:11.5px;padding:1px 6px}
+ .tx-c .mems{gap:3px;flex:none}.tx-c .mem{font-size:0!important;width:9px;height:9px;padding:0!important;border-radius:50%;background:var(--c)!important;border:0}
+ .tx-r small{white-space:nowrap}
+ /* full-screen dialogs */
+ #dlg:not(.sheet){width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;padding:0 16px}
+ #dlg:not(.sheet) .acts{margin-left:-16px;margin-right:-16px;padding:10px 16px max(10px,env(safe-area-inset-bottom))}
+ #dlg.sheet{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:16px 16px 0 0;max-height:88dvh;padding:0 16px max(12px,env(safe-area-inset-bottom))}
+ #dlg.sheet h2{margin:0 -16px 4px;padding:14px 16px 10px;font-size:17px}
+ .dlgbar{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin:0 -16px 14px;padding:max(8px,env(safe-area-inset-top)) 10px 8px;background:var(--sheet);border-bottom:1px solid var(--line)}
+ .dlgbar h2{margin:0!important;padding:0!important;border:0!important;font-size:16px!important;font-weight:600!important;display:flex;justify-content:center;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden}
+ .dlgbar .btn{min-height:36px;padding:6px 12px;font-size:15px}
+ .m-dup{display:none!important}.acts.m-empty{display:none}
+ main{overflow-x:clip}
+ .filters{flex-wrap:wrap!important;overflow:visible!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}
+ .filters.srow{flex-wrap:nowrap!important}
+ .rfil:not(.open)>*:not(.rview):not(.ropt){display:none!important}
+ .rfil .rview{flex:1 1 auto}.rfil .rview button{flex:1}
+ main[data-view=einstellungen] .setnav{display:grid!important;grid-template-columns:1fr 1fr;overflow:visible!important;gap:6px!important;margin:0 0 6px!important;padding:0!important}
+ main[data-view=einstellungen] .setnav>button{width:auto;justify-content:space-between;font-size:13.5px}
+ #dlg:not(.sheet) .tfsec{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
+ #dlg:not(.sheet)>h2,#dlg:not(.sheet) form>h2{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
+}
 </style>
 </head>
 <body>
@@ -914,6 +985,7 @@ table.hm{border-spacing:3px}
   <button data-act="nav" data-v="auswertung"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Bericht</button>
   <button data-act="nav" data-v="darlehen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6M5 10v9h14v-9M10 19v-5h4v5"/></svg>Darlehen</button>
   <button data-act="nav" data-v="dokumente"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Dokumente</button>
+  <button data-act="m-more" data-v="_more" class="mtab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Mehr</button>
   <button data-act="nav" data-v="einstellungen">Einstellungen</button>
   </nav>
   <span id="sync" title="Synchronisierung"></span>
@@ -923,7 +995,7 @@ table.hm{border-spacing:3px}
 </header>
 
 <main id="main"><p class="mut">Haushaltsbuch wird geladen …</p></main>
-<button id="fab" data-act="new-tx" aria-label="Neue Buchung">+</button>
+<button id="fab" data-act="fab" aria-label="Neue Buchung">+</button>
 
 
 
@@ -1199,7 +1271,7 @@ window.HHB={
 </script>
 <script>
 {
-const APP_VERSION='2.5 · 23.12.2026 19:14';
+const APP_VERSION='2.8 · 23.12.2026 20:10';
 const APP_BUILD=(m=>m?(+m[1]>1?+m[1]*1000:0)+ +m[2]:0)(APP_VERSION.match(/^(\d+)\.(\d+)/));const verStr=b=>b>=1000?`${Math.floor(b/1000)}.${b%1000}`:`1.${b}`;window.HHB_BUILD=APP_BUILD;
 const $=s=>document.querySelector(s);
 const main=$('#main'),dlg=$('#dlg');
@@ -1390,7 +1462,19 @@ function wireDateClear(root){root.querySelectorAll('input[type=date][data-clear]
  const sync=()=>w.classList.toggle('has',!!inp.value);sync();inp.addEventListener('input',sync);inp.addEventListener('change',sync);
  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();inp.value='';sync();inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))})})}
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&(n.matches?.('input[type=date][data-clear]')||n.querySelector?.('input[type=date][data-clear]')))wireDateClear(n.parentNode||n)}).observe(document.documentElement,{childList:true,subtree:true});
-function openDlg(html,wide){dlg.className=wide?'wide':'';dlg.innerHTML=html;if(!dlg.open)dlg.showModal();
+const isMob=()=>matchMedia('(max-width:760px)').matches;
+const MORE_V=['auswertung','darlehen','einstellungen','aufraeumen','pruefen'];
+const FABL={dokumente:'Neues Dokument',darlehen:'Neues Darlehen / Vertrag'};
+/* bottom sheet (phone) / small dialog (desktop): menus and pickers */
+function sheet(html,title){openDlg(`${title?`<h2>${esc(title)}</h2>`:''}<div class="shc">${html}</div>`,false,{sheet:true})}
+/* phone: full-screen dialog with a fixed bar "Abbrechen · Titel · Speichern" */
+function dlgBar(){if(dlg.classList.contains('sheet')||dlg.querySelector('.dlgbar'))return;const h=dlg.querySelector('h2');if(!h)return;
+ const acts=[...dlg.querySelectorAll('.acts')].pop(),pri=acts?[...acts.querySelectorAll('button.pri')].pop():null,save=pri&&pri.textContent.trim().length<=16&&!pri.closest('.attconf')?pri:null,cancel=acts?.querySelector('[data-act=close]');
+ const bar=document.createElement('div');bar.className='dlgbar';const L=document.createElement('button');L.type='button';L.className='btn ghost sm dbl';L.textContent=save?'Abbrechen':'Schließen';L.onclick=()=>cancel?cancel.click():closeDlg();
+ h.before(bar);bar.append(L,h);
+ if(save){const Rb=document.createElement('button');Rb.type='button';Rb.className='btn pri sm dbr';const sync=()=>{Rb.textContent=save.textContent.trim();Rb.disabled=save.disabled};sync();new MutationObserver(sync).observe(save,{attributes:true,childList:true,characterData:true,subtree:true});Rb.onclick=()=>save.click();bar.append(Rb);save.classList.add('m-dup')}else bar.append(document.createElement('span'));
+ cancel?.classList.add('m-dup');if(acts&&[...acts.children].every(c=>c.classList.contains('m-dup')||c.classList.contains('sp')))acts.classList.add('m-empty')}
+function openDlg(html,wide,opt={}){dlg.className=(wide?'wide':'')+(opt.sheet?' sheet':'');dlg.innerHTML=html;if(!dlg.open)dlg.showModal();if(isMob())dlgBar();
  /* don't start on the help button */
  if(document.activeElement?.classList?.contains('hlp'))document.activeElement.blur()}
 function closeDlg(){if(dlg.open)dlg.close();dlg.innerHTML=''}
@@ -1605,13 +1689,14 @@ function vBuchungen(){
  const per=f.per==='month'?mnav(ui.ym):f.per==='year'?ynav(ui.year):'';
  const nf=(f.att?1:0)+(f.amt?1:0)+(f.per!=='month'?1:0)+(f.acc?1:0)+(f.cat?1:0)+(f.mem?1:0)+(f.pr?1:0);
  return `<div class="top tb"><h2>Buchungen</h2>${per}</div>
- <div class="filters srow"><input type="search" id="f-q" data-f="q" placeholder="Suchen: Empfänger, Text, Betrag …" value="${esc(f.q)}"><button type="button" class="btn fbtn${nf?' act':''}" data-act="ftoggle" aria-expanded="${!!ui.fOpen}">Filter${nf?` · ${nf}`:''}</button></div>
+ <div class="filters srow"><input type="search" id="f-q" data-f="q" placeholder="Suchen: Empfänger, Text, Betrag …" value="${esc(f.q)}"><button type="button" class="btn fbtn${nf?' act':''}" data-act="ftoggle" aria-expanded="${!!ui.fOpen}">Filter${nf?` · ${nf}`:''}</button><button type="button" class="btn mm-only" data-act="mm" data-src=".acts2 .btn:not(.pri)" aria-label="Weitere Aktionen">⋯</button></div>
  <div class="filters fsel${ui.fOpen?' open':''}">
   <select id="f-per" data-f="per" aria-label="Zeitraum"><option value="month"${f.per==='month'?' selected':''}>Monat</option><option value="year"${f.per==='year'?' selected':''}>Jahr</option><option value="all"${f.per==='all'?' selected':''}>Alle</option><option value="range"${f.per==='range'?' selected':''}>Zeitraum …</option></select>${f.per==='range'?`<input type="date" id="f-from" data-clear data-f="from" aria-label="von" value="${esc(f.from||'')}"><input type="date" id="f-to" data-clear data-f="to" aria-label="bis" value="${esc(f.to||'')}">`:''}<select id="f-att" data-f="att" aria-label="Belege"><option value="">Belege: alle</option><option value="miss"${f.att==='miss'?' selected':''}>Beleg fehlt</option><option value="has"${f.att==='has'?' selected':''}>mit Beleg</option></select><input id="f-amt" data-f="amt" class="famt" placeholder="Betrag: >100 · 20-50" aria-label="Betrag" value="${esc(f.amt||'')}" autocomplete="off">
   <select id="f-acc" data-f="acc" aria-label="Konto"><option value="">Alle Konten</option>${accOpts(f.acc)}</select>
   <select id="f-cat" data-f="cat" aria-label="Kategorie">${catOpts(ui.book,f.cat,'Alle Kategorien').replace('<optgroup',`<option value="_none"${f.cat==='_none'?' selected':''}>Ohne Kategorie</option><option value="_tr"${f.cat==='_tr'?' selected':''}>Nur Umbuchungen</option><optgroup`)}</select>
   <select id="f-mem" data-f="mem" aria-label="Person">${memOpts(f.mem==='_none'?'':f.mem,'Alle Personen')}<option value="_none"${f.mem==='_none'?' selected':''}>Ohne Person</option></select>${projs(true).length?`<select id="f-pr" data-f="pr" aria-label="Projekt">${projOpts(f.pr==='_none'?'':f.pr||'','Alle Projekte')}<option value="_none"${f.pr==='_none'?' selected':''}>Ohne Projekt</option></select>`:''}
  </div>
+ ${nf&&!ui.fOpen?`<div class="fchips monly">${[f.per!=='month'?['per',{year:'Jahr',all:'Alle',range:'Zeitraum'}[f.per]]:null,f.acc?['acc',accName(f.acc)]:null,f.cat?['cat',f.cat==='_none'?'Ohne Kategorie':f.cat==='_tr'?'Umbuchungen':catName(f.cat)]:null,f.mem?['mem',f.mem==='_none'?'Ohne Person':memName(f.mem)]:null,f.pr?['pr',f.pr==='_none'?'Ohne Projekt':projName(f.pr)]:null,f.att?['att',f.att==='miss'?'Beleg fehlt':'mit Beleg']:null,f.amt?['amt','Betrag '+f.amt]:null].filter(Boolean).map(([k,l])=>`<button type="button" class="fchip" data-act="fclr" data-v="${k}">${esc(l)} <span aria-hidden="true">×</span></button>`).join('')}</div>`:''}
  ${ui.f.st?`<div class="banner"><span>Nur steuerlich relevant: <b>${esc(taxName(ui.f.st))}</b> ${ui.year}</span><button class="btn" data-act="st-clear">Filter aufheben</button></div>`:''}
  ${ui.f.fx?`<div class="banner"><span>Nur die regelmäßigen Zahlungen „<b>${esc(ui.f.fx)}</b>“</span><button class="btn" data-act="fx-clear">Filter aufheben</button></div>`:''}
  <div class="filters acts2"><button class="btn pri dk" data-act="new-tx">+ Buchung</button><button class="btn" data-act="new-tr">↔ Umbuchung</button><button class="btn" data-act="import">Import</button>${(()=>{const n=qaQueue().length;return n?`<button class="btn" data-act="qa">Schnell zuordnen <span class="badge">${n}</span></button>`:''})()}<button class="btn" data-act="nav" data-v="aufraeumen">Aufräumen</button><button class="btn dk" data-act="xlsx">Excel-Export</button></div>
@@ -1849,11 +1934,25 @@ function vBudgetTable(tog,copyBan=''){
   return {h:h+`<tr class="tot"><td>Summe ${label}</td><td></td>${tv.map(x=>`<td>${x?n0b(x):'·'}</td>`).join('')}<td class="tt">${eur0(vsum(tv))}</td><td class="mut">${eur0(k==='in'?vsum(M.ti):vsum(M.to))}</td><td></td></tr>`,tv}};
  const n0b=v=>eur0(v).replace(/\s*€/,'');
  const I=block('in','Einnahmen'),O=block('out','Ausgaben'),res=I.tv.map((x,i)=>x-O.tv[i]);
+ /* phone: one month to edit, plan year, actual year; tap the name = all 12 months */
+ const pmi=Math.max(0,Math.min(11,ui.ptM??(curM<12||y===+today().slice(0,4)?curM-1:0)));
+ const mrowB=(id,name,lvl,col,hasKids,mem,mname)=>{const v=famVec(b,id,mem||undefined),t=vsum(v),k=esc(id)+(mem?'~'+esc(mem):'');
+  let dv=null;if(!mem&&!t){const kidsSum=hasKids?kidsOf(id).reduce((a,[q])=>a+vsum(famVec(b,q))+vsum(memVec(b,q)),0):0,mv=memVec(b,id);if(hasKids&&kidsSum){dv=Array(12).fill(0);for(const [q] of kidsOf(id)){const f=famVec(b,q),u=vsum(f)?f:memVec(b,q);u.forEach((x,i)=>dv[i]+=x)}}else if(!hasKids&&vsum(mv))dv=mv}
+  return `<tr class="${lvl||mem?'kid':''}"><td data-act="ptm-row" data-id="${esc(id)}"${mem?` data-mem="${esc(mem)}"`:''} data-n="${esc(mname||name)}">${!lvl&&!mem?`<i class="dot" style="background:${col}"></i>`:''}${esc(mem?mname:name)}</td><td><input id="pm-${k}" data-pc="${esc(id)}"${mem?` data-pm="${esc(mem)}"`:''} data-m="${pmi}" inputmode="decimal" value="${dv?'':fIn(v[pmi])}"${dv&&dv[pmi]?` placeholder="${fIn(dv[pmi])}"`:''} aria-label="${esc(name)} ${MONL[pmi]}"></td><td>${t?eur0(t):dv?`<span class="mut">${eur0(vsum(dv))}</span>`:'–'}</td><td class="mut">${mem?'':ist[id]?eur0(ist[id]):'–'}</td></tr>`};
+ const mBlock=(k,label)=>{let h=`<tr class="grp"><td colspan="4">${label}</td></tr>`;const pm=ui.ptPm||'some';
+  for(const [id,c] of tops(b,k)){const ch=kidsOf(id);h+=mrowB(id,c.name,0,catColor(id),ch.length>0);
+   const pers=cid=>mems().filter(([m])=>pm!=='off'&&(vsum(famVec(b,cid,m))||pm==='all')).map(([m,x])=>mrowB(cid,catName(cid),1,'',false,m,x.name)).join('');
+   if(!ch.length)h+=pers(id);if(deep)for(const [cid,cc] of ch){h+=mrowB(cid,cc.name,1,catColor(cid),false);h+=pers(cid)}}
+  return h};
+ const mBud=`<div class="monly"><div class="mmon"><button type="button" data-act="ptm-m" data-n="-1" aria-label="Vormonat">‹</button><b>${MONL[pmi]} ${y}</b><button type="button" data-act="ptm-m" data-n="1" aria-label="Nächster Monat">›</button></div>
+  <table class="mtbl"><thead><tr><th>Kategorie</th><th>Plan ${MON[pmi]}</th><th>Plan Jahr</th><th>Ist ${y}</th></tr></thead><tbody>${mBlock('in','Einnahmen')}${mBlock('out','Ausgaben')}
+  <tr class="res"><td>Geplantes Ergebnis</td><td class="${res[pmi]<0?'neg':'pos'}">${n0b(res[pmi])}</td><td class="${vsum(res)<0?'neg':'pos'}">${eur0(vsum(res))}</td><td class="mut">${eur0(vsum(M.ti)-vsum(M.to))}</td></tr></tbody></table>
+  <p class="mut note2">Betrag für ${MONL[pmi]} eintippen – gespeichert wird beim Verlassen des Feldes. Kategorie antippen zeigt alle 12 Monate zum Bearbeiten. Notizen und die ganze Tabelle gibt es im Querformat oder am Computer.</p></div>`;
  return `<div class="top"><h2>Budget ${y} · ${BOOKS[b]}</h2><div class="mnav"><button data-act="pt-yr" data-n="-1" aria-label="Vorjahr">‹</button><b>${y}</b><button data-act="pt-yr" data-n="1" aria-label="Nächstes Jahr">›</button></div></div>${tog}${copyBan}
  <div class="filters"><button class="btn" data-act="bud-ist" data-y="${y}" title="Die echten Einnahmen und Ausgaben eines Jahres als Budget eintragen">Aus Ist übernehmen …</button><div class="segc"><button data-act="bud-deep" data-v="0" aria-pressed="${!deep}">Oberkategorien</button><button data-act="bud-deep" data-v="1" aria-pressed="${deep}">mit Unterkategorien</button></div><div class="segc" role="group" aria-label="Personen"><span class="segl">Personen</span>${[['off','aus'],['some','vorhandene'],['all','alle']].map(([k,l])=>`<button data-act="pt-pm" data-v="${k}" aria-pressed="${(ui.ptPm||'some')===k}">${l}</button>`).join('')}</div>${info('i-persbud')}</div>
- <div class="card tblc">${ptBar()}<div class="scroll"><table class="hm ptab"><thead><tr><th>Kategorie</th><th>je Monat</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>Plan Jahr</th><th>Ist ${y}</th><th>Ist Ø</th></tr></thead><tbody>
+ <div class="card tblc">${mBud}<div class="donly">${ptBar()}<div class="scroll"><table class="hm ptab"><thead><tr><th>Kategorie</th><th>je Monat</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>Plan Jahr</th><th>Ist ${y}</th><th>Ist Ø</th></tr></thead><tbody>
  ${I.h}${O.h}<tr class="res"><td>Geplantes Ergebnis</td><td></td>${res.map(x=>`<td class="${x<0?'neg':'pos'}">${x?n0b(x):'·'}</td>`).join('')}<td class="tt ${vsum(res)<0?'neg':'pos'}">${eur0(vsum(res))}</td><td class="mut">${eur0(vsum(M.ti)-vsum(M.to))}</td><td></td></tr></tbody></table></div>
- <p class="mut note2">Beträge eintippen – gespeichert wird beim Verlassen des Feldes. „Ist“ = echte Beträge ${y}${curM<12?` bis ${MON[curM-1]} (Ø über ${curM} Monate)`:''}. Felder mit <span class="hasn-demo"></span> haben eine Notiz. ${info('i-pnote')} ${info('i-rahmen')} Rahmen und „davon“</p></div>`;
+ <p class="mut note2">Beträge eintippen – gespeichert wird beim Verlassen des Feldes. „Ist“ = echte Beträge ${y}${curM<12?` bis ${MON[curM-1]} (Ø über ${curM} Monate)`:''}. Felder mit <span class="hasn-demo"></span> haben eine Notiz. ${info('i-pnote')} ${info('i-rahmen')} Rahmen und „davon“</p></div></div>`;
 }
 
 function planVec(b,cat,mem,y){
@@ -1976,14 +2075,28 @@ function vAuswertung(){
    ${open?`<div class="cr-d">${r.kids.length?`<div class="subs">${r.kids.filter(k=>nz(s(k.v))).sort((a,b)=>s(b.v)-s(a.v)).map(k=>`<span class="mem" style="--c:${col}">${esc(k.name)} <b>${eur0(s(k.v))}</b></span>`).join('')}</div>`:''}<div class="mgrid">${r.v.map((v,i)=>`<button type="button" class="mc${nz(v)?'':' z'}" data-act="drill" data-cat="${esc(r.id)}" data-m="${i}"><small>${MON[i]}</small><b>${nz(v)?eur0(v):'–'}</b></button>`).join('')}</div>${r.subs.length?`<div class="subs">${r.subs.map(x=>`<span class="mem" style="--c:${okColor(S.members[x.mem]?.color)}">${esc(x.name)} <b>${eur0(s(x.v))}</b></span>`).join('')}</div>`:''}</div>`:''}</div>`}).join('');
  };
  const graf=`${chart}${wealthChart(+y)}<div class="grid2 rep"><div class="card"><h3>Ausgaben <small>${eur0(tOut)}</small></h3>${catList(M.outs,false)}</div><div class="card"><h3>Einnahmen <small>${eur0(tIn)}</small></h3>${catList(M.ins,true)}</div></div>`;
+ /* ---- phone: month picker, columns month / Jan–month / plan; tap a row = its 12 months ---- */
+ const mi=Math.max(0,Math.min(11,ui.repM??(y<cy?11:y>cy?0:cm-1)));S._mr={};let mk=0;
+ const ytd=v=>v.slice(0,mi+1).reduce((a,x)=>a+x,0);
+ const mrow=(name,v,pv,inc,cls,col,cat)=>{const k='r'+(mk++);S._mr[k]={name,v,pv,cat};const t=ytd(v),p=pv&&pv.some(nz)?ytd(pv):null,good=p==null?null:(inc?t-p:p-t)>=-0.5;
+  return `<tr class="${cls||''}" data-act="mrow" data-k="${k}"><td>${col?`<i class="dot" style="background:${col}"></i>`:''}${esc(name)}</td><td>${nz(v[mi])?n0(v[mi]):'·'}</td><td>${nz(t)?n0(t):'·'}</td>${hasPlan?`<td class="${p==null?'mut':good?'pos':'neg'}">${p==null?'–':n0(p)}</td>`:''}</tr>`};
+ const mrows=(rows,inc)=>rows.map(r=>mrow(r.name,r.v,r.pv,inc,deep&&r.kids.length?'par':'',colOf(r),r.id)+(deep&&r.kids.length?r.kids.filter(k=>k.v.some(nz)||(k.pv||[]).some(nz)).map(k=>mrow(k.name,k.v,k.pv,inc,'kid','',k.direct?null:k.id)).join(''):'')).join('');
+ const nc=hasPlan?4:3;
+ const mTbl=`<div class="card monly mrep"><div class="mmon"><button type="button" data-act="rep-m" data-n="-1" aria-label="Vormonat">‹</button><b>${MONL[mi]} ${y}</b><button type="button" data-act="rep-m" data-n="1" aria-label="Nächster Monat">›</button></div>
+  <table class="mtbl"><thead><tr><th>Kategorie</th><th>${MON[mi]}</th><th>${mi?`Jan–${MON[mi]}`:'Jan'}</th>${hasPlan?`<th>Plan bis ${MON[mi]}</th>`:''}</tr></thead><tbody>
+  <tr class="grp"><td colspan="${nc}">Einnahmen</td></tr>${mrows(M.ins,true)}${mrow('Summe Einnahmen',M.ti,PVi,true,'tot')}
+  <tr class="grp"><td colspan="${nc}">Ausgaben</td></tr>${mrows(M.outs,false)}${mrow(M.projs.length?'Laufende Ausgaben':'Summe Ausgaben',M.to,PVo,false,'tot')}
+  ${M.projs.length?`<tr class="grp"><td colspan="${nc}">Projekte &amp; Sonderausgaben</td></tr>${M.projs.map(r=>mrow('▣ '+r.name,r.v,null,false,'',r.color)).join('')}${mrow('Summe Projekte',M.tp,null,false,'tot')}`:''}
+  ${mrow((ytd(M.res)>=0?'Überschuss':'Fehlbetrag')+(M.projs.length?' inkl. Projekte':''),M.res,M.projs.length?null:PVi.map((x,i)=>x-PVo[i]),true,'res')}</tbody></table>
+  <p class="mut note2">Zeile antippen zeigt alle 12 Monate${hasPlan?' mit Plan':''}. ${hasPlan?'Plan grün = im Plan, rot = darüber. ':''}Die ganze Tabelle gibt es im Querformat oder am Computer.</p></div>`;
  /* print header: what is shown, with the active filters */
  const VT={eur:'Einnahmen-Überschuss-Rechnung',plan:'Plan / Ist',grafik:'Monatsverlauf und Vermögen',steuer:b==='gew'?'Einnahmen-Überschuss-Rechnung (Anlage EÜR)':'Steuer-Merkliste'}[view]||'Bericht';
  const pf=[deep?'mit Unterkategorien':'nur Oberkategorien',ui.repMem?'Person: '+memName(ui.repMem):'alle Personen',...(view==='eur'?[sep?'Projekte getrennt':(anyProj?'Projekte in den Kategorien':''),showPl?'mit Plan und Abweichung':'',showPv?'mit Vorjahr':'',ui.repSplit&&!ui.repMem?'nach Personen aufgeteilt':'']:[])].filter(Boolean);
  const prh=`<div class="prhead"><div><b>${esc(VT)} ${y}</b><span>${esc(S.settings?.appName||'Haushaltsbuch')} · ${BOOKS[b]}</span></div><small>${esc(pf.join(' · '))}${mcount&&mcount<12&&view!=='steuer'?` · Stand ${esc(dShort(today()))}, Monate ab ${MON[mcount]} noch offen`:''} · gedruckt am ${esc(dShort(today()))}</small></div>`;
  return `${prh}<div class="top"><h2>Bericht ${BOOKS[b]}</h2>${ynav(y)}</div>
  <div class="kpis slim"><div class="kpi"><span>Einnahmen ${y}</span><b class="pos">${eur0(tIn)}</b></div><div class="kpi"><span>Ausgaben ${y}</span><b class="neg">${eur0(tOut)}</b>${sep&&nz(tPrj)?`<small>davon Projekte ${eur0(tPrj)}</small>`:''}</div><div class="kpi hero"><span>${res>=0?'Überschuss':'Fehlbetrag'}</span><b>${eur0(res)}</b></div><div class="kpi"><span>${b==='gew'?'Gewinnmarge':'Sparquote'}</span><b>${tIn>0?Math.round(rate*100)+' %':'–'}</b>${sep&&nz(tPrj)&&tIn>0?`<small>ohne Projekte ${Math.round((tIn-tRun)/tIn*100)} %</small>`:''}</div></div>
- <div class="filters rfil"><div class="segc"><button data-act="rep-view" data-v="eur" aria-pressed="${view==='eur'}">EÜR</button><button data-act="rep-view" data-v="plan" aria-pressed="${view==='plan'}">Plan / Ist</button><button data-act="rep-view" data-v="grafik" aria-pressed="${view==='grafik'}">Grafik</button><button data-act="rep-view" data-v="steuer" aria-pressed="${view==='steuer'}">Steuer</button></div><div class="segc" title="Berichtstiefe"><button data-act="rep-depth" data-v="ober" aria-pressed="${!deep}">Oberkategorien</button><button data-act="rep-depth" data-v="alle" aria-pressed="${deep}">mit Unterkategorien</button></div><select id="f-rm" data-rm="1" aria-label="Person">${memOpts(ui.repMem,'Alle Personen')}</select>${anyProj?`<label class="chk btn" title="Projektbuchungen nicht in ihrer Kategorie, sondern in einem eigenen Block zeigen"><input type="checkbox" id="f-pj" data-pj="1"${ui.repProj!==false?' checked':''}> Projekte getrennt</label>${info('i-projtrenn')}`:''}${view==='eur'&&hasPlan?`<label class="chk btn"><input type="checkbox" id="f-pl" data-pl="1"${ui.repPlan?' checked':''}> Plan zeigen</label>${info('i-plan')}`:''}${view==='eur'?`<label class="chk btn"><input type="checkbox" id="f-pv" data-pv="1"${ui.repPrev?' checked':''}> Vorjahr</label>`:''}${view==='eur'&&!ui.repMem?`<label class="chk btn"><input type="checkbox" id="f-split" data-split="1"${ui.repSplit?' checked':''}> nach Personen</label>`:''}<button class="btn" data-act="xlsx">Excel</button><button class="btn" data-act="print" title="Drucken oder als PDF speichern – so wie gerade gefiltert">Drucken / PDF</button></div>
- ${ui.repPrev&&view==='eur'&&!hasPrevY?`<div class="banner"><span>Für <b>${y-1}</b> gibt es keine Buchungen – die Vorjahreszeilen erscheinen, sobald Daten aus ${y-1} da sind (z. B. über den finanzblick- oder Kontoauszug-Import).</span></div>`:''}${view==='steuer'?vSteuer(+y):view==='plan'?plan:view==='grafik'?graf:eurTbl}${view==='eur'&&!sep?pjCard:''}
+ <div class="filters rfil${ui.rfOpen?' open':''}"><div class="segc rview"><button data-act="rep-view" data-v="eur" aria-pressed="${view==='eur'}">EÜR</button><button data-act="rep-view" data-v="plan" aria-pressed="${view==='plan'}">Plan / Ist</button><button data-act="rep-view" data-v="grafik" aria-pressed="${view==='grafik'}">Grafik</button><button data-act="rep-view" data-v="steuer" aria-pressed="${view==='steuer'}">Steuer</button></div><div class="segc" title="Berichtstiefe"><button data-act="rep-depth" data-v="ober" aria-pressed="${!deep}">Oberkategorien</button><button data-act="rep-depth" data-v="alle" aria-pressed="${deep}">mit Unterkategorien</button></div><select id="f-rm" data-rm="1" aria-label="Person">${memOpts(ui.repMem,'Alle Personen')}</select>${anyProj?`<label class="chk btn" title="Projektbuchungen nicht in ihrer Kategorie, sondern in einem eigenen Block zeigen"><input type="checkbox" id="f-pj" data-pj="1"${ui.repProj!==false?' checked':''}> Projekte getrennt</label>${info('i-projtrenn')}`:''}${view==='eur'&&hasPlan?`<label class="chk btn"><input type="checkbox" id="f-pl" data-pl="1"${ui.repPlan?' checked':''}> Plan zeigen</label>${info('i-plan')}`:''}${view==='eur'?`<label class="chk btn"><input type="checkbox" id="f-pv" data-pv="1"${ui.repPrev?' checked':''}> Vorjahr</label>`:''}${view==='eur'&&!ui.repMem?`<label class="chk btn"><input type="checkbox" id="f-split" data-split="1"${ui.repSplit?' checked':''}> nach Personen</label>`:''}<button class="btn" data-act="xlsx">Excel</button><button class="btn" data-act="print" title="Drucken oder als PDF speichern – so wie gerade gefiltert">Drucken / PDF</button><button type="button" class="btn mm-only ropt" data-act="rfil-tg" aria-expanded="${!!ui.rfOpen}">${ui.rfOpen?'Weniger':'Optionen'}</button></div>
+ ${ui.repPrev&&view==='eur'&&!hasPrevY?`<div class="banner"><span>Für <b>${y-1}</b> gibt es keine Buchungen – die Vorjahreszeilen erscheinen, sobald Daten aus ${y-1} da sind (z. B. über den finanzblick- oder Kontoauszug-Import).</span></div>`:''}${view==='steuer'?vSteuer(+y):view==='plan'?`<div class="donly">${plan}</div>${mTbl}`:view==='grafik'?graf:`<div class="donly">${eurTbl}</div>${mTbl}`}${view==='eur'&&!sep?pjCard:''}
  <p class="mut note2">Umbuchungen zwischen eigenen Konten zählen nicht.</p>`;
 }
 
@@ -2191,7 +2304,8 @@ function vEinstellungen(){
 
 function render(){
  document.querySelectorAll('#books button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===ui.book));
- document.querySelectorAll('#tabs button').forEach(x=>x.dataset.v===ui.view?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+ document.querySelectorAll('#tabs button').forEach(x=>(x.dataset.v===ui.view||x.dataset.v==='_more'&&MORE_V.includes(ui.view))?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+ main.dataset.view=ui.view;{const f=$('#fab'),l=FABL[ui.view]||'Neue Buchung';if(f){f.setAttribute('aria-label',l);f.title=l}}
  $('#sync').className=S.status==='ok'?'ok':S.status==='err'?'err':'';
  $('#sync').title=S.status==='ok'?'Gespeichert & synchron':S.status==='err'?'Speicher nicht erreichbar':'Lade …';
  if(S.status==='nodb'){main.innerHTML=`<div class="empty"><h3 style="margin-bottom:8px">Speicher nicht verfügbar</h3>Bitte die Seite neu laden.</div>`;return}
@@ -2405,7 +2519,7 @@ function helpShow(k,q=''){
  const qi=hdlg.querySelector('#h-q');if(qi){qi.oninput=()=>{const v=qi.value,p=qi.selectionStart;helpShow('index',v);const n=hdlg.querySelector('#h-q');n.focus();n.setSelectionRange(p,p)};if(!q)qi.focus()}
  hdlg.scrollTop=0;
 }
-const noInfo=()=>{try{return localStorage.getItem('hhb-noinfo')==='1'}catch(e){return false}};
+const noInfo=()=>{try{const v=localStorage.getItem('hhb-noinfo');return v==null?matchMedia('(max-width:760px)').matches:v==='1'}catch(e){return false}};
 const applyInfo=()=>document.body.classList.toggle('noinfo',noInfo());
 
 /* ---------- transaction dialog ---------- */
@@ -2439,7 +2553,7 @@ function txDlg(id,type){
  let NB=!!(isSplit?G0[0].nb:t?.nb),LATER=false,MPS=[...((isSplit?G0[0].mp:t?.mp)||[])];
  const attConfirm=rq=>{dlg.querySelector('.attconf')?.remove();const box=document.createElement('div');box.className='attconf';box.setAttribute('role','alertdialog');box.setAttribute('aria-label','Beleg fehlt');
   box.innerHTML=`<p><b>📎 Beleg für ${esc(rqNames(rq))} fehlt</b><small>Jetzt anhängen, später nachreichen (erscheint unter „Belege fehlen“) oder als nicht nötig markieren.</small></p><div><button type="button" class="btn pri" data-c="now">Beleg jetzt hinzufügen</button><button type="button" class="btn" data-c="later">Später</button><button type="button" class="btn ghost" data-c="nb">Nicht nötig</button><button type="button" class="btn ghost" data-c="back">Zurück</button></div>`;
-  const acts=dlg.querySelector('#tf .acts');acts.prepend(box);$('#tf').classList.add('confirming');box.querySelector('[data-c=now]').focus();
+  const acts=dlg.querySelector('#tf .acts');acts.classList.remove('m-empty');acts.prepend(box);box.scrollIntoView({block:'nearest'});$('#tf').classList.add('confirming');box.querySelector('[data-c=now]').focus();
   box.onclick=e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(!c)return;box.remove();$('#tf').classList.remove('confirming');if(c==='back')return;
    if(c==='now'){$('#tf-attw').scrollIntoView({block:'center',behavior:'smooth'});const f=$('#tf-attf');if(f)f.click();else $('#tf-attl')?.focus()}
    else{if(c==='later')LATER=true;else{NB=true;attDraw()}$('#tf').requestSubmit()}}};
@@ -2585,6 +2699,7 @@ async function imagesToPdf(files){await loadPdfLib();const {PDFDocument}=PDFLib,
 const docIc=(id,fl)=>!fl.length?'<span class="doc-ic" aria-hidden="true">📝</span>':fl.length===1?`<a class="doc-ic open" href="${esc(fl[0].u)}" target="_blank" rel="noopener" title="${esc(fl[0].n)} öffnen" aria-label="${esc(fl[0].n)} öffnen" onclick="event.stopPropagation()">${fileIcon(fl[0].n)}</a>`:`<button type="button" class="doc-ic open" data-act="doc-files" data-id="${esc(id)}" title="${fl.length} Dateien – auswählen" aria-label="${fl.length} Dateien öffnen">🗂</button>`;
 const attIc=t=>t.att.length===1?`<a class="doc-ic open" href="${esc(t.att[0].u)}" target="_blank" rel="noopener" title="${esc(t.att[0].n)} öffnen" aria-label="Beleg öffnen" onclick="event.stopPropagation()">📎</a>`:`<button type="button" class="doc-ic open" data-act="att-files" data-id="${esc(t.id)}" title="${t.att.length} Belege – auswählen" aria-label="Belege öffnen">📎</button>`;
 function filesDlg(title,fl){openDlg(`<h2>${esc(title)}</h2><div class="fl-list">${fl.map(f=>`<a class="fl-r" href="${esc(f.u)}" target="_blank" rel="noopener"><span>${fileIcon(f.n)}</span>${esc(f.n)}</a>`).join('')}</div><div class="acts"><span class="sp"></span><button type="button" class="btn ghost" data-act="close">Schließen</button></div>`)}
+const fpath=f=>{if(!f)return 'ohne Ordner';const i=f.lastIndexOf('/'),j=f.split('/').length>2?f.lastIndexOf('/',i-1):i;return i<0?esc(f):`<span class="fp-pre">${esc(f.slice(0,j+1))}</span>${esc(f.slice(j+1))}`};
 const fileIcon=n=>/\.pdf$/i.test(n)?'📄':/\.(jpe?g|png|gif|webp|heic)$/i.test(n)?'🖼':'🔗';
 const safeName=s=>String(s||'Dokument').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w .()-]+/g,'').trim().replace(/\s+/g,'_').slice(0,60)||'Dokument';
 
@@ -2612,15 +2727,17 @@ function vDokumente(){
   <button type="button" class="dmng" data-act="set-go" data-v="ablage">⚙ Ordner verwalten</button>
   ${nOld?`<button type="button" data-act="doc-f" data-v="_old" aria-pressed="${cur==='_old'}">Aufbewahrung abgelaufen<small>${nOld}</small></button>`:''}</nav>`;
  const years=[...new Set(Object.values(D).map(d=>String(d.d||'').slice(0,4)).filter(Boolean))].sort().reverse();
- const row=([id,d])=>{const x=docDue(d),fl=d.files||[];return `<div class="docr" data-act="doc-open" data-id="${esc(id)}">${MP?`<button type="button" class="btn ghost sm mprm" data-act="mp-rm" data-id="${esc(id)}" title="Aus der Mappe nehmen (Dokument bleibt)" aria-label="Aus der Mappe nehmen">×</button>`:''}${docIc(id,fl)}<div class="doc-m"><b>${esc(d.t||'Ohne Titel')}</b><small>${esc(d.f||'ohne Ordner')}${d.d?' · '+esc(dShort(d.d)):''}${(d.m||[]).length?' · '+d.m.map(m=>esc(memName(m))).join(', '):''}${fl.length>1?` · ${fl.length} Dateien`:''}${(d.links?.tx||[]).length?` · 🔗 ${d.links.tx.length} Buchung${d.links.tx.length>1?'en':''}`:''}</small></div>
+ const row=([id,d])=>{const x=docDue(d),fl=d.files||[];return `<div class="docr" data-act="doc-open" data-id="${esc(id)}">${MP?`<button type="button" class="btn ghost sm mprm" data-act="mp-rm" data-id="${esc(id)}" title="Aus der Mappe nehmen (Dokument bleibt)" aria-label="Aus der Mappe nehmen">×</button>`:''}${docIc(id,fl)}<div class="doc-m"><b>${esc(d.t||'Ohne Titel')}</b><small>${fpath(d.f)}${d.d?' · '+esc(dShort(d.d)):''}${(d.m||[]).length?' · '+d.m.map(m=>esc(memName(m))).join(', '):''}${fl.length>1?` · ${fl.length} Dateien`:''}${(d.links?.tx||[]).length?` · 🔗 ${d.links.tx.length} Buchung${d.links.tx.length>1?'en':''}`:''}</small></div>
   ${x!=null?`<span class="dbadge ${x<0?'over':x<=14?'soon':''}">${x<0?'überfällig':x<1?'heute':`in ${Math.ceil(x)} T.`} · ${esc(dueName(d.dueK))} ${esc(dShort(d.due))}</span>`:d.due&&d.dueDone?`<span class="dbadge done">✓ ${esc(dueName(d.dueK))}</span>`:''}</div>`};
  const body=cur==='_belege'?(()=>{const by={};for(const t of belegTx.filter(t=>!q||((t.p||'')+' '+(t.t||'')+' '+t.att.map(a=>a.n).join(' ')).toLowerCase().includes(q)))(by[t.d.slice(0,4)]??=[]).push(t);
    return Object.keys(by).sort().reverse().map(y=>`<h3 class="doch">${y}</h3>${by[y].sort((a,b)=>b.d.localeCompare(a.d)).map(t=>`<div class="docr" data-act="tx" data-id="${esc(t.id)}">${attIc(t)}<div class="doc-m"><b>${esc(t.p||cleanText(t.t||'').slice(0,50))}</b><small>${esc(dShort(t.d))} · ${esc(catName(t.cat))} · ${t.att.map(a=>`<a href="${esc(a.u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(a.n)}</a>`).join(', ')}</small></div><b class="amt ${t.a<0?'neg':'pos'}">${eur(t.a)}</b></div>`).join('')}`).join('')||'<div class="empty">Noch keine Belege an Buchungen.</div>'})()
   :MP&&!L.length&&txInMp(MP).length?'<p class="mut" style="font-size:13.5px;padding:8px 0">Keine Dokumente aus der Ablage – nur Belege aus Buchungen (unten).</p>':L.length?L.map(row).join(''):MP?`<div class="empty">Diese Mappe ist noch leer.<br><button class="btn pri" data-act="mp-add" data-id="${esc(MP)}">＋ Dokumente hinzufügen</button></div>`:`<div class="empty">${q||fy||fm?'Nichts gefunden.':cur?'In diesem Ordner liegt noch nichts.':'Noch keine Dokumente abgelegt.'}<br><button class="btn pri" data-act="doc-new" data-v="${esc(cur.startsWith('_')?'':cur)}">＋ Dokument ablegen</button></div>`;
  const title=MP?'Dokumente in der Mappe':cur===''?'Alle Dokumente':cur==='_new'?'Zuletzt abgelegt':cur==='_due'?'Fristen':cur==='_old'?'Aufbewahrung abgelaufen':cur==='_belege'?'Belege aus Buchungen':cur;
- return `<div class="top"><h2>Dokumente</h2><button class="btn" data-act="pack">Unterlagen-Pakete</button><button class="btn pri" data-act="doc-new" data-v="${esc(cur.startsWith('_')?'':cur)}"${MP?` data-mp="${esc(MP)}"`:''}>＋ Dokument</button></div>
+ S._docnav=nav;
+ return `<div class="top"><h2>Dokumente</h2><button class="btn mm-only" data-act="mm" data-src="[data-act=pack],.docnav [data-act=mp-new],.docnav .dmng[data-act=set-go],[data-act=doc-mk]" aria-label="Weitere Aktionen">⋯</button><button class="btn donly-i" data-act="pack">Unterlagen-Pakete</button><button class="btn pri donly-i" data-act="doc-new" data-v="${esc(cur.startsWith('_')?'':cur)}"${MP?` data-mp="${esc(MP)}"`:''}>＋ Dokument</button></div>
  ${up?'':`<div class="banner"><span>In dieser Version lassen sich nur <b>Links</b> ablegen. Dateien hochladen geht in der OneDrive-Version (GitHub Pages).</span></div>`}
  <div class="setwrap">${nav}<div>
+  <button type="button" class="btn docpick monly" data-act="docpick"><span>📁 ${esc(title)}</span><span aria-hidden="true">▾</span></button>
   <div class="filters"><input id="doc-q" type="search" placeholder="Suchen: Titel, Ordner, Person, Notiz …" value="${esc(ui.docQ||'')}" autocomplete="off"><select data-act-change="doc-y" id="doc-y"><option value="">alle Jahre</option>${years.map(y=>`<option${y===fy?' selected':''}>${y}</option>`).join('')}</select><select id="doc-m"><option value="">alle Personen</option>${mems().map(([mid,m])=>`<option value="${esc(mid)}"${mid===fm?' selected':''}>${esc(m.name)}</option>`).join('')}</select>${info('dokumente')}</div>
   ${MP?mpHead(MP,M,L):''}<section class="card docc"><h3 class="doch top">${esc(title)}${MP?` <button type="button" class="btn ghost sm" data-act="mp-add" data-id="${esc(MP)}">＋ Dokumente hinzufügen</button>`:''}${cur&&!cur.startsWith('_')?` <button type="button" class="btn ghost sm" data-act="doc-new" data-v="${esc(cur)}">＋ hier ablegen</button>`:''}</h3>${body}</section>
   ${MP&&txInMp(MP).length?`<section class="card docc"><h3 class="doch top">Belege aus Buchungen</h3>${txInMp(MP).map(t=>`<div class="docr" data-act="tx" data-id="${esc(t.id)}">${attIc(t)}<div class="doc-m"><b>${esc(t.p||cleanText(t.t||'').slice(0,50))}</b><small>${esc(dShort(t.d))} · ${esc(catName(t.cat))} · ${t.att.map(a=>`<a href="${esc(a.u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(a.n)}</a>`).join(', ')}</small></div><b class="amt ${t.a<0?'neg':'pos'}">${eur(t.a)}</b><button type="button" class="btn ghost sm mprm" data-act="mp-rmtx" data-id="${esc(t.id)}" title="Aus der Mappe nehmen (Beleg bleibt an der Buchung)" aria-label="Aus der Mappe nehmen">×</button></div>`).join('')}</section>`:''}
@@ -3764,6 +3881,19 @@ const A={
  'proj-show':el=>{ui.f={q:'',acc:'',cat:'',mem:'',pr:el.dataset.id,per:'all'};go('buchungen')},
  'mem-new':()=>memDlg(),'mem-edit':el=>memDlg(el.dataset.id),'rule-new':()=>ruleDlg(),'rule-edit':el=>ruleDlg(el.dataset.id),
  'loan-new':()=>loanDlg(),'help':el=>helpShow(el.dataset.v),'print':()=>{document.body.classList.add('printing');document.body.classList.toggle('prl',(document.querySelector('main table.hm thead tr')?.children.length||0)>16);setTimeout(()=>{try{window.print()}catch(e){toast('Drucken ist hier nicht möglich – bitte die App im Browser öffnen')}document.body.classList.remove('printing')},60)},'qa':()=>qaOpen(),'docs-due':()=>{ui.docF='_due';go('dokumente')},'doc-files':el=>{const d=S.docs?.[el.dataset.id];if(d)filesDlg(d.t,d.files||[])},'att-files':el=>{const t=txAll.find(x=>x.id===el.dataset.id);if(t)filesDlg(`Belege ${dShort(t.d)} ${t.p||''}`,t.att||[])},
+ 'ptm-m':el=>{const y=+ui.ym.slice(0,4),cm=+today().slice(5,7),cur=ui.ptM??(y===+today().slice(0,4)?cm-1:0),n=cur+(+el.dataset.n);if(n<0||n>11)return;ui.ptM=n;render()},
+ 'ptm-row':el=>{const id=el.dataset.id,mem=el.dataset.mem||'',v=famVec(ui.book,id,mem||undefined),k=esc(id)+(mem?'~'+esc(mem):'');
+  sheet(`<div data-keep><table class="mtbl mlist"><tbody>${v.map((x,i)=>`<tr><td>${MONL[i]}</td><td><input id="ps-${k}-${i}" data-pc="${esc(id)}"${mem?` data-pm="${esc(mem)}"`:''} data-m="${i}" inputmode="decimal" value="${fIn(x)}" aria-label="${MONL[i]}"></td></tr>`).join('')}</tbody></table><p class="mut" style="font-size:13px">Gespeichert wird beim Verlassen eines Feldes. Leer oder 0 = kein Budget in diesem Monat.</p></div>`,el.dataset.n+' · Plan '+ui.ym.slice(0,4))},
+ 'rfil-tg':()=>{ui.rfOpen=!ui.rfOpen;render()},
+ 'rep-m':el=>{const cy=+today().slice(0,4),cm=+today().slice(5,7),y=ui.year,cur=ui.repM??(y<cy?11:y>cy?0:cm-1),n=cur+(+el.dataset.n);if(n<0||n>11)return;ui.repM=n;render()},
+ 'mrow':el=>{const r=S._mr?.[el.dataset.k];if(!r)return;const hp=r.pv&&r.pv.some(x=>Math.abs(x)>=0.005),n0=v=>Math.abs(v)<0.005?'·':eur0(v);
+  sheet(`<table class="mtbl mlist"><thead><tr><th>Monat</th><th>Ist</th>${hp?'<th>Plan</th>':''}</tr></thead><tbody>${r.v.map((v,i)=>`<tr${r.cat?` data-act="drill" data-cat="${esc(r.cat)}" data-m="${i}"`:''}><td>${MONL[i]}</td><td>${n0(v)}</td>${hp?`<td class="mut">${n0(r.pv[i])}</td>`:''}</tr>`).join('')}<tr class="tot"><td>Summe</td><td>${eur0(r.v.reduce((a,x)=>a+x,0))}</td>${hp?`<td class="mut">${eur0(r.pv.reduce((a,x)=>a+x,0))}</td>`:''}</tr></tbody></table>${r.cat?'<p class="mut" style="font-size:13px">Monat antippen zeigt die Buchungen.</p>':''}`,r.name)},
+ 'fclr':el=>{const k=el.dataset.v;ui.f[k]=k==='per'?'month':'';ui.limit=200;render()},
+ 'm-more':()=>sheet(`${[['auswertung','📊','Bericht'],['darlehen','🏠','Darlehen & Bausparen'],['aufraeumen','🧹','Aufräumen'],['pruefen','✔︎','Prüfen'],['einstellungen','⚙︎','Einstellungen']].map(([v,i,l])=>`<button type="button" class="shi${ui.view===v?' on':''}" data-act="nav" data-v="${v}"><span>${i}</span>${l}</button>`).join('')}<button type="button" class="shi" data-act="help" data-v="${helpOf(ui.view)}"><span>?</span>Hilfe zu dieser Seite</button>`,'Mehr'),
+ 'mm':el=>{const L=[...main.querySelectorAll(el.dataset.src)];S._mm=L;sheet(L.map((x,i)=>`<button type="button" class="shi" data-act="mm-go" data-i="${i}">${esc(x.textContent.replace(/\s+/g,' ').trim())}</button>`).join(''),el.dataset.t||'Aktionen')},
+ 'mm-go':el=>{S._mm?.[+el.dataset.i]?.click()},
+ 'docpick':()=>sheet(`<div class="sheetnav">${S._docnav||''}</div>`,'Ablage'),
+ 'fab':()=>{const v=ui.view;if(v==='dokumente'){const c=ui.docF||'';return docDlg(null,{f:c.startsWith('_')?'':c,mp:c.startsWith('_m:')?c.slice(3):''})}if(v==='darlehen')return A['loan-new']();A['new-tx']()},
  'mp-new':()=>mpDlg(null),'mp-edit':el=>mpDlg(el.dataset.id),'mp-add':el=>mpAddDlg(el.dataset.id),
  'mp-rmtx':async el=>{const tid=el.dataset.id,mid=ui.docF.slice(3);await txMpSet([tid],mid,false);toast('Aus der Mappe genommen',()=>txMpSet([tid],mid,true))},
  'mp-rm':async el=>{const did=el.dataset.id,mid=ui.docF.slice(3),d=S.docs[did];if(!d)return;const mp=(d.mp||[]).filter(x=>x!==mid);await setDoc('docs',did,{...d,mp:mp.length?mp:null});toast('Aus der Mappe genommen',async()=>{await setDoc('docs',did,{...S.docs[did],mp:[...(S.docs[did].mp||[]),mid]})})},
@@ -3842,10 +3972,10 @@ const dgEnd=async(e,ok)=>{if(!DG)return;const d=DG;DG=null;dgClear();d.lab?.remo
  if(d.moved){DGend=Date.now();if(ok&&d.T)try{await catMove(d.id,d.T)}catch(err){console.error(err);toast('Konnte nicht verschieben')}}};
 document.addEventListener('pointerup',e=>dgEnd(e,true));document.addEventListener('pointercancel',e=>dgEnd(e,false));
 document.addEventListener('click',e=>{if(Date.now()-DGend<400||e.target.closest('.catl .dragh')){e.stopPropagation();e.preventDefault()}},true);
-document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el&&el.dataset.act==='cat-new')e.stopPropagation();if(!el)return;const f=A[el.dataset.act];if(f){if(el.tagName==='A')e.preventDefault();f(el,e)}});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el&&el.dataset.act==='cat-new')e.stopPropagation();if(!el)return;const f=A[el.dataset.act];if(f){if(el.closest('#dlg.sheet')&&!el.closest('[data-keep]')&&!['help','close'].includes(el.dataset.act))closeDlg();if(el.tagName==='A')e.preventDefault();f(el,e)}});
 main.addEventListener('input',e=>{const el=e.target;if(el.dataset.clq){ui.cl.q=el.value;ui.cl.limit=0;render();return}if(el.id==='set-folder')S.folderDraft=el.value;if(el.dataset.f==='q'){ui.f.q=el.value;ui.limit=200;render()}});
 main.addEventListener('keydown',e=>{const el=e.target;if(el.id==='pt-note'&&e.key==='Enter'){e.preventDefault();el.blur();return}if(el.dataset?.pc==null||e.key!=='Enter')return;e.preventDefault();
- const ins=[...main.querySelectorAll(`input[data-m="${el.dataset.m}"]`)],i=ins.indexOf(el),nx=ins[i+(e.shiftKey?-1:1)];el.dispatchEvent(new Event('change',{bubbles:true}));if(nx){nx.focus();nx.select()}});
+ const ins=[...main.querySelectorAll(`input[data-m="${el.dataset.m}"]`)].filter(x=>x.offsetParent),i=ins.indexOf(el),nx=ins[i+(e.shiftKey?-1:1)];el.dispatchEvent(new Event('change',{bubbles:true}));if(nx){nx.focus();nx.select()}});
 main.addEventListener('focusin',e=>{const el=e.target;if(el.dataset?.pc==null)return;
  {const c={cat:el.dataset.pc,mem:el.dataset.pm||'',m:el.dataset.m},o=ui.ptCur;if(!o||o.cat!==c.cat||o.mem!==c.mem||o.m!==c.m){ui.ptCur=c;const bar=$('#ptbar');if(bar)bar.outerHTML=ptBar()}}
  if(S.refocus)return;try{el.select();el._sel=1}catch(_){}});
@@ -3854,10 +3984,13 @@ main.addEventListener('mouseup',e=>{const el=e.target;if(el._sel){el._sel=0;e.pr
 main.addEventListener('input',e=>{if(e.target.id==='doc-q'){ui.docQ=e.target.value;clearTimeout(S.dqT);S.dqT=setTimeout(render,250)}});
 main.addEventListener('change',e=>{const el=e.target;if(el.id==='doc-y'){ui.docY=el.value;render();return}if(el.id==='doc-m'){ui.docM=el.value;render();return}
  if(el.id==='pt-note'){saveNote(el.dataset.nk,el.dataset.ns,el.value).then(()=>toast(el.value.trim()?'Notiz gespeichert':'Notiz gelöscht')).catch(err=>{console.error(err);toast('Konnte nicht speichern')});return}
- if(el.dataset.pc!=null){const cat=el.dataset.pc,b=ui.book;const val=el.value.trim()===''?0:parseAmount(el.value);if(isNaN(val)){toast('Bitte eine Zahl eingeben');return}
-  const mem=el.dataset.pm||'';let v=famVec(b,cat,mem);if(el.dataset.m==='all')v=v.map(()=>val);else v[+el.dataset.m]=val;
-  savePlanVec(b,cat,v,mem).catch(err=>{console.error(err);toast('Konnte nicht speichern')});return}if(el.dataset.f&&el.dataset.f!=='q'){ui.f[el.dataset.f]=el.value;if(el.dataset.f==='per'&&el.value==='range'){ui.f.from||=ui.ym+'-01';ui.f.to||=lastDay(ui.ym)}ui.limit=200;S.sel.clear();if(el.dataset.f==='per'&&el.value==='year')ui.year=+ui.ym.slice(0,4);render()}if(el.dataset.rm){ui.repMem=el.value;render()}if(el.dataset.clq!=null){}if(el.dataset.split){ui.repSplit=el.checked;render()}if(el.dataset.pl){ui.repPlan=el.checked;render()}if(el.dataset.pj){ui.repProj=el.checked;render()}if(el.dataset.pv){ui.repPrev=el.checked;render()}});
+ if(el.dataset.pc!=null){planChange(el);return}if(el.dataset.f&&el.dataset.f!=='q'){ui.f[el.dataset.f]=el.value;if(el.dataset.f==='per'&&el.value==='range'){ui.f.from||=ui.ym+'-01';ui.f.to||=lastDay(ui.ym)}ui.limit=200;S.sel.clear();if(el.dataset.f==='per'&&el.value==='year')ui.year=+ui.ym.slice(0,4);render()}if(el.dataset.rm){ui.repMem=el.value;render()}if(el.dataset.clq!=null){}if(el.dataset.split){ui.repSplit=el.checked;render()}if(el.dataset.pl){ui.repPlan=el.checked;render()}if(el.dataset.pj){ui.repProj=el.checked;render()}if(el.dataset.pv){ui.repPrev=el.checked;render()}});
+function planChange(el){const cat=el.dataset.pc,b=ui.book;const val=el.value.trim()===''?0:parseAmount(el.value);if(isNaN(val)){toast('Bitte eine Zahl eingeben');return}
+ const mem=el.dataset.pm||'';let v=famVec(b,cat,mem);if(el.dataset.m==='all')v=v.map(()=>val);else v[+el.dataset.m]=val;
+ savePlanVec(b,cat,v,mem).catch(err=>{console.error(err);toast('Konnte nicht speichern')})}
+dlg.addEventListener('change',e=>{if(e.target.dataset?.pc!=null)planChange(e.target)});
 dlg.addEventListener('close',()=>{dlg.innerHTML=''});
+dlg.addEventListener('click',e=>{if(e.target===dlg&&dlg.classList.contains('sheet'))closeDlg()});
 /* drop a bank statement anywhere to import it */
 {let dz=null,hide;const isFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
  addEventListener('dragover',e=>{if(!isFiles(e)||dlg.open)return;e.preventDefault();if(!dz){dz=document.createElement('div');dz.id='dropz';dz.innerHTML=ui.view==='dokumente'?'<div>⇩<b>Dokument hier ablegen</b><small>PDF, Fotos oder andere Dateien</small></div>':'<div>⇩<b>Kontoauszug hier ablegen</b><small>CSV-Datei aus dem Online-Banking</small></div>';document.body.append(dz)}clearTimeout(hide);hide=setTimeout(()=>{dz?.remove();dz=null},250)});
